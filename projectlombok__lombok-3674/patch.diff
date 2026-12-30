@@ -1,0 +1,111 @@
+diff --git a/src/core/lombok/eclipse/handlers/HandleStandardException.java b/src/core/lombok/eclipse/handlers/HandleStandardException.java
+index def6e495..917c9680 100755
+--- a/src/core/lombok/eclipse/handlers/HandleStandardException.java
++++ b/src/core/lombok/eclipse/handlers/HandleStandardException.java
+@@ -69,9 +69,14 @@ public class HandleStandardException extends EclipseAnnotationHandler<StandardEx
+ 	private void generateNoArgsConstructor(EclipseNode typeNode, AccessLevel level, EclipseNode source) {
+ 		if (hasConstructor(typeNode) != MemberExistsResult.NOT_EXISTS) return;
+ 		int pS = source.get().sourceStart, pE = source.get().sourceEnd;
++		long p = (long) pS << 32 | pE;
+ 		
+ 		ExplicitConstructorCall explicitCall = new ExplicitConstructorCall(ExplicitConstructorCall.This);
+-		explicitCall.arguments = new Expression[] {new NullLiteral(pS, pE), new NullLiteral(pS, pE)};
++		NullLiteral nullLiteral1 = new NullLiteral(pS, pE);
++		NullLiteral nullLiteral2 = new NullLiteral(pS, pE);
++		CastExpression castString = makeCastExpression(nullLiteral1, generateQualifiedTypeRef(source.get(), TypeConstants.JAVA_LANG_STRING), source.get());
++		CastExpression castThrowable = makeCastExpression(nullLiteral2, generateQualifiedTypeRef(source.get(), TypeConstants.JAVA_LANG_THROWABLE), source.get());
++		explicitCall.arguments = new Expression[] {castString, castThrowable};
+ 		ConstructorDeclaration constructor = createConstructor(level, typeNode, false, false, source, explicitCall, null);
+ 		injectMethod(typeNode, constructor);
+ 	}
+@@ -82,7 +87,10 @@ public class HandleStandardException extends EclipseAnnotationHandler<StandardEx
+ 		long p = (long) pS << 32 | pE;
+ 		
+ 		ExplicitConstructorCall explicitCall = new ExplicitConstructorCall(ExplicitConstructorCall.This);
+-		explicitCall.arguments = new Expression[] {new SingleNameReference(MESSAGE, p), new NullLiteral(pS, pE)};
++		SingleNameReference msgRef = new SingleNameReference(MESSAGE, p);
++		NullLiteral nullLiteral = new NullLiteral(pS, pE);
++		CastExpression castThrowable = makeCastExpression(nullLiteral, generateQualifiedTypeRef(source.get(), TypeConstants.JAVA_LANG_THROWABLE), source.get());
++		explicitCall.arguments = new Expression[] {msgRef, castThrowable};
+ 		ConstructorDeclaration constructor = createConstructor(level, typeNode, true, false, source, explicitCall, null);
+ 		injectMethod(typeNode, constructor);
+ 	}
+@@ -111,26 +119,31 @@ public class HandleStandardException extends EclipseAnnotationHandler<StandardEx
+ 		
+ 		ExplicitConstructorCall explicitCall = new ExplicitConstructorCall(ExplicitConstructorCall.Super);
+ 		explicitCall.arguments = new Expression[] {new SingleNameReference(MESSAGE, p)};
+-		Expression causeNotNull = new EqualExpression(new SingleNameReference(CAUSE, p), new NullLiteral(pS, pE), OperatorIds.NOT_EQUAL);
+-		MessageSend causeDotInitCause = new MessageSend();
+-		causeDotInitCause.sourceStart = pS; causeDotInitCause.sourceEnd = pE;
+-		causeDotInitCause.receiver = new SuperReference(pS, pE);
+-		causeDotInitCause.selector = INIT_CAUSE;
+-		causeDotInitCause.arguments = new Expression[] {new SingleNameReference(CAUSE, p)};
+-		IfStatement ifs = new IfStatement(causeNotNull, causeDotInitCause, pS, pE);
+-		ConstructorDeclaration constructor = createConstructor(level, typeNode, true, true, source, explicitCall, ifs);
++		explicitCall.sourceStart = pS;
++		explicitCall.sourceEnd = pE;
++		
++		Statement initCause = null;
++		{
++			MessageSend initCauseCall = new MessageSend();
++			initCauseCall.sourceStart = pS; initCauseCall.sourceEnd = pE;
++			initCauseCall.receiver = new SuperReference(pS, pE);
++			initCauseCall.selector = INIT_CAUSE;
++			initCauseCall.arguments = new Expression[] {new SingleNameReference(CAUSE, p)};
++			
++			Expression causeNotNull = new EqualExpression(new SingleNameReference(CAUSE, p), new NullLiteral(pS, pE), OperatorIds.NOT_EQUAL);
++			initCause = new IfStatement(causeNotNull, initCauseCall, pS, pE);
++		}
++		
++		ConstructorDeclaration constructor = createConstructor(level, typeNode, true, true, source, explicitCall, initCause);
+ 		injectMethod(typeNode, constructor);
+ 	}
+ 	
+-	/**
+-	 * Checks if a constructor with the provided parameters exists under the type node.
+-	 */
+-	public static MemberExistsResult hasConstructor(EclipseNode node, Class<?>... paramTypes) {
++	private static MemberExistsResult hasConstructor(EclipseNode node, Class<?>... paramTypes) {
+ 		node = upToTypeNode(node);
+ 		
+ 		if (node != null && node.get() instanceof TypeDeclaration) {
+-			TypeDeclaration typeDecl = (TypeDeclaration) node.get();
+-			if (typeDecl.methods != null) for (AbstractMethodDeclaration def : typeDecl.methods) {
++			TypeDeclaration classDef = (TypeDeclaration) node.get();
++			if (classDef.methods != null) for (AbstractMethodDeclaration def : classDef.methods) {
+ 				if (def instanceof ConstructorDeclaration) {
+ 					if ((def.bits & ASTNode.IsDefaultConstructor) != 0) continue;
+ 					if (!paramsMatch(node, def.arguments, paramTypes)) continue;
+diff --git a/src/core/lombok/javac/handlers/HandleStandardException.java b/src/core/lombok/javac/handlers/HandleStandardException.java
+index dd764233..d4c0a27a 100644
+--- a/src/core/lombok/javac/handlers/HandleStandardException.java
++++ b/src/core/lombok/javac/handlers/HandleStandardException.java
+@@ -81,7 +81,9 @@ public class HandleStandardException extends JavacAnnotationHandler<StandardExce
+ 		if (hasConstructor(typeNode) != MemberExistsResult.NOT_EXISTS) return;
+ 		JavacTreeMaker maker = typeNode.getTreeMaker();
+ 		
+-		List<JCExpression> args = List.<JCExpression>of(maker.Literal(CTC_BOT, null), maker.Literal(CTC_BOT, null));
++		JCExpression nullString = maker.TypeCast(genJavaLangTypeRef(typeNode, "String"), maker.Literal(CTC_BOT, null));
++		JCExpression nullThrowable = maker.TypeCast(genJavaLangTypeRef(typeNode, "Throwable"), maker.Literal(CTC_BOT, null));
++		List<JCExpression> args = List.<JCExpression>of(nullString, nullThrowable);
+ 		JCStatement thisCall = maker.Exec(maker.Apply(List.<JCExpression>nil(), maker.Ident(typeNode.toName("this")), args));
+ 		JCMethodDecl constr = createConstructor(level, typeNode, false, false, source, List.of(thisCall));
+ 		injectMethod(typeNode, constr);
+@@ -91,7 +93,8 @@ public class HandleStandardException extends JavacAnnotationHandler<StandardExce
+ 		if (hasConstructor(typeNode, String.class) != MemberExistsResult.NOT_EXISTS) return;
+ 		JavacTreeMaker maker = typeNode.getTreeMaker();
+ 		
+-		List<JCExpression> args = List.<JCExpression>of(maker.Ident(typeNode.toName("message")), maker.Literal(CTC_BOT, null));
++		JCExpression nullThrowable = maker.TypeCast(genJavaLangTypeRef(typeNode, "Throwable"), maker.Literal(CTC_BOT, null));
++		List<JCExpression> args = List.<JCExpression>of(maker.Ident(typeNode.toName("message")), nullThrowable);
+ 		JCStatement thisCall = maker.Exec(maker.Apply(List.<JCExpression>nil(), maker.Ident(typeNode.toName("this")), args));
+ 		JCMethodDecl constr = createConstructor(level, typeNode, true, false, source, List.of(thisCall));
+ 		injectMethod(typeNode, constr);
+@@ -104,7 +107,6 @@ public class HandleStandardException extends JavacAnnotationHandler<StandardExce
+ 		
+ 		JCExpression causeDotGetMessage = maker.Apply(List.<JCExpression>nil(), maker.Select(maker.Ident(causeName), typeNode.toName("getMessage")), List.<JCExpression>nil());
+ 		JCExpression msgExpression = maker.Conditional(maker.Binary(CTC_NOT_EQUAL, maker.Ident(causeName), maker.Literal(CTC_BOT, null)), causeDotGetMessage, maker.Literal(CTC_BOT, null));
+-		
+ 		List<JCExpression> args = List.<JCExpression>of(msgExpression, maker.Ident(causeName));
+ 		JCStatement thisCall = maker.Exec(maker.Apply(List.<JCExpression>nil(), maker.Ident(typeNode.toName("this")), args));
+ 		JCMethodDecl constr = createConstructor(level, typeNode, false, true, source, List.of(thisCall));

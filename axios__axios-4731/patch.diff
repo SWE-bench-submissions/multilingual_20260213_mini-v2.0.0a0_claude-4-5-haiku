@@ -1,0 +1,37 @@
+diff --git a/lib/adapters/http.js b/lib/adapters/http.js
+index b75f6e6..a568b71 100755
+--- a/lib/adapters/http.js
++++ b/lib/adapters/http.js
+@@ -261,12 +261,14 @@ module.exports = function httpAdapter(config) {
+     }
+ 
+     var transport;
++    var isUsingFollowRedirects;
+     var isHttpsRequest = isHttps.test(options.protocol);
+     options.agent = isHttpsRequest ? config.httpsAgent : config.httpAgent;
+     if (config.transport) {
+       transport = config.transport;
+     } else if (config.maxRedirects === 0) {
+       transport = isHttpsRequest ? https : http;
++      isUsingFollowRedirects = false;
+     } else {
+       if (config.maxRedirects) {
+         options.maxRedirects = config.maxRedirects;
+@@ -275,10 +277,15 @@ module.exports = function httpAdapter(config) {
+         options.beforeRedirects.config = config.beforeRedirect;
+       }
+       transport = isHttpsRequest ? httpsFollow : httpFollow;
++      isUsingFollowRedirects = true;
+     }
+ 
+-    if (config.maxBodyLength > -1) {
+-      options.maxBodyLength = config.maxBodyLength;
++    // Only set maxBodyLength for follow-redirects
++    // Convert -1 (unlimited) to Infinity for follow-redirects compatibility
++    if (isUsingFollowRedirects) {
++      options.maxBodyLength = config.maxBodyLength > -1
++        ? config.maxBodyLength
++        : Infinity;
+     }
+ 
+     if (config.insecureHTTPParser) {

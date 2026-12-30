@@ -1,0 +1,146 @@
+diff --git a/modules/logging/filterencoder.go b/modules/logging/filterencoder.go
+index 6a768dd6..94126cc9 100644
+--- a/modules/logging/filterencoder.go
++++ b/modules/logging/filterencoder.go
+@@ -157,11 +157,11 @@ func (fe *FilterEncoder) UnmarshalCaddyfile(d *caddyfile.Dispenser) error {
+ }
+ 
+ // AddArray is part of the zapcore.ObjectEncoder interface.
+-// Array elements do not get filtered.
+ func (fe FilterEncoder) AddArray(key string, marshaler zapcore.ArrayMarshaler) error {
+ 	if filter, ok := fe.Fields[fe.keyPrefix+key]; ok {
+-		filter.Filter(zap.Array(key, marshaler)).AddTo(fe.wrapped)
+-		return nil
++		// Wrap the array marshaler to apply the filter to each element
++		wrapped := filteredArrayMarshaler{original: marshaler, filter: filter}
++		return fe.wrapped.AddArray(key, wrapped)
+ 	}
+ 	return fe.wrapped.AddArray(key, marshaler)
+ }
+@@ -388,6 +388,126 @@ func (mom logObjectMarshalerWrapper) MarshalLogObject(_ zapcore.ObjectEncoder) e
+ 	return mom.marsh.MarshalLogObject(mom.enc)
+ }
+ 
++
++// filteredArrayMarshaler wraps an array marshaler and applies a filter
++// to each string value in the array.
++type filteredArrayMarshaler struct {
++	original zapcore.ArrayMarshaler
++	filter   LogFieldFilter
++}
++
++// MarshalLogArray applies the filter to each string in the array.
++func (fam filteredArrayMarshaler) MarshalLogArray(enc zapcore.ArrayEncoder) error {
++	// Create a wrapper encoder that applies the filter to each string
++	wrapped := &filteringArrayEncoder{
++		enc:    enc,
++		filter: fam.filter,
++	}
++	return fam.original.MarshalLogArray(wrapped)
++}
++
++// filteringArrayEncoder wraps an ArrayEncoder and applies a filter
++// to each string value appended to it.
++type filteringArrayEncoder struct {
++	enc    zapcore.ArrayEncoder
++	filter LogFieldFilter
++}
++
++// AppendString applies the filter to the string before appending it.
++func (fae *filteringArrayEncoder) AppendString(s string) {
++	// Apply the filter to the string value
++	filtered := fae.filter.Filter(zapcore.Field{String: s})
++	fae.enc.AppendString(filtered.String)
++}
++
++// The following methods just delegate to the wrapped encoder
++func (fae *filteringArrayEncoder) AppendBool(v bool) {
++	fae.enc.AppendBool(v)
++}
++
++func (fae *filteringArrayEncoder) AppendByteString(v []byte) {
++	fae.enc.AppendByteString(v)
++}
++
++func (fae *filteringArrayEncoder) AppendComplex64(v complex64) {
++	fae.enc.AppendComplex64(v)
++}
++
++func (fae *filteringArrayEncoder) AppendComplex128(v complex128) {
++	fae.enc.AppendComplex128(v)
++}
++
++func (fae *filteringArrayEncoder) AppendDuration(v time.Duration) {
++	fae.enc.AppendDuration(v)
++}
++
++func (fae *filteringArrayEncoder) AppendFloat32(v float32) {
++	fae.enc.AppendFloat32(v)
++}
++
++func (fae *filteringArrayEncoder) AppendFloat64(v float64) {
++	fae.enc.AppendFloat64(v)
++}
++
++func (fae *filteringArrayEncoder) AppendInt(v int) {
++	fae.enc.AppendInt(v)
++}
++
++func (fae *filteringArrayEncoder) AppendInt8(v int8) {
++	fae.enc.AppendInt8(v)
++}
++
++func (fae *filteringArrayEncoder) AppendInt16(v int16) {
++	fae.enc.AppendInt16(v)
++}
++
++func (fae *filteringArrayEncoder) AppendInt32(v int32) {
++	fae.enc.AppendInt32(v)
++}
++
++func (fae *filteringArrayEncoder) AppendInt64(v int64) {
++	fae.enc.AppendInt64(v)
++}
++
++func (fae *filteringArrayEncoder) AppendUint(v uint) {
++	fae.enc.AppendUint(v)
++}
++
++func (fae *filteringArrayEncoder) AppendUint8(v uint8) {
++	fae.enc.AppendUint8(v)
++}
++
++func (fae *filteringArrayEncoder) AppendUint16(v uint16) {
++	fae.enc.AppendUint16(v)
++}
++
++func (fae *filteringArrayEncoder) AppendUint32(v uint32) {
++	fae.enc.AppendUint32(v)
++}
++
++func (fae *filteringArrayEncoder) AppendUint64(v uint64) {
++	fae.enc.AppendUint64(v)
++}
++
++func (fae *filteringArrayEncoder) AppendUintptr(v uintptr) {
++	fae.enc.AppendUintptr(v)
++}
++
++func (fae *filteringArrayEncoder) AppendReflected(v interface{}) error {
++	return fae.enc.AppendReflected(v)
++}
++
++func (fae *filteringArrayEncoder) AppendObject(v zapcore.ObjectMarshaler) error {
++	return fae.enc.AppendObject(v)
++}
++
++func (fae *filteringArrayEncoder) AppendArray(v zapcore.ArrayMarshaler) error {
++	return fae.enc.AppendArray(v)
++}
++
++func (fae *filteringArrayEncoder) AppendTime(v time.Time) {
++	fae.enc.AppendTime(v)
++}
+ // Interface guards
+ var (
+ 	_ zapcore.Encoder         = (*FilterEncoder)(nil)

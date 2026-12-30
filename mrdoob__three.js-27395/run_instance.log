@@ -1,0 +1,43 @@
+2026-02-03 06:26:26,420 - INFO - Creating container for mrdoob__three.js-27395...
+2026-02-03 06:26:29,399 - INFO - Container for mrdoob__three.js-27395 created: 48119646a9b4647fb8be8f2b7e7fe208cf55c15ac25c9c09dfb029e2072e64fe
+2026-02-03 06:26:33,356 - INFO - Container for mrdoob__three.js-27395 started: 48119646a9b4647fb8be8f2b7e7fe208cf55c15ac25c9c09dfb029e2072e64fe
+2026-02-03 06:26:33,356 - INFO - Intermediate patch for mrdoob__three.js-27395 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/mrdoob__three.js-27395/patch.diff, now applying to container...
+2026-02-03 06:26:33,505 - INFO - >>>>> Applied Patch:
+Checking patch src/math/Sphere.js...
+Applied patch src/math/Sphere.js cleanly.
+
+2026-02-03 06:26:45,482 - INFO - Git diff before:
+diff --git a/src/math/Sphere.js b/src/math/Sphere.js
+index 64a60e30da..76e3d13035 100644
+--- a/src/math/Sphere.js
++++ b/src/math/Sphere.js
+@@ -9,6 +9,8 @@ class Sphere {
+ 
+ 	constructor( center = new Vector3(), radius = - 1 ) {
+ 
++		this.isSphere = true;
++
+ 		this.center = center;
+ 		this.radius = radius;
+2026-02-03 06:26:45,482 - INFO - Eval script for mrdoob__three.js-27395 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/mrdoob__three.js-27395/eval.sh; copying to container...
+2026-02-03 06:26:47,705 - INFO - Test runtime: 2.06 seconds
+2026-02-03 06:26:47,706 - INFO - Test output for mrdoob__three.js-27395 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/mrdoob__three.js-27395/test_output.txt
+2026-02-03 06:26:47,766 - INFO - Git diff after:
+diff --git a/src/math/Sphere.js b/src/math/Sphere.js
+index 64a60e30da..76e3d13035 100644
+--- a/src/math/Sphere.js
++++ b/src/math/Sphere.js
+@@ -9,6 +9,8 @@ class Sphere {
+ 
+ 	constructor( center = new Vector3(), radius = - 1 ) {
+ 
++		this.isSphere = true;
++
+ 		this.center = center;
+ 		this.radius = radius;
+2026-02-03 06:26:47,766 - INFO - Grading answer for mrdoob__three.js-27395...
+2026-02-03 06:26:47,767 - INFO - report: {'mrdoob__three.js-27395': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['Maths > Sphere > isSphere'], 'failure': []}, 'PASS_TO_PASS': {'success': ['Maths > Sphere > Instancing', 'Maths > Sphere > set', 'Maths > Sphere > setFromPoints', 'Maths > Sphere > copy', 'Maths > Sphere > isEmpty', 'Maths > Sphere > makeEmpty', 'Maths > Sphere > containsPoint', 'Maths > Sphere > distanceToPoint', 'Maths > Sphere > intersectsSphere', 'Maths > Sphere > intersectsBox', 'Maths > Sphere > intersectsPlane', 'Maths > Sphere > clampPoint', 'Maths > Sphere > getBoundingBox', 'Maths > Sphere > applyMatrix4', 'Maths > Sphere > translate', 'Maths > Sphere > expandByPoint', 'Maths > Sphere > union', 'Maths > Sphere > equals'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for mrdoob__three.js-27395: resolved: True
+2026-02-03 06:26:47,789 - INFO - Attempting to stop container sweb.eval.mrdoob__three.js-27395.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:27:05,149 - INFO - Attempting to remove container sweb.eval.mrdoob__three.js-27395.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:27:06,111 - INFO - Container sweb.eval.mrdoob__three.js-27395.mini-v2-final-claude-4-5-haiku removed.

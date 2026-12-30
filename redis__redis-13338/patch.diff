@@ -1,0 +1,67 @@
+diff --git a/src/t_stream.c b/src/t_stream.c
+index 478d75c5c..ad8a18ad1 100644
+--- a/src/t_stream.c
++++ b/src/t_stream.c
+@@ -1461,6 +1461,20 @@ void streamReplyWithCGLag(client *c, stream *s, streamCG *cg) {
+         }
+     }
+ 
++    if (valid) {
++        /* Additional check: if there are any deleted entries (max_deleted_entry_id)
++         * between the group's last_id and the stream's last_id, the lag is unknown
++         * because we cannot reliably track which entries should have been delivered. */
++        if (!streamIDEqZero(&s->max_deleted_entry_id)) {
++            int cmp_deleted_vs_last = streamCompareID(&s->max_deleted_entry_id, &cg->last_id);
++            int cmp_deleted_vs_stream_last = streamCompareID(&s->max_deleted_entry_id, &s->last_id);
++            if (cmp_deleted_vs_last > 0 && cmp_deleted_vs_stream_last <= 0) {
++                /* There's at least one deleted entry between cg->last_id and s->last_id */
++                valid = 0;
++            }
++        }
++    }
++
+     if (valid) {
+         addReplyLongLong(c,lag);
+     } else {
+@@ -1511,6 +1525,16 @@ long long streamEstimateDistanceFromFirstEverEntry(stream *s, streamID *id) {
+         return SCG_INVALID_ENTRIES_READ;
+     }
+ 
++    /* Check if there are deleted entries between this id and the stream end. */
++    if (!streamIDEqZero(&s->max_deleted_entry_id)) {
++        int cmp_deleted_vs_id = streamCompareID(&s->max_deleted_entry_id, id);
++        int cmp_deleted_vs_stream_last = streamCompareID(&s->max_deleted_entry_id, &s->last_id);
++        if (cmp_deleted_vs_id > 0 && cmp_deleted_vs_stream_last <= 0) {
++            /* There's at least one deleted entry between id and s->last_id */
++            return SCG_INVALID_ENTRIES_READ;
++        }
++    }
++
+     int cmp_id_first = streamCompareID(id,&s->first_id);
+     int cmp_xdel_first = streamCompareID(&s->max_deleted_entry_id,&s->first_id);
+     if (streamIDEqZero(&s->max_deleted_entry_id) || cmp_xdel_first < 0) {
+@@ -1684,8 +1708,22 @@ size_t streamReplyWithRange(client *c, stream *s, streamID *start, streamID *end
+     while(streamIteratorGetID(&si,&id,&numfields)) {
+         /* Update the group last_id if needed. */
+         if (group && streamCompareID(&id,&group->last_id) > 0) {
+-            if (group->entries_read != SCG_INVALID_ENTRIES_READ && !streamRangeHasTombstones(s,&id,NULL)) {
+-                /* A valid counter and no future tombstones mean we can 
++            /* Check if there are deleted entries between the current last_id and the new id,
++             * or between the new id and the stream end. If yes, we need to re-estimate the counter. */
++            int has_deleted_between = 0;
++            if (!streamIDEqZero(&s->max_deleted_entry_id)) {
++                int cmp_deleted_vs_last = streamCompareID(&s->max_deleted_entry_id, &group->last_id);
++                int cmp_deleted_vs_id = streamCompareID(&s->max_deleted_entry_id, &id);
++                if (cmp_deleted_vs_last > 0 && cmp_deleted_vs_id <= 0) {
++                    has_deleted_between = 1;
++                }
++            }
++            int tombstones_after = streamRangeHasTombstones(s,&id,NULL);
++
++            if (group->entries_read != SCG_INVALID_ENTRIES_READ && 
++                !has_deleted_between &&
++                !tombstones_after) {
++                /* A valid counter and no deleted entries between or after mean we can 
+                  * increment the read counter to keep tracking the group's
+                  * progress. */
+                 group->entries_read++;

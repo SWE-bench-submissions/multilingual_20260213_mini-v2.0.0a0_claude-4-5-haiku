@@ -1,0 +1,622 @@
+2026-02-03 09:55:04,621 - INFO - Creating container for tokio-rs__axum-1730...
+2026-02-03 09:55:05,574 - INFO - Container for tokio-rs__axum-1730 created: cb933d56ed521e4aa98fcb2b0798a57faa1d173e07a7ea33ab6ff3a08f047eda
+2026-02-03 09:55:05,963 - INFO - Container for tokio-rs__axum-1730 started: cb933d56ed521e4aa98fcb2b0798a57faa1d173e07a7ea33ab6ff3a08f047eda
+2026-02-03 09:55:05,963 - INFO - Intermediate patch for tokio-rs__axum-1730 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__axum-1730/patch.diff, now applying to container...
+2026-02-03 09:55:06,532 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:209: trailing whitespace.
+// 
+/tmp/patch.diff:284: trailing whitespace.
+    /// 
+Checking patch axum/src/boxed.rs...
+Checking patch axum/src/routing/method_routing.rs...
+Checking patch axum/src/routing/mod.rs...
+Applied patch axum/src/boxed.rs cleanly.
+Applied patch axum/src/routing/method_routing.rs cleanly.
+Applied patch axum/src/routing/mod.rs cleanly.
+warning: 2 lines add whitespace errors.
+
+2026-02-03 09:55:06,867 - INFO - Git diff before:
+diff --git a/axum/src/boxed.rs b/axum/src/boxed.rs
+index 6aaea39a..8a1bc228 100644
+--- a/axum/src/boxed.rs
++++ b/axum/src/boxed.rs
+@@ -6,7 +6,7 @@ use tower::Service;
+ use crate::{
+     body::HttpBody,
+     handler::Handler,
+-    routing::{future::RouteFuture, Route},
++    routing::{future::RouteFuture, MethodRouter, Route},
+     Router,
+ };
+ 
+@@ -40,6 +40,29 @@ where
+         }))
+     }
+ 
++    pub(crate) fn from_method_router(method_router: MethodRouter<S, B>) -> Self
++    where
++        B: HttpBody + Send + 'static,
++        S: Clone + Send + Sync + 'static,
++    {
++        Self(Box::new(MakeErasedMethodRouter {
++            method_router,
++            into_route: |method_router, state| Route::new(method_router.with_state(state)),
++        }))
++    }
++
++    pub(crate) fn from_method_router_with_err<E>(method_router: MethodRouter<S, B, E>) -> BoxedIntoRoute<S, B, E>
++    where
++        B: HttpBody + Send + 'static,
++        S: Clone + Send + Sync + 'static,
++        E: 'static,
++    {
++        BoxedIntoRoute(Box::new(MakeErasedMethodRouter {
++            method_router,
++            into_route: |method_router, state| Route::new(method_router.with_state(state)),
++        }))
++    }
++
+     pub(crate) fn call_with_state(
+         self,
+         request: Request<B>,
+@@ -130,6 +153,46 @@ where
+     }
+ }
+ 
++pub(crate) struct MakeErasedMethodRouter<S, B, E> {
++    pub(crate) method_router: MethodRouter<S, B, E>,
++    pub(crate) into_route: fn(MethodRouter<S, B, E>, S) -> Route<B, E>,
++}
++
++impl<S, B, E> ErasedIntoRoute<S, B, E> for MakeErasedMethodRouter<S, B, E>
++where
++    S: Clone + Send + Sync + 'static,
++    B: HttpBody + Send + 'static,
++    E: 'static,
++{
++    fn clone_box(&self) -> Box<dyn ErasedIntoRoute<S, B, E>> {
++        Box::new(self.clone())
++    }
++
++    fn into_route(self: Box<Self>, state: S) -> Route<B, E> {
++        (self.into_route)(self.method_router, state)
++    }
++
++    fn call_with_state(
++        mut self: Box<Self>,
++        request: Request<B>,
++        state: S,
++    ) -> RouteFuture<B, E> {
++        self.method_router.call_with_state(request, state)
++    }
++}
++
++impl<S, B, E> Clone for MakeErasedMethodRouter<S, B, E>
++where
++    S: Clone,
++{
++    fn clone(&self) -> Self {
++        Self {
++            method_router: self.method_router.clone(),
++            into_route: self.into_route,
++        }
++    }
++}
++
+ pub(crate) struct MakeErasedRouter<S, B> {
+     pub(crate) router: Router<S, B>,
+     pub(crate) into_route: fn(Router<S, B>, S) -> Route<B>,
+diff --git a/axum/src/routing/method_routing.rs b/axum/src/routing/method_routing.rs
+index 10fc3317..47f15531 100644
+--- a/axum/src/routing/method_routing.rs
++++ b/axum/src/routing/method_routing.rs
+@@ -23,6 +23,61 @@ use tower::{service_fn, util::MapResponseLayer};
+ use tower_layer::Layer;
+ use tower_service::Service;
+ 
++// Sealed trait for fallback services. Supports both MethodRouter and regular Services.
++// To avoid overlapping trait impls (since MethodRouter<(), B, E> implements Service),
++// we use a private module and selective impls.
++mod sealed_fallback {
++    use super::*;
++
++    pub trait FallbackTarget<S, B, E> {
++        fn into_fallback(self) -> Fallback<S, B, E>;
++    }
++
++    // MethodRouter can always be a fallback
++    impl<S, B, E> FallbackTarget<S, B, E> for MethodRouter<S, B, E>
++    where
++        S: Clone + Send + Sync + 'static,
++        B: HttpBody + Send + 'static,
++        E: 'static,
++    {
++        fn into_fallback(self) -> Fallback<S, B, E> {
++            Fallback::BoxedHandler(BoxedIntoRoute::from_method_router_with_err(self))
++        }
++    }
++
++    // Route can be a fallback
++    impl<B, E> FallbackTarget<(), B, E> for Route<B, E>
++    where
++        B: HttpBody + Send + 'static,
++        E: 'static,
++    {
++        fn into_fallback(self) -> Fallback<(), B, E> {
++            Fallback::Service(self)
++        }
++    }
++
++    // Wrapper for non-MethodRouter Services
++    struct ServiceFallback<T>(pub T);
++
++    impl<T, S, B> FallbackTarget<S, B, T::Error> for ServiceFallback<T>
++    where
++        T: Service<Request<B>> + Clone + Send + 'static,
++        T::Response: IntoResponse + 'static,
++        T::Future: Send + 'static,
++        S: 'static,
++        B: HttpBody + Send + 'static,
++    {
++        fn into_fallback(self) -> Fallback<S, B, T::Error> {
++            Fallback::Service(Route::new(self.0))
++        }
++    }
++
++    // Helper to wrap a service
++    fn wrap_service<T>(svc: T) -> ServiceFallback<T> {
++        ServiceFallback(svc)
++    }
++}
++
+ macro_rules! top_level_service_fn {
+     (
+         $name:ident, GET
+@@ -392,10 +447,25 @@ where
+     T::Response: IntoResponse + 'static,
+     T::Future: Send + 'static,
+     B: HttpBody + Send + 'static,
+-    S: Clone,
++    S: Clone + Send + Sync + 'static,
+ {
++    // Wrap the service to implement FallbackTarget
++    struct ServiceWrapper<T>(T);
++    impl<T, S, B> sealed_fallback::FallbackTarget<S, B, T::Error> for ServiceWrapper<T>
++    where
++        T: Service<Request<B>> + Clone + Send + 'static,
++        T::Response: IntoResponse + 'static,
++        T::Future: Send + 'static,
++        S: 'static,
++        B: HttpBody + Send + 'static,
++    {
++        fn into_fallback(self) -> Fallback<S, B, T::Error> {
++            Fallback::Service(Route::new(self.0))
++        }
++    }
++
+     MethodRouter::new()
+-        .fallback_service(svc)
++        .fallback_service(ServiceWrapper(svc))
+         .skip_allow_header()
+ }
+ 
+@@ -907,11 +977,9 @@ where
+     #[doc = include_str!("../docs/method_routing/fallback.md")]
+     pub fn fallback_service<T>(mut self, svc: T) -> Self
+     where
+-        T: Service<Request<B>, Error = E> + Clone + Send + 'static,
+-        T::Response: IntoResponse + 'static,
+-        T::Future: Send + 'static,
++        T: sealed_fallback::FallbackTarget<S, B, E>,
+     {
+-        self.fallback = Fallback::Service(Route::new(svc));
++        self.fallback = svc.into_fallback();
+         self
+     }
+ 
+diff --git a/axum/src/routing/mod.rs b/axum/src/routing/mod.rs
+index e7b717ea..4a2d664c 100644
+--- a/axum/src/routing/mod.rs
++++ b/axum/src/routing/mod.rs
+@@ -100,6 +100,45 @@ where
+     }
+ }
+ 
++// Sealed trait pattern for fallback_service to support both
++// Service and MethodRouter without conflicting implementations.
++// 
++// The issue is that MethodRouter<(), B, E> implements Service, so a blanket
++// impl for Service would conflict with a specific impl for MethodRouter.
++// We solve this by only implementing the trait for specific types we want
++// to support.
++
++mod fallback_target_seal {
++    use super::*;
++
++    pub trait FallbackTarget<S, B, E> {
++        fn into_fallback(self) -> Fallback<S, B, E>;
++    }
++
++    // MethodRouter can be a fallback (handles state application)
++    impl<S, B, E> FallbackTarget<S, B, E> for MethodRouter<S, B, E>
++    where
++        S: Clone + Send + Sync + 'static,
++        B: HttpBody + Send + 'static,
++        E: 'static,
++    {
++        fn into_fallback(self) -> Fallback<S, B, E> {
++            Fallback::BoxedHandler(BoxedIntoRoute::from_method_router_with_err(self))
++        }
++    }
++
++    // Route can be a fallback (already has everything ready)
++    impl<B, E> FallbackTarget<(), B, E> for Route<B, E>
++    where
++        B: HttpBody + Send + 'static,
++        E: 'static,
++    {
++        fn into_fallback(self) -> Fallback<(), B, E> {
++            Fallback::Service(self)
++        }
++    }
++}
++
+ pub(crate) const NEST_TAIL_PARAM: &str = "__private__axum_nest_tail_param";
+ pub(crate) const NEST_TAIL_PARAM_CAPTURE: &str = "/*__private__axum_nest_tail_param";
+ 
+@@ -386,14 +425,44 @@ where
+     /// See [`Router::fallback`] for more details.
+     pub fn fallback_service<T>(mut self, svc: T) -> Self
+     where
+-        T: Service<Request<B>, Error = Infallible> + Clone + Send + 'static,
+-        T::Response: IntoResponse,
+-        T::Future: Send + 'static,
++        T: fallback_target_seal::FallbackTarget<S, B, Infallible>,
+     {
+-        self.fallback = Fallback::Service(Route::new(svc));
++        self.fallback = svc.into_fallback();
+         self
+     }
+ 
++    /// # More examples
++    ///
++    /// If you want to use a fallback that requires state, you can pass a `MethodRouter`:
++    ///
++    /// ```rust
++    /// use axum::{Router, routing::get, extract::State};
++    ///
++    /// #[derive(Clone)]
++    /// struct AppState {
++    ///     value: String,
++    /// }
++    ///
++    /// async fn my_fallback(State(state): State<AppState>) -> String {
++    ///     state.value
++    /// }
++    ///
++    /// async fn other_handler() -> &'static str {
++    ///     "Hello"
++    /// }
++    ///
++    /// let state = AppState { value: "test".to_string() };
++    /// 
++    /// // This now works without needing to call .with_state() on the inner MethodRouter!
++    /// let app = Router::new()
++    ///     .route("/hello", get(other_handler))
++    ///     .fallback_service(get(my_fallback).fallback(|| async { "Not found" }))
++    ///     .with_state(state);
++    /// # async {
++    /// # axum::Server::bind(&"".parse().unwrap()).serve(app.into_make_service()).await.unwrap();
++    /// # };
++    /// ```
++
+     #[doc = include_str!("../docs/routing/with_state.md")]
+     pub fn with_state<S2>(self, state: S) -> Router<S2, B> {
+         let routes = self
+2026-02-03 09:55:06,868 - INFO - Eval script for tokio-rs__axum-1730 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__axum-1730/eval.sh; copying to container...
+2026-02-03 09:55:29,219 - INFO - Test runtime: 22.31 seconds
+2026-02-03 09:55:29,219 - INFO - Test output for tokio-rs__axum-1730 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__axum-1730/test_output.txt
+2026-02-03 09:55:29,261 - INFO - Git diff after:
+diff --git a/axum/src/boxed.rs b/axum/src/boxed.rs
+index 6aaea39a..8a1bc228 100644
+--- a/axum/src/boxed.rs
++++ b/axum/src/boxed.rs
+@@ -6,7 +6,7 @@ use tower::Service;
+ use crate::{
+     body::HttpBody,
+     handler::Handler,
+-    routing::{future::RouteFuture, Route},
++    routing::{future::RouteFuture, MethodRouter, Route},
+     Router,
+ };
+ 
+@@ -40,6 +40,29 @@ where
+         }))
+     }
+ 
++    pub(crate) fn from_method_router(method_router: MethodRouter<S, B>) -> Self
++    where
++        B: HttpBody + Send + 'static,
++        S: Clone + Send + Sync + 'static,
++    {
++        Self(Box::new(MakeErasedMethodRouter {
++            method_router,
++            into_route: |method_router, state| Route::new(method_router.with_state(state)),
++        }))
++    }
++
++    pub(crate) fn from_method_router_with_err<E>(method_router: MethodRouter<S, B, E>) -> BoxedIntoRoute<S, B, E>
++    where
++        B: HttpBody + Send + 'static,
++        S: Clone + Send + Sync + 'static,
++        E: 'static,
++    {
++        BoxedIntoRoute(Box::new(MakeErasedMethodRouter {
++            method_router,
++            into_route: |method_router, state| Route::new(method_router.with_state(state)),
++        }))
++    }
++
+     pub(crate) fn call_with_state(
+         self,
+         request: Request<B>,
+@@ -130,6 +153,46 @@ where
+     }
+ }
+ 
++pub(crate) struct MakeErasedMethodRouter<S, B, E> {
++    pub(crate) method_router: MethodRouter<S, B, E>,
++    pub(crate) into_route: fn(MethodRouter<S, B, E>, S) -> Route<B, E>,
++}
++
++impl<S, B, E> ErasedIntoRoute<S, B, E> for MakeErasedMethodRouter<S, B, E>
++where
++    S: Clone + Send + Sync + 'static,
++    B: HttpBody + Send + 'static,
++    E: 'static,
++{
++    fn clone_box(&self) -> Box<dyn ErasedIntoRoute<S, B, E>> {
++        Box::new(self.clone())
++    }
++
++    fn into_route(self: Box<Self>, state: S) -> Route<B, E> {
++        (self.into_route)(self.method_router, state)
++    }
++
++    fn call_with_state(
++        mut self: Box<Self>,
++        request: Request<B>,
++        state: S,
++    ) -> RouteFuture<B, E> {
++        self.method_router.call_with_state(request, state)
++    }
++}
++
++impl<S, B, E> Clone for MakeErasedMethodRouter<S, B, E>
++where
++    S: Clone,
++{
++    fn clone(&self) -> Self {
++        Self {
++            method_router: self.method_router.clone(),
++            into_route: self.into_route,
++        }
++    }
++}
++
+ pub(crate) struct MakeErasedRouter<S, B> {
+     pub(crate) router: Router<S, B>,
+     pub(crate) into_route: fn(Router<S, B>, S) -> Route<B>,
+diff --git a/axum/src/routing/method_routing.rs b/axum/src/routing/method_routing.rs
+index 10fc3317..47f15531 100644
+--- a/axum/src/routing/method_routing.rs
++++ b/axum/src/routing/method_routing.rs
+@@ -23,6 +23,61 @@ use tower::{service_fn, util::MapResponseLayer};
+ use tower_layer::Layer;
+ use tower_service::Service;
+ 
++// Sealed trait for fallback services. Supports both MethodRouter and regular Services.
++// To avoid overlapping trait impls (since MethodRouter<(), B, E> implements Service),
++// we use a private module and selective impls.
++mod sealed_fallback {
++    use super::*;
++
++    pub trait FallbackTarget<S, B, E> {
++        fn into_fallback(self) -> Fallback<S, B, E>;
++    }
++
++    // MethodRouter can always be a fallback
++    impl<S, B, E> FallbackTarget<S, B, E> for MethodRouter<S, B, E>
++    where
++        S: Clone + Send + Sync + 'static,
++        B: HttpBody + Send + 'static,
++        E: 'static,
++    {
++        fn into_fallback(self) -> Fallback<S, B, E> {
++            Fallback::BoxedHandler(BoxedIntoRoute::from_method_router_with_err(self))
++        }
++    }
++
++    // Route can be a fallback
++    impl<B, E> FallbackTarget<(), B, E> for Route<B, E>
++    where
++        B: HttpBody + Send + 'static,
++        E: 'static,
++    {
++        fn into_fallback(self) -> Fallback<(), B, E> {
++            Fallback::Service(self)
++        }
++    }
++
++    // Wrapper for non-MethodRouter Services
++    struct ServiceFallback<T>(pub T);
++
++    impl<T, S, B> FallbackTarget<S, B, T::Error> for ServiceFallback<T>
++    where
++        T: Service<Request<B>> + Clone + Send + 'static,
++        T::Response: IntoResponse + 'static,
++        T::Future: Send + 'static,
++        S: 'static,
++        B: HttpBody + Send + 'static,
++    {
++        fn into_fallback(self) -> Fallback<S, B, T::Error> {
++            Fallback::Service(Route::new(self.0))
++        }
++    }
++
++    // Helper to wrap a service
++    fn wrap_service<T>(svc: T) -> ServiceFallback<T> {
++        ServiceFallback(svc)
++    }
++}
++
+ macro_rules! top_level_service_fn {
+     (
+         $name:ident, GET
+@@ -392,10 +447,25 @@ where
+     T::Response: IntoResponse + 'static,
+     T::Future: Send + 'static,
+     B: HttpBody + Send + 'static,
+-    S: Clone,
++    S: Clone + Send + Sync + 'static,
+ {
++    // Wrap the service to implement FallbackTarget
++    struct ServiceWrapper<T>(T);
++    impl<T, S, B> sealed_fallback::FallbackTarget<S, B, T::Error> for ServiceWrapper<T>
++    where
++        T: Service<Request<B>> + Clone + Send + 'static,
++        T::Response: IntoResponse + 'static,
++        T::Future: Send + 'static,
++        S: 'static,
++        B: HttpBody + Send + 'static,
++    {
++        fn into_fallback(self) -> Fallback<S, B, T::Error> {
++            Fallback::Service(Route::new(self.0))
++        }
++    }
++
+     MethodRouter::new()
+-        .fallback_service(svc)
++        .fallback_service(ServiceWrapper(svc))
+         .skip_allow_header()
+ }
+ 
+@@ -907,11 +977,9 @@ where
+     #[doc = include_str!("../docs/method_routing/fallback.md")]
+     pub fn fallback_service<T>(mut self, svc: T) -> Self
+     where
+-        T: Service<Request<B>, Error = E> + Clone + Send + 'static,
+-        T::Response: IntoResponse + 'static,
+-        T::Future: Send + 'static,
++        T: sealed_fallback::FallbackTarget<S, B, E>,
+     {
+-        self.fallback = Fallback::Service(Route::new(svc));
++        self.fallback = svc.into_fallback();
+         self
+     }
+ 
+diff --git a/axum/src/routing/mod.rs b/axum/src/routing/mod.rs
+index e7b717ea..4a2d664c 100644
+--- a/axum/src/routing/mod.rs
++++ b/axum/src/routing/mod.rs
+@@ -100,6 +100,45 @@ where
+     }
+ }
+ 
++// Sealed trait pattern for fallback_service to support both
++// Service and MethodRouter without conflicting implementations.
++// 
++// The issue is that MethodRouter<(), B, E> implements Service, so a blanket
++// impl for Service would conflict with a specific impl for MethodRouter.
++// We solve this by only implementing the trait for specific types we want
++// to support.
++
++mod fallback_target_seal {
++    use super::*;
++
++    pub trait FallbackTarget<S, B, E> {
++        fn into_fallback(self) -> Fallback<S, B, E>;
++    }
++
++    // MethodRouter can be a fallback (handles state application)
++    impl<S, B, E> FallbackTarget<S, B, E> for MethodRouter<S, B, E>
++    where
++        S: Clone + Send + Sync + 'static,
++        B: HttpBody + Send + 'static,
++        E: 'static,
++    {
++        fn into_fallback(self) -> Fallback<S, B, E> {
++            Fallback::BoxedHandler(BoxedIntoRoute::from_method_router_with_err(self))
++        }
++    }
++
++    // Route can be a fallback (already has everything ready)
++    impl<B, E> FallbackTarget<(), B, E> for Route<B, E>
++    where
++        B: HttpBody + Send + 'static,
++        E: 'static,
++    {
++        fn into_fallback(self) -> Fallback<(), B, E> {
++            Fallback::Service(self)
++        }
++    }
++}
++
+ pub(crate) const NEST_TAIL_PARAM: &str = "__private__axum_nest_tail_param";
+ pub(crate) const NEST_TAIL_PARAM_CAPTURE: &str = "/*__private__axum_nest_tail_param";
+ 
+@@ -386,14 +425,44 @@ where
+     /// See [`Router::fallback`] for more details.
+     pub fn fallback_service<T>(mut self, svc: T) -> Self
+     where
+-        T: Service<Request<B>, Error = Infallible> + Clone + Send + 'static,
+-        T::Response: IntoResponse,
+-        T::Future: Send + 'static,
++        T: fallback_target_seal::FallbackTarget<S, B, Infallible>,
+     {
+-        self.fallback = Fallback::Service(Route::new(svc));
++        self.fallback = svc.into_fallback();
+         self
+     }
+ 
++    /// # More examples
++    ///
++    /// If you want to use a fallback that requires state, you can pass a `MethodRouter`:
++    ///
++    /// ```rust
++    /// use axum::{Router, routing::get, extract::State};
++    ///
++    /// #[derive(Clone)]
++    /// struct AppState {
++    ///     value: String,
++    /// }
++    ///
++    /// async fn my_fallback(State(state): State<AppState>) -> String {
++    ///     state.value
++    /// }
++    ///
++    /// async fn other_handler() -> &'static str {
++    ///     "Hello"
++    /// }
++    ///
++    /// let state = AppState { value: "test".to_string() };
++    /// 
++    /// // This now works without needing to call .with_state() on the inner MethodRouter!
++    /// let app = Router::new()
++    ///     .route("/hello", get(other_handler))
++    ///     .fallback_service(get(my_fallback).fallback(|| async { "Not found" }))
++    ///     .with_state(state);
++    /// # async {
++    /// # axum::Server::bind(&"".parse().unwrap()).serve(app.into_make_service()).await.unwrap();
++    /// # };
++    /// ```
++
+     #[doc = include_str!("../docs/routing/with_state.md")]
+     pub fn with_state<S2>(self, state: S) -> Router<S2, B> {
+         let routes = self
+2026-02-03 09:55:29,261 - INFO - Grading answer for tokio-rs__axum-1730...
+2026-02-03 09:55:29,261 - INFO - report: {'tokio-rs__axum-1730': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': []}, 'PASS_TO_PASS': {'success': [], 'failure': ['routing::method_routing::tests::accessing_state', 'routing::method_routing::tests::merge_accessing_state', 'routing::method_routing::tests::fallback_accessing_state', 'handler::tests::with_layer_that_changes_request_body_and_state', 'routing::tests::explicitly_set_state', 'routing::tests::extract_state', 'routing::tests::fallback::fallback_accessing_state']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for tokio-rs__axum-1730: resolved: False
+2026-02-03 09:55:29,261 - INFO - Attempting to stop container sweb.eval.tokio-rs__axum-1730.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:55:46,455 - INFO - Attempting to remove container sweb.eval.tokio-rs__axum-1730.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:55:49,109 - INFO - Container sweb.eval.tokio-rs__axum-1730.mini-v2-final-claude-4-5-haiku removed.

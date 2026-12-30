@@ -1,0 +1,83 @@
+2026-02-03 06:55:24,708 - INFO - Creating container for vuejs__core-11739...
+2026-02-03 06:55:27,469 - INFO - Container for vuejs__core-11739 created: c3b3aef51521e900f3e6d193ebd07d33cd8a9ad7cdb43a4bf66561eeb8ceafd6
+2026-02-03 06:55:27,772 - INFO - Container for vuejs__core-11739 started: c3b3aef51521e900f3e6d193ebd07d33cd8a9ad7cdb43a4bf66561eeb8ceafd6
+2026-02-03 06:55:27,772 - INFO - Intermediate patch for vuejs__core-11739 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/vuejs__core-11739/patch.diff, now applying to container...
+2026-02-03 06:55:27,895 - INFO - >>>>> Applied Patch:
+Checking patch packages/runtime-core/src/hydration.ts...
+Applied patch packages/runtime-core/src/hydration.ts cleanly.
+
+2026-02-03 06:55:28,349 - INFO - Git diff before:
+diff --git a/packages/runtime-core/src/hydration.ts b/packages/runtime-core/src/hydration.ts
+index 15a460f99..65b69f963 100644
+--- a/packages/runtime-core/src/hydration.ts
++++ b/packages/runtime-core/src/hydration.ts
+@@ -906,19 +906,19 @@ function resolveCssVars(
+   expectedMap: Map<string, string>,
+ ) {
+   const root = instance.subTree
+-  if (
+-    instance.getCssVars &&
+-    (vnode === root ||
+-      (root &&
+-        root.type === Fragment &&
+-        (root.children as VNode[]).includes(vnode)))
+-  ) {
++  const isVnodeInInstance =
++    vnode === root ||
++    (root &&
++      root.type === Fragment &&
++      (root.children as VNode[]).includes(vnode))
++
++  if (instance.getCssVars && isVnodeInInstance) {
+     const cssVars = instance.getCssVars()
+     for (const key in cssVars) {
+       expectedMap.set(`--${key}`, String(cssVars[key]))
+     }
+   }
+-  if (vnode === root && instance.parent) {
++  if (isVnodeInInstance && instance.parent) {
+     resolveCssVars(instance.parent, instance.vnode, expectedMap)
+   }
+ }
+2026-02-03 06:55:28,349 - INFO - Eval script for vuejs__core-11739 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/vuejs__core-11739/eval.sh; copying to container...
+2026-02-03 06:55:32,517 - INFO - Test runtime: 4.12 seconds
+2026-02-03 06:55:32,517 - INFO - Test output for vuejs__core-11739 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/vuejs__core-11739/test_output.txt
+2026-02-03 06:55:32,567 - INFO - Git diff after:
+diff --git a/packages/runtime-core/src/hydration.ts b/packages/runtime-core/src/hydration.ts
+index 15a460f99..65b69f963 100644
+--- a/packages/runtime-core/src/hydration.ts
++++ b/packages/runtime-core/src/hydration.ts
+@@ -906,19 +906,19 @@ function resolveCssVars(
+   expectedMap: Map<string, string>,
+ ) {
+   const root = instance.subTree
+-  if (
+-    instance.getCssVars &&
+-    (vnode === root ||
+-      (root &&
+-        root.type === Fragment &&
+-        (root.children as VNode[]).includes(vnode)))
+-  ) {
++  const isVnodeInInstance =
++    vnode === root ||
++    (root &&
++      root.type === Fragment &&
++      (root.children as VNode[]).includes(vnode))
++
++  if (instance.getCssVars && isVnodeInInstance) {
+     const cssVars = instance.getCssVars()
+     for (const key in cssVars) {
+       expectedMap.set(`--${key}`, String(cssVars[key]))
+     }
+   }
+-  if (vnode === root && instance.parent) {
++  if (isVnodeInInstance && instance.parent) {
+     resolveCssVars(instance.parent, instance.vnode, expectedMap)
+   }
+ }
+2026-02-03 06:55:32,567 - INFO - Grading answer for vuejs__core-11739...
+2026-02-03 06:55:32,567 - INFO - report: {'vuejs__core-11739': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > escape css var name']}, 'PASS_TO_PASS': {'success': ['packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > text node', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > element text content', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > not enough children', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > too many children', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > complete mismatch', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > fragment mismatch removal', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > fragment not enough children', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > fragment too many children', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > Teleport target has empty children', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > comment mismatch (element)', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > comment mismatch (text)', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > class mismatch', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > style mismatch', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > style mismatch when no style attribute is present', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > style mismatch w/ v-show', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > attr mismatch', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > attr special case: textarea value', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > boolean attr handling', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > client value is null or undefined', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > should not warn against object values', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > should not warn on falsy bindings of non-property keys', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > should not warn on non-renderable option values', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > should not warn css v-bind', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > css vars should only be added to expected on component root dom', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > css vars support fallthrough', 'packages/runtime-core/__tests__/hydration.spec.ts > SSR hydration > mismatch handling > should not warn for directives that mutate DOM in created'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for vuejs__core-11739: resolved: False
+2026-02-03 06:55:32,567 - INFO - Attempting to stop container sweb.eval.vuejs__core-11739.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:55:50,271 - INFO - Attempting to remove container sweb.eval.vuejs__core-11739.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:55:50,652 - INFO - Container sweb.eval.vuejs__core-11739.mini-v2-final-claude-4-5-haiku removed.

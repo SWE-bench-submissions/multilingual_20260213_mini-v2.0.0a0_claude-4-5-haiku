@@ -1,0 +1,63 @@
+2026-02-03 05:45:15,340 - INFO - Creating container for axios__axios-5085...
+2026-02-03 05:45:22,405 - INFO - Container for axios__axios-5085 created: 66b92f45e75643ae4261d8ed897e5e459c758ca332aeefa6a9efa09fa6e8446f
+2026-02-03 05:45:23,070 - INFO - Container for axios__axios-5085 started: 66b92f45e75643ae4261d8ed897e5e459c758ca332aeefa6a9efa09fa6e8446f
+2026-02-03 05:45:23,071 - INFO - Intermediate patch for axios__axios-5085 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-5085/patch.diff, now applying to container...
+2026-02-03 05:45:23,507 - INFO - >>>>> Applied Patch:
+Checking patch lib/core/AxiosHeaders.js...
+Applied patch lib/core/AxiosHeaders.js cleanly.
+
+2026-02-03 05:45:23,760 - INFO - Git diff before:
+diff --git a/lib/core/AxiosHeaders.js b/lib/core/AxiosHeaders.js
+index 9d56538..f81dd4d 100644
+--- a/lib/core/AxiosHeaders.js
++++ b/lib/core/AxiosHeaders.js
+@@ -203,7 +203,7 @@ Object.assign(AxiosHeaders.prototype, {
+       const key = findKey(headers, header);
+ 
+       if (key) {
+-        self[key] = normalizeValue(value);
++        self[key] = utils.isArray(value) ? value.map(normalizeValue) : normalizeValue(value);
+         delete self[header];
+         return;
+       }
+@@ -214,7 +214,7 @@ Object.assign(AxiosHeaders.prototype, {
+         delete self[header];
+       }
+ 
+-      self[normalized] = normalizeValue(value);
++      self[normalized] = utils.isArray(value) ? value.map(normalizeValue) : normalizeValue(value);
+ 
+       headers[normalized] = true;
+     });
+2026-02-03 05:45:23,760 - INFO - Eval script for axios__axios-5085 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-5085/eval.sh; copying to container...
+2026-02-03 05:45:30,547 - INFO - Test runtime: 6.74 seconds
+2026-02-03 05:45:30,547 - INFO - Test output for axios__axios-5085 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-5085/test_output.txt
+2026-02-03 05:45:30,598 - INFO - Git diff after:
+diff --git a/lib/core/AxiosHeaders.js b/lib/core/AxiosHeaders.js
+index 9d56538..f81dd4d 100644
+--- a/lib/core/AxiosHeaders.js
++++ b/lib/core/AxiosHeaders.js
+@@ -203,7 +203,7 @@ Object.assign(AxiosHeaders.prototype, {
+       const key = findKey(headers, header);
+ 
+       if (key) {
+-        self[key] = normalizeValue(value);
++        self[key] = utils.isArray(value) ? value.map(normalizeValue) : normalizeValue(value);
+         delete self[header];
+         return;
+       }
+@@ -214,7 +214,7 @@ Object.assign(AxiosHeaders.prototype, {
+         delete self[header];
+       }
+ 
+-      self[normalized] = normalizeValue(value);
++      self[normalized] = utils.isArray(value) ? value.map(normalizeValue) : normalizeValue(value);
+ 
+       headers[normalized] = true;
+     });
+2026-02-03 05:45:30,598 - INFO - Grading answer for axios__axios-5085...
+2026-02-03 05:45:30,598 - INFO - report: {'axios__axios-5085': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['issues 5028 should handle set-cookie headers as an array'], 'failure': []}, 'PASS_TO_PASS': {'success': ['issues 4999 should not fail with query parsing'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for axios__axios-5085: resolved: True
+2026-02-03 05:45:30,598 - INFO - Attempting to stop container sweb.eval.axios__axios-5085.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:45:53,045 - INFO - Attempting to remove container sweb.eval.axios__axios-5085.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:45:53,354 - INFO - Container sweb.eval.axios__axios-5085.mini-v2-final-claude-4-5-haiku removed.

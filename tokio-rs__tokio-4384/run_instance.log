@@ -1,0 +1,293 @@
+2026-02-03 09:55:47,210 - INFO - Creating container for tokio-rs__tokio-4384...
+2026-02-03 09:55:49,662 - INFO - Container for tokio-rs__tokio-4384 created: b4027fa15d45de7745f77d420ff61f9f51e9cac96b2c1c311baf74a5b8945f65
+2026-02-03 09:55:52,768 - INFO - Container for tokio-rs__tokio-4384 started: b4027fa15d45de7745f77d420ff61f9f51e9cac96b2c1c311baf74a5b8945f65
+2026-02-03 09:55:52,768 - INFO - Intermediate patch for tokio-rs__tokio-4384 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__tokio-4384/patch.diff, now applying to container...
+2026-02-03 09:55:53,082 - INFO - >>>>> Applied Patch:
+Checking patch tokio/src/net/tcp/listener.rs...
+Checking patch tokio/src/net/tcp/socket.rs...
+Checking patch tokio/src/net/tcp/stream.rs...
+Checking patch tokio/src/net/udp.rs...
+Checking patch tokio/src/net/unix/listener.rs...
+Checking patch tokio/src/net/unix/stream.rs...
+Applied patch tokio/src/net/tcp/listener.rs cleanly.
+Applied patch tokio/src/net/tcp/socket.rs cleanly.
+Applied patch tokio/src/net/tcp/stream.rs cleanly.
+Applied patch tokio/src/net/udp.rs cleanly.
+Applied patch tokio/src/net/unix/listener.rs cleanly.
+Applied patch tokio/src/net/unix/stream.rs cleanly.
+
+2026-02-03 09:55:54,876 - INFO - Git diff before:
+diff --git a/tokio/src/net/tcp/listener.rs b/tokio/src/net/tcp/listener.rs
+index 8aecb21a..b5e9745b 100644
+--- a/tokio/src/net/tcp/listener.rs
++++ b/tokio/src/net/tcp/listener.rs
+@@ -4,6 +4,7 @@ use crate::net::{to_socket_addrs, ToSocketAddrs};
+ 
+ use std::convert::TryFrom;
+ use std::fmt;
++use std::panic::{RefUnwindSafe, UnwindSafe};
+ use std::io;
+ use std::net::{self, SocketAddr};
+ use std::task::{Context, Poll};
+@@ -372,6 +373,9 @@ impl fmt::Debug for TcpListener {
+     }
+ }
+ 
++impl RefUnwindSafe for TcpListener {}
++impl UnwindSafe for TcpListener {}
++
+ #[cfg(unix)]
+ mod sys {
+     use super::TcpListener;
+diff --git a/tokio/src/net/tcp/socket.rs b/tokio/src/net/tcp/socket.rs
+index ee963361..333c1e6e 100644
+--- a/tokio/src/net/tcp/socket.rs
++++ b/tokio/src/net/tcp/socket.rs
+@@ -2,6 +2,7 @@ use crate::net::{TcpListener, TcpStream};
+ 
+ use std::convert::TryInto;
+ use std::fmt;
++use std::panic::{RefUnwindSafe, UnwindSafe};
+ use std::io;
+ use std::net::SocketAddr;
+ 
+@@ -636,6 +637,9 @@ impl fmt::Debug for TcpSocket {
+     }
+ }
+ 
++impl RefUnwindSafe for TcpSocket {}
++impl UnwindSafe for TcpSocket {}
++
+ #[cfg(unix)]
+ impl AsRawFd for TcpSocket {
+     fn as_raw_fd(&self) -> RawFd {
+diff --git a/tokio/src/net/tcp/stream.rs b/tokio/src/net/tcp/stream.rs
+index abfc3c66..66060c98 100644
+--- a/tokio/src/net/tcp/stream.rs
++++ b/tokio/src/net/tcp/stream.rs
+@@ -6,6 +6,7 @@ use crate::net::{to_socket_addrs, ToSocketAddrs};
+ 
+ use std::convert::TryFrom;
+ use std::fmt;
++use std::panic::{RefUnwindSafe, UnwindSafe};
+ use std::io;
+ use std::net::{Shutdown, SocketAddr};
+ use std::pin::Pin;
+@@ -1291,6 +1292,9 @@ impl fmt::Debug for TcpStream {
+     }
+ }
+ 
++impl RefUnwindSafe for TcpStream {}
++impl UnwindSafe for TcpStream {}
++
+ #[cfg(unix)]
+ mod sys {
+     use super::TcpStream;
+diff --git a/tokio/src/net/udp.rs b/tokio/src/net/udp.rs
+index a6d80c6f..dc3f2a01 100644
+--- a/tokio/src/net/udp.rs
++++ b/tokio/src/net/udp.rs
+@@ -3,6 +3,7 @@ use crate::net::{to_socket_addrs, ToSocketAddrs};
+ 
+ use std::convert::TryFrom;
+ use std::fmt;
++use std::panic::{RefUnwindSafe, UnwindSafe};
+ use std::io;
+ use std::net::{self, Ipv4Addr, Ipv6Addr, SocketAddr};
+ use std::task::{Context, Poll};
+@@ -1714,6 +1715,9 @@ impl fmt::Debug for UdpSocket {
+     }
+ }
+ 
++impl RefUnwindSafe for UdpSocket {}
++impl UnwindSafe for UdpSocket {}
++
+ #[cfg(all(unix))]
+ mod sys {
+     use super::UdpSocket;
+diff --git a/tokio/src/net/unix/listener.rs b/tokio/src/net/unix/listener.rs
+index 1785f8b0..3f8624e2 100644
+--- a/tokio/src/net/unix/listener.rs
++++ b/tokio/src/net/unix/listener.rs
+@@ -3,6 +3,7 @@ use crate::net::unix::{SocketAddr, UnixStream};
+ 
+ use std::convert::TryFrom;
+ use std::fmt;
++use std::panic::{RefUnwindSafe, UnwindSafe};
+ use std::io;
+ use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
+ use std::os::unix::net;
+@@ -179,6 +180,9 @@ impl fmt::Debug for UnixListener {
+     }
+ }
+ 
++impl RefUnwindSafe for UnixListener {}
++impl UnwindSafe for UnixListener {}
++
+ impl AsRawFd for UnixListener {
+     fn as_raw_fd(&self) -> RawFd {
+         self.io.as_raw_fd()
+diff --git a/tokio/src/net/unix/stream.rs b/tokio/src/net/unix/stream.rs
+index 4e7ef87b..31b33f1b 100644
+--- a/tokio/src/net/unix/stream.rs
++++ b/tokio/src/net/unix/stream.rs
+@@ -7,6 +7,7 @@ use crate::net::unix::SocketAddr;
+ 
+ use std::convert::TryFrom;
+ use std::fmt;
++use std::panic::{RefUnwindSafe, UnwindSafe};
+ use std::io::{self, Read, Write};
+ use std::net::Shutdown;
+ use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
+@@ -953,6 +954,9 @@ impl fmt::Debug for UnixStream {
+     }
+ }
+ 
++impl RefUnwindSafe for UnixStream {}
++impl UnwindSafe for UnixStream {}
++
+ impl AsRawFd for UnixStream {
+     fn as_raw_fd(&self) -> RawFd {
+         self.io.as_raw_fd()
+2026-02-03 09:55:54,876 - INFO - Eval script for tokio-rs__tokio-4384 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__tokio-4384/eval.sh; copying to container...
+2026-02-03 09:56:10,807 - INFO - Test runtime: 15.20 seconds
+2026-02-03 09:56:10,807 - INFO - Test output for tokio-rs__tokio-4384 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__tokio-4384/test_output.txt
+2026-02-03 09:56:10,851 - INFO - Git diff after:
+diff --git a/tokio/src/net/tcp/listener.rs b/tokio/src/net/tcp/listener.rs
+index 8aecb21a..b5e9745b 100644
+--- a/tokio/src/net/tcp/listener.rs
++++ b/tokio/src/net/tcp/listener.rs
+@@ -4,6 +4,7 @@ use crate::net::{to_socket_addrs, ToSocketAddrs};
+ 
+ use std::convert::TryFrom;
+ use std::fmt;
++use std::panic::{RefUnwindSafe, UnwindSafe};
+ use std::io;
+ use std::net::{self, SocketAddr};
+ use std::task::{Context, Poll};
+@@ -372,6 +373,9 @@ impl fmt::Debug for TcpListener {
+     }
+ }
+ 
++impl RefUnwindSafe for TcpListener {}
++impl UnwindSafe for TcpListener {}
++
+ #[cfg(unix)]
+ mod sys {
+     use super::TcpListener;
+diff --git a/tokio/src/net/tcp/socket.rs b/tokio/src/net/tcp/socket.rs
+index ee963361..333c1e6e 100644
+--- a/tokio/src/net/tcp/socket.rs
++++ b/tokio/src/net/tcp/socket.rs
+@@ -2,6 +2,7 @@ use crate::net::{TcpListener, TcpStream};
+ 
+ use std::convert::TryInto;
+ use std::fmt;
++use std::panic::{RefUnwindSafe, UnwindSafe};
+ use std::io;
+ use std::net::SocketAddr;
+ 
+@@ -636,6 +637,9 @@ impl fmt::Debug for TcpSocket {
+     }
+ }
+ 
++impl RefUnwindSafe for TcpSocket {}
++impl UnwindSafe for TcpSocket {}
++
+ #[cfg(unix)]
+ impl AsRawFd for TcpSocket {
+     fn as_raw_fd(&self) -> RawFd {
+diff --git a/tokio/src/net/tcp/stream.rs b/tokio/src/net/tcp/stream.rs
+index abfc3c66..66060c98 100644
+--- a/tokio/src/net/tcp/stream.rs
++++ b/tokio/src/net/tcp/stream.rs
+@@ -6,6 +6,7 @@ use crate::net::{to_socket_addrs, ToSocketAddrs};
+ 
+ use std::convert::TryFrom;
+ use std::fmt;
++use std::panic::{RefUnwindSafe, UnwindSafe};
+ use std::io;
+ use std::net::{Shutdown, SocketAddr};
+ use std::pin::Pin;
+@@ -1291,6 +1292,9 @@ impl fmt::Debug for TcpStream {
+     }
+ }
+ 
++impl RefUnwindSafe for TcpStream {}
++impl UnwindSafe for TcpStream {}
++
+ #[cfg(unix)]
+ mod sys {
+     use super::TcpStream;
+diff --git a/tokio/src/net/udp.rs b/tokio/src/net/udp.rs
+index a6d80c6f..dc3f2a01 100644
+--- a/tokio/src/net/udp.rs
++++ b/tokio/src/net/udp.rs
+@@ -3,6 +3,7 @@ use crate::net::{to_socket_addrs, ToSocketAddrs};
+ 
+ use std::convert::TryFrom;
+ use std::fmt;
++use std::panic::{RefUnwindSafe, UnwindSafe};
+ use std::io;
+ use std::net::{self, Ipv4Addr, Ipv6Addr, SocketAddr};
+ use std::task::{Context, Poll};
+@@ -1714,6 +1715,9 @@ impl fmt::Debug for UdpSocket {
+     }
+ }
+ 
++impl RefUnwindSafe for UdpSocket {}
++impl UnwindSafe for UdpSocket {}
++
+ #[cfg(all(unix))]
+ mod sys {
+     use super::UdpSocket;
+diff --git a/tokio/src/net/unix/listener.rs b/tokio/src/net/unix/listener.rs
+index 1785f8b0..3f8624e2 100644
+--- a/tokio/src/net/unix/listener.rs
++++ b/tokio/src/net/unix/listener.rs
+@@ -3,6 +3,7 @@ use crate::net::unix::{SocketAddr, UnixStream};
+ 
+ use std::convert::TryFrom;
+ use std::fmt;
++use std::panic::{RefUnwindSafe, UnwindSafe};
+ use std::io;
+ use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
+ use std::os::unix::net;
+@@ -179,6 +180,9 @@ impl fmt::Debug for UnixListener {
+     }
+ }
+ 
++impl RefUnwindSafe for UnixListener {}
++impl UnwindSafe for UnixListener {}
++
+ impl AsRawFd for UnixListener {
+     fn as_raw_fd(&self) -> RawFd {
+         self.io.as_raw_fd()
+diff --git a/tokio/src/net/unix/stream.rs b/tokio/src/net/unix/stream.rs
+index 4e7ef87b..31b33f1b 100644
+--- a/tokio/src/net/unix/stream.rs
++++ b/tokio/src/net/unix/stream.rs
+@@ -7,6 +7,7 @@ use crate::net::unix::SocketAddr;
+ 
+ use std::convert::TryFrom;
+ use std::fmt;
++use std::panic::{RefUnwindSafe, UnwindSafe};
+ use std::io::{self, Read, Write};
+ use std::net::Shutdown;
+ use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
+@@ -953,6 +954,9 @@ impl fmt::Debug for UnixStream {
+     }
+ }
+ 
++impl RefUnwindSafe for UnixStream {}
++impl UnwindSafe for UnixStream {}
++
+ impl AsRawFd for UnixStream {
+     fn as_raw_fd(&self) -> RawFd {
+         self.io.as_raw_fd()
+2026-02-03 09:56:10,851 - INFO - Grading answer for tokio-rs__tokio-4384...
+2026-02-03 09:56:10,852 - INFO - report: {'tokio-rs__tokio-4384': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['net_types_are_unwind_safe', 'unix_net_types_are_unwind_safe']}, 'PASS_TO_PASS': {'success': [], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for tokio-rs__tokio-4384: resolved: False
+2026-02-03 09:56:10,852 - INFO - Attempting to stop container sweb.eval.tokio-rs__tokio-4384.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:56:28,314 - INFO - Attempting to remove container sweb.eval.tokio-rs__tokio-4384.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:56:28,959 - INFO - Container sweb.eval.tokio-rs__tokio-4384.mini-v2-final-claude-4-5-haiku removed.

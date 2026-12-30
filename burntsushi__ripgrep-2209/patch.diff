@@ -1,0 +1,70 @@
+diff --git a/crates/printer/src/util.rs b/crates/printer/src/util.rs
+index 434deec..57ec3cb 100644
+--- a/crates/printer/src/util.rs
++++ b/crates/printer/src/util.rs
+@@ -82,26 +82,47 @@ impl<M: Matcher> Replacer<M> {
+             dst.clear();
+             matches.clear();
+ 
+-            matcher
+-                .replace_with_captures_at(
++            // We need to be careful with multiline replacements where the
++            // subject buffer has been extended for look-ahead purposes. We
++            // must ensure that content appended to dst doesn't go beyond the
++            // original matched range.end.
++            //
++            // To fix this, we use captures_iter_at directly to avoid the final
++            // append that replace_with_captures_at would do.
++            let mut last_match = range.start;
++            
++            matcher.captures_iter_at(subject, range.start, caps, |caps| {
++                let m = caps.get(0).unwrap();
++                // Only process matches that start within the original range
++                if m.start() >= range.end {
++                    return false;
++                }
++                // Only append non-matched content that's within the original range
++                let append_end = std::cmp::min(m.start(), range.end);
++                if append_end > last_match {
++                    dst.extend(&subject[last_match..append_end]);
++                }
++                last_match = m.end();
++                // Interpolate the replacement
++                let start = dst.len();
++                caps.interpolate(
++                    |name| matcher.capture_index(name),
+                     subject,
+-                    range.start,
+-                    caps,
++                    replacement,
+                     dst,
+-                    |caps, dst| {
+-                        let start = dst.len();
+-                        caps.interpolate(
+-                            |name| matcher.capture_index(name),
+-                            subject,
+-                            replacement,
+-                            dst,
+-                        );
+-                        let end = dst.len();
+-                        matches.push(Match::new(start, end));
+-                        true
+-                    },
+-                )
+-                .map_err(io::Error::error_message)?;
++                );
++                let end = dst.len();
++                matches.push(Match::new(start, end));
++                true
++            }).map_err(io::Error::error_message)?;
++            
++            // Append any remaining non-matched content, but only up to range.end
++            // We clamp to subject.len() because the subject might have been trimmed
++            // for single-line mode.
++            let append_end = std::cmp::min(range.end, subject.len());
++            if last_match < append_end {
++                dst.extend(&subject[last_match..append_end]);
++            }
+         }
+         Ok(())
+     }

@@ -1,0 +1,105 @@
+diff --git a/packages/reactivity/src/dep.ts b/packages/reactivity/src/dep.ts
+index 4ce73ac99..a755bef43 100644
+--- a/packages/reactivity/src/dep.ts
++++ b/packages/reactivity/src/dep.ts
+@@ -35,7 +35,6 @@ export class Dep {
+ 
+   /**
+    * Doubly linked list representing the subscribing effects (head)
+-   * DEV only, for invoking onTrigger hooks in correct order
+    */
+   subsHead?: Link
+ 
+@@ -124,29 +123,67 @@ export class Dep {
+   notify(debugInfo?: DebuggerEventExtraInfo): void {
+     startBatch()
+     try {
+-      if (__DEV__) {
+-        // subs are notified and batched in reverse-order and then invoked in
+-        // original order at the end of the batch, but onTrigger hooks should
+-        // be invoked in original order here.
+-        for (let head = this.subsHead; head; head = head.nextSub) {
+-          if (
+-            __DEV__ &&
+-            head.sub.onTrigger &&
+-            !(head.sub.flags & EffectFlags.NOTIFIED)
+-          ) {
+-            head.sub.onTrigger(
++      // Check if all subs are sync (NO_BATCH). If so, iterate in forward order
++      // to maintain consistent watcher execution order. Otherwise, iterate in
++      // reverse order for backward compatibility with the batching mechanism.
++      let hasSyncSub = false
++      let hasAsyncSub = false
++      for (let link = this.subs; link; link = link.prevSub) {
++        if (link.sub.flags & EffectFlags.NO_BATCH) {
++          hasSyncSub = true
++        } else {
++          hasAsyncSub = true
++        }
++      }
++
++      // Always set subsHead if not already set (for forward iteration)
++      if (!this.subsHead) {
++        for (let link = this.subs; link; link = link.prevSub) {
++          this.subsHead = link
++        }
++      }
++
++      // If we have only sync subs or mixed subs, iterate from head to tail
++      // for consistent ordering. If we have only async subs, iterate in reverse
++      // for backward compatibility.
++      if (hasSyncSub || !hasAsyncSub) {
++        // Iterate from head to tail
++        for (let link = this.subsHead; link; link = link.nextSub) {
++          if (__DEV__ && link.sub.onTrigger) {
++            link.sub.onTrigger(
+               extend(
+                 {
+-                  effect: head.sub,
++                  effect: link.sub,
+                 },
+                 debugInfo,
+               ),
+             )
+           }
++          link.sub.notify()
++        }
++      } else {
++        // Legacy behavior: iterate from tail to head for async-only subs
++        if (__DEV__) {
++          for (let head = this.subsHead; head; head = head.nextSub) {
++            if (
++              __DEV__ &&
++              head.sub.onTrigger &&
++              !(head.sub.flags & EffectFlags.NOTIFIED)
++            ) {
++              head.sub.onTrigger(
++                extend(
++                  {
++                    effect: head.sub,
++                  },
++                  debugInfo,
++                ),
++              )
++            }
++          }
++        }
++        for (let link = this.subs; link; link = link.prevSub) {
++          link.sub.notify()
+         }
+-      }
+-      for (let link = this.subs; link; link = link.prevSub) {
+-        link.sub.notify()
+       }
+     } finally {
+       endBatch()
+@@ -171,7 +208,8 @@ function addSub(link: Link) {
+     if (currentTail) currentTail.nextSub = link
+   }
+ 
+-  if (__DEV__ && link.dep.subsHead === undefined) {
++  // Always set subsHead (for forward iteration when needed)
++  if (link.dep.subsHead === undefined) {
+     link.dep.subsHead = link
+   }
+ 

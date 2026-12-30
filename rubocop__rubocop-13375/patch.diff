@@ -1,0 +1,14 @@
+diff --git a/lib/rubocop/runner.rb b/lib/rubocop/runner.rb
+index 51f18dca0..7e05669ad 100644
+--- a/lib/rubocop/runner.rb
++++ b/lib/rubocop/runner.rb
+@@ -139,7 +139,8 @@ module RuboCop
+         offenses = process_file(file)
+         yield file
+ 
+-        if offenses.any? { |o| considered_failure?(o) }
++        reported_offenses = offenses_to_report(offenses)
++        if reported_offenses.any? { |o| considered_failure?(o) }
+           break false if @options[:fail_fast]
+ 
+           next false

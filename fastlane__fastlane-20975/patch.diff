@@ -1,0 +1,30 @@
+diff --git a/match/lib/match/storage/google_cloud_storage.rb b/match/lib/match/storage/google_cloud_storage.rb
+index 8f8c3b6d6..1e9ea2431 100644
+--- a/match/lib/match/storage/google_cloud_storage.rb
++++ b/match/lib/match/storage/google_cloud_storage.rb
+@@ -152,6 +152,10 @@ module Match
+         self.working_directory = Dir.mktmpdir
+ 
+         bucket.files.each do |current_file|
++          # Skip directory markers (objects whose names end with "/")
++          # These are commonly used to simulate directory structures
++          next if current_file.name.end_with?("/")
++
+           file_path = current_file.name # e.g. "N8X438SEU2/certs/distribution/XD9G7QCACF.cer"
+           download_path = File.join(self.working_directory, file_path)
+ 
+diff --git a/match/lib/match/storage/s3_storage.rb b/match/lib/match/storage/s3_storage.rb
+index 3ef0c68ea..d2faaa338 100644
+--- a/match/lib/match/storage/s3_storage.rb
++++ b/match/lib/match/storage/s3_storage.rb
+@@ -102,6 +102,10 @@ module Match
+         self.working_directory = Dir.mktmpdir
+ 
+         s3_client.find_bucket!(s3_bucket).objects(prefix: s3_object_prefix).each do |object|
++          # Skip directory markers (objects whose keys end with "/")
++          # These are commonly used in S3 to simulate directory structures
++          next if object.key.end_with?("/")
++
+           file_path = strip_s3_object_prefix(object.key) # :s3_object_prefix:team_id/path/to/file
+ 
+           # strip s3_prefix from file_path

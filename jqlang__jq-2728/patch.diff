@@ -1,0 +1,15 @@
+diff --git a/src/main.c b/src/main.c
+index 97f3844..93042cb 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -595,6 +595,10 @@ int main(int argc, char* argv[]) {
+   if (options & COLOR_OUTPUT) dumpopts |= JV_PRINT_COLOR;
+   if (options & NO_COLOR_OUTPUT) dumpopts &= ~JV_PRINT_COLOR;
+ 
++  /* Check NO_COLOR environment variable if -C wasn't explicitly set */
++  if (getenv("NO_COLOR") != NULL && !(options & COLOR_OUTPUT))
++    dumpopts &= ~JV_PRINT_COLOR;
++
+   if (getenv("JQ_COLORS") != NULL && !jq_set_colors(getenv("JQ_COLORS")))
+       fprintf(stderr, "Failed to set $JQ_COLORS\n");
+ 

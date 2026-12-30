@@ -1,0 +1,21 @@
+diff --git a/packages/docusaurus/src/server/brokenLinks.ts b/packages/docusaurus/src/server/brokenLinks.ts
+index 9e940f7b8c..4b732451a0 100644
+--- a/packages/docusaurus/src/server/brokenLinks.ts
++++ b/packages/docusaurus/src/server/brokenLinks.ts
+@@ -124,8 +124,15 @@ function createBrokenLinksHelper({
+     if (hash === '') {
+       return false;
+     }
++    // Try to find the target page with various pathname formats
++    // to handle trailing slash inconsistencies
+     const targetPage =
+-      collectedLinks.get(pathname) || collectedLinks.get(decodeURI(pathname));
++      collectedLinks.get(pathname) ||
++      collectedLinks.get(decodeURI(pathname)) ||
++      collectedLinks.get(addTrailingSlash(pathname)) ||
++      collectedLinks.get(removeTrailingSlash(pathname)) ||
++      collectedLinks.get(addTrailingSlash(decodeURI(pathname))) ||
++      collectedLinks.get(removeTrailingSlash(decodeURI(pathname)));
+     // link with anchor to a page that does not exist (or did not collect any
+     // link/anchor) is considered as a broken anchor
+     if (!targetPage) {

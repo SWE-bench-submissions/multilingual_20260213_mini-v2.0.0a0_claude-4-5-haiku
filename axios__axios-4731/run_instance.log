@@ -1,0 +1,93 @@
+2026-02-03 05:44:03,635 - INFO - Creating container for axios__axios-4731...
+2026-02-03 05:44:12,772 - INFO - Container for axios__axios-4731 created: 828394d3f5e163e253130bc5816cdacea964c3366f342977eaa44d7927f55a3d
+2026-02-03 05:44:13,573 - INFO - Container for axios__axios-4731 started: 828394d3f5e163e253130bc5816cdacea964c3366f342977eaa44d7927f55a3d
+2026-02-03 05:44:13,573 - INFO - Intermediate patch for axios__axios-4731 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-4731/patch.diff, now applying to container...
+2026-02-03 05:44:14,131 - INFO - >>>>> Applied Patch:
+Checking patch lib/adapters/http.js...
+Applied patch lib/adapters/http.js cleanly.
+
+2026-02-03 05:44:14,318 - INFO - Git diff before:
+diff --git a/lib/adapters/http.js b/lib/adapters/http.js
+index b75f6e6..a568b71 100755
+--- a/lib/adapters/http.js
++++ b/lib/adapters/http.js
+@@ -261,12 +261,14 @@ module.exports = function httpAdapter(config) {
+     }
+ 
+     var transport;
++    var isUsingFollowRedirects;
+     var isHttpsRequest = isHttps.test(options.protocol);
+     options.agent = isHttpsRequest ? config.httpsAgent : config.httpAgent;
+     if (config.transport) {
+       transport = config.transport;
+     } else if (config.maxRedirects === 0) {
+       transport = isHttpsRequest ? https : http;
++      isUsingFollowRedirects = false;
+     } else {
+       if (config.maxRedirects) {
+         options.maxRedirects = config.maxRedirects;
+@@ -275,10 +277,15 @@ module.exports = function httpAdapter(config) {
+         options.beforeRedirects.config = config.beforeRedirect;
+       }
+       transport = isHttpsRequest ? httpsFollow : httpFollow;
++      isUsingFollowRedirects = true;
+     }
+ 
+-    if (config.maxBodyLength > -1) {
+-      options.maxBodyLength = config.maxBodyLength;
++    // Only set maxBodyLength for follow-redirects
++    // Convert -1 (unlimited) to Infinity for follow-redirects compatibility
++    if (isUsingFollowRedirects) {
++      options.maxBodyLength = config.maxBodyLength > -1
++        ? config.maxBodyLength
++        : Infinity;
+     }
+ 
+     if (config.insecureHTTPParser) {
+2026-02-03 05:44:14,318 - INFO - Eval script for axios__axios-4731 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-4731/eval.sh; copying to container...
+2026-02-03 05:44:20,860 - INFO - Test runtime: 6.50 seconds
+2026-02-03 05:44:20,860 - INFO - Test output for axios__axios-4731 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-4731/test_output.txt
+2026-02-03 05:44:20,919 - INFO - Git diff after:
+diff --git a/lib/adapters/http.js b/lib/adapters/http.js
+index b75f6e6..a568b71 100755
+--- a/lib/adapters/http.js
++++ b/lib/adapters/http.js
+@@ -261,12 +261,14 @@ module.exports = function httpAdapter(config) {
+     }
+ 
+     var transport;
++    var isUsingFollowRedirects;
+     var isHttpsRequest = isHttps.test(options.protocol);
+     options.agent = isHttpsRequest ? config.httpsAgent : config.httpAgent;
+     if (config.transport) {
+       transport = config.transport;
+     } else if (config.maxRedirects === 0) {
+       transport = isHttpsRequest ? https : http;
++      isUsingFollowRedirects = false;
+     } else {
+       if (config.maxRedirects) {
+         options.maxRedirects = config.maxRedirects;
+@@ -275,10 +277,15 @@ module.exports = function httpAdapter(config) {
+         options.beforeRedirects.config = config.beforeRedirect;
+       }
+       transport = isHttpsRequest ? httpsFollow : httpFollow;
++      isUsingFollowRedirects = true;
+     }
+ 
+-    if (config.maxBodyLength > -1) {
+-      options.maxBodyLength = config.maxBodyLength;
++    // Only set maxBodyLength for follow-redirects
++    // Convert -1 (unlimited) to Infinity for follow-redirects compatibility
++    if (isUsingFollowRedirects) {
++      options.maxBodyLength = config.maxBodyLength > -1
++        ? config.maxBodyLength
++        : Infinity;
+     }
+ 
+     if (config.insecureHTTPParser) {
+2026-02-03 05:44:20,919 - INFO - Grading answer for axios__axios-4731...
+2026-02-03 05:44:20,920 - INFO - report: {'axios__axios-4731': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['supports http with nodejs should properly support default max body length (follow-redirects as well)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['supports http with nodejs should support max body length'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for axios__axios-4731: resolved: True
+2026-02-03 05:44:20,920 - INFO - Attempting to stop container sweb.eval.axios__axios-4731.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:44:48,053 - INFO - Attempting to remove container sweb.eval.axios__axios-4731.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:44:49,123 - INFO - Container sweb.eval.axios__axios-4731.mini-v2-final-claude-4-5-haiku removed.

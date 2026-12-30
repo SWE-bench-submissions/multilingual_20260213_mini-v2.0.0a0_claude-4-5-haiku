@@ -1,0 +1,97 @@
+2026-02-03 06:37:12,723 - INFO - Creating container for projectlombok__lombok-3594...
+2026-02-03 06:37:19,879 - INFO - Container for projectlombok__lombok-3594 created: 513cb2c9dc3eff91ef4d1717f6cbb7323310e6eb319a5b15a2c06b4e46c49abe
+2026-02-03 06:37:22,423 - INFO - Container for projectlombok__lombok-3594 started: 513cb2c9dc3eff91ef4d1717f6cbb7323310e6eb319a5b15a2c06b4e46c49abe
+2026-02-03 06:37:22,423 - INFO - Intermediate patch for projectlombok__lombok-3594 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3594/patch.diff, now applying to container...
+2026-02-03 06:37:25,021 - INFO - >>>>> Applied Patch:
+Checking patch src/core/lombok/javac/handlers/HandleSuperBuilder.java...
+Applied patch src/core/lombok/javac/handlers/HandleSuperBuilder.java cleanly.
+
+2026-02-03 06:37:25,331 - INFO - Git diff before:
+diff --git a/buildScripts/tests.ant.xml b/buildScripts/tests.ant.xml
+index ade6fbff..2005ce93 100644
+--- a/buildScripts/tests.ant.xml
++++ b/buildScripts/tests.ant.xml
+@@ -342,4 +342,16 @@ This buildfile is part of projectlombok.org. It takes care of compiling and runn
+ 	
+ 	<target name="test" depends="test.javacCurrent, test.eclipse-202212" description="runs the tests against the default JVM, javac, and eclipse" />
+ 	<target name="test.broad" depends="test.javac8, test.javac17, test.javac20, test.eclipse-oxygen, test.eclipse-202212, test.eclipse-202006-jdk8" description="runs the tests against the default JVM, javac, and eclipse" />
++<target name="test.instance" depends="test.compile, test.formatter.compile" description="Runs test cases for the swe-bench instance">
++      <junit printsummary="yes" fork="true" forkmode="once" haltonfailure="no">
++        <formatter classname="lombok.ant.SimpleTestFormatter" usefile="false" unless="tests.quiet" />
++        <classpath location="build/ant" />
++        <classpath refid="cp.test" />
++        <classpath refid="cp.stripe" />
++        <classpath refid="packing.basedirs.path" />
++        <classpath location="build/tests" />
++        <classpath location="build/teststubs" />
++        <test name="lombok.transform.TestWithDelombok" />
++      </junit>
++    </target>
+ </project>
+diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+index 3a230437..158909dc 100644
+--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+@@ -1108,6 +1108,13 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 				typeParamsForBuilderParameter.append(copySelect(maker, (JCFieldAccess) typeParam));
+ 			} else if (typeParam instanceof JCTypeApply) {
+ 				typeParamsForBuilderParameter.append(cloneType(maker, (JCTypeApply)typeParam, source));
++			} else if (JCAnnotatedTypeReflect.is((JCTree) typeParam)) {
++				// Handle annotated types like @ValidDouble Double
++				JCExpression underlyingType = JCAnnotatedTypeReflect.getUnderlyingType((JCTree) typeParam);
++				if (underlyingType != null) {
++					// Recursively process the underlying type
++					typeParamsForBuilderParameter.appendList(getTypeParamExpressions(List.of(underlyingType), maker, source));
++				}
+ 			}
+ 		}
+ 		return typeParamsForBuilderParameter;
+2026-02-03 06:37:25,331 - INFO - Eval script for projectlombok__lombok-3594 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3594/eval.sh; copying to container...
+2026-02-03 06:39:07,217 - INFO - Test runtime: 101.85 seconds
+2026-02-03 06:39:07,218 - INFO - Test output for projectlombok__lombok-3594 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3594/test_output.txt
+2026-02-03 06:39:07,269 - INFO - Git diff after:
+diff --git a/buildScripts/tests.ant.xml b/buildScripts/tests.ant.xml
+index ade6fbff..2005ce93 100644
+--- a/buildScripts/tests.ant.xml
++++ b/buildScripts/tests.ant.xml
+@@ -342,4 +342,16 @@ This buildfile is part of projectlombok.org. It takes care of compiling and runn
+ 	
+ 	<target name="test" depends="test.javacCurrent, test.eclipse-202212" description="runs the tests against the default JVM, javac, and eclipse" />
+ 	<target name="test.broad" depends="test.javac8, test.javac17, test.javac20, test.eclipse-oxygen, test.eclipse-202212, test.eclipse-202006-jdk8" description="runs the tests against the default JVM, javac, and eclipse" />
++<target name="test.instance" depends="test.compile, test.formatter.compile" description="Runs test cases for the swe-bench instance">
++      <junit printsummary="yes" fork="true" forkmode="once" haltonfailure="no">
++        <formatter classname="lombok.ant.SimpleTestFormatter" usefile="false" unless="tests.quiet" />
++        <classpath location="build/ant" />
++        <classpath refid="cp.test" />
++        <classpath refid="cp.stripe" />
++        <classpath refid="packing.basedirs.path" />
++        <classpath location="build/tests" />
++        <classpath location="build/teststubs" />
++        <test name="lombok.transform.TestWithDelombok" />
++      </junit>
++    </target>
+ </project>
+diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+index 3a230437..158909dc 100644
+--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+@@ -1108,6 +1108,13 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 				typeParamsForBuilderParameter.append(copySelect(maker, (JCFieldAccess) typeParam));
+ 			} else if (typeParam instanceof JCTypeApply) {
+ 				typeParamsForBuilderParameter.append(cloneType(maker, (JCTypeApply)typeParam, source));
++			} else if (JCAnnotatedTypeReflect.is((JCTree) typeParam)) {
++				// Handle annotated types like @ValidDouble Double
++				JCExpression underlyingType = JCAnnotatedTypeReflect.getUnderlyingType((JCTree) typeParam);
++				if (underlyingType != null) {
++					// Recursively process the underlying type
++					typeParamsForBuilderParameter.appendList(getTypeParamExpressions(List.of(underlyingType), maker, source));
++				}
+ 			}
+ 		}
+ 		return typeParamsForBuilderParameter;
+2026-02-03 06:39:07,269 - INFO - Grading answer for projectlombok__lombok-3594...
+2026-02-03 06:39:07,270 - INFO - report: {'projectlombok__lombok-3594': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['javac-SuperBuilderWithAnnotatedTypeParam.java(lombok.transform.TestWithDelombok)']}, 'PASS_TO_PASS': {'success': ['javac-SuperBuilderWithDefaults.java(lombok.transform.TestWithDelombok)', 'javac-SuperBuilderWithGenerics.java(lombok.transform.TestWithDelombok)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for projectlombok__lombok-3594: resolved: False
+2026-02-03 06:39:07,271 - INFO - Attempting to stop container sweb.eval.projectlombok__lombok-3594.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:39:25,375 - INFO - Attempting to remove container sweb.eval.projectlombok__lombok-3594.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:39:27,014 - INFO - Container sweb.eval.projectlombok__lombok-3594.mini-v2-final-claude-4-5-haiku removed.

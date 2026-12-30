@@ -1,0 +1,54 @@
+diff --git a/lib/fluent/plugin/out_forward/ack_handler.rb b/lib/fluent/plugin/out_forward/ack_handler.rb
+index 362117b9..15d5cac0 100644
+--- a/lib/fluent/plugin/out_forward/ack_handler.rb
++++ b/lib/fluent/plugin/out_forward/ack_handler.rb
+@@ -105,14 +105,24 @@ module Fluent::Plugin
+       private
+ 
+       def read_ack_from_sock(sock)
++        # Extract the socket info atomically to prevent race conditions during shutdown
++        info = extract(sock)
++
++        if info.nil?
++          # Socket was already removed from @ack_waitings (e.g., during shutdown)
++          return nil, Result::FAILED
++        end
++
+         begin
+           raw_data = sock.instance_of?(Fluent::PluginHelper::Socket::WrappedSocket::TLS) ? sock.readpartial(@read_length) : sock.recv(@read_length)
+         rescue Errno::ECONNRESET, EOFError # ECONNRESET for #recv, #EOFError for #readpartial
+           raw_data = ''
++        rescue IOError, Errno::EPIPE => e
++          # Socket was closed, possibly by another thread during shutdown
++          @log.debug 'socket error while reading ack', error: e
++          return info, Result::FAILED
+         end
+ 
+-        info = find(sock)
+-
+         # When connection is closed by remote host, socket is ready to read and #recv returns an empty string that means EOF.
+         # If this happens we assume the data wasn't delivered and retry it.
+         if raw_data.empty?
+@@ -137,8 +147,6 @@ module Fluent::Plugin
+         @log.error 'unexpected error while receiving ack message', error: e
+         @log.error_backtrace
+         [nil, Result::FAILED]
+-      ensure
+-        delete(info)
+       end
+ 
+       def dump_unique_id_hex(unique_id)
+@@ -151,6 +159,13 @@ module Fluent::Plugin
+         end
+       end
+ 
++      def extract(sock)
++        @mutex.synchronize do
++          idx = @ack_waitings.find_index { |info| info.sock == sock }
++          idx ? @ack_waitings.delete_at(idx) : nil
++        end
++      end
++
+       def delete(info)
+         @mutex.synchronize do
+           @ack_waitings.delete(info)

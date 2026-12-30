@@ -1,0 +1,83 @@
+diff --git a/src/assets.rs b/src/assets.rs
+index f87d3934..066db1e3 100644
+--- a/src/assets.rs
++++ b/src/assets.rs
+@@ -205,7 +205,7 @@ impl HighlightingAssets {
+     ) -> Result<SyntaxReferenceInSet> {
+         let path = path.as_ref();
+ 
+-        let syntax_match = mapping.get_syntax_for(path);
++        let syntax_match = mapping.get_syntax_for_with_stripped_suffix(path);
+ 
+         if let Some(MappingTarget::MapToUnknown) = syntax_match {
+             return Err(Error::UndetectedSyntax(path.to_string_lossy().into()));
+diff --git a/src/syntax_mapping.rs b/src/syntax_mapping.rs
+index dc5df832..95c4c40d 100644
+--- a/src/syntax_mapping.rs
++++ b/src/syntax_mapping.rs
+@@ -205,6 +205,26 @@ impl<'a> SyntaxMapping<'a> {
+         None
+     }
+ 
++    pub(crate) fn get_syntax_for_with_stripped_suffix(
++        &self,
++        path: impl AsRef<Path>,
++    ) -> Option<MappingTarget<'a>> {
++        // First, try to match the full path
++        if let Some(syntax) = self.get_syntax_for(&path) {
++            return Some(syntax);
++        }
++
++        // If no match found, try with ignored suffixes stripped (recursively)
++        if let Some(file_name) = path.as_ref().file_name().and_then(|name| name.to_str()) {
++            if let Some(stripped_file_name) = self.ignored_suffixes.strip_suffix(file_name) {
++                // Recursively try with further stripped suffixes
++                return self.get_syntax_for_with_stripped_suffix(stripped_file_name);
++            }
++        }
++
++        None
++    }
++
+     pub fn insert_ignored_suffix(&mut self, suffix: &'a str) {
+         self.ignored_suffixes.add_suffix(suffix);
+     }
+@@ -255,3 +275,38 @@ fn builtin_mappings() {
+         Some(MappingTarget::MapToUnknown)
+     );
+ }
++
++#[test]
++fn get_syntax_for_with_stripped_suffix() {
++    let mut map = SyntaxMapping::empty();
++    map.insert("*.demo", MappingTarget::MapTo("YAML")).unwrap();
++    map.insert_ignored_suffix(".example");
++
++    // Test that it matches the full filename without suffix
++    assert_eq!(
++        map.get_syntax_for("foo.demo"),
++        Some(MappingTarget::MapTo("YAML"))
++    );
++
++    // Test that it matches with the ignored suffix stripped
++    assert_eq!(
++        map.get_syntax_for_with_stripped_suffix("foo.demo.example"),
++        Some(MappingTarget::MapTo("YAML"))
++    );
++
++    // Test that the full path without suffix also works
++    assert_eq!(
++        map.get_syntax_for_with_stripped_suffix("foo.demo"),
++        Some(MappingTarget::MapTo("YAML"))
++    );
++
++    // Test that without the mapping, even with stripped suffix, it doesn't match
++    let mut map2 = SyntaxMapping::empty();
++    map2.insert_ignored_suffix(".example");
++    assert_eq!(
++        map2.get_syntax_for_with_stripped_suffix("foo.demo.example"),
++        None
++    );
++}
++
++

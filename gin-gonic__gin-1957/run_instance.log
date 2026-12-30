@@ -1,0 +1,113 @@
+2026-02-03 06:10:13,815 - INFO - Creating container for gin-gonic__gin-1957...
+2026-02-03 06:10:14,934 - INFO - Container for gin-gonic__gin-1957 created: f21cc77113e94873af940b16567895f1592c819801e00917ccc6aa1969dcf3ae
+2026-02-03 06:10:15,119 - INFO - Container for gin-gonic__gin-1957 started: f21cc77113e94873af940b16567895f1592c819801e00917ccc6aa1969dcf3ae
+2026-02-03 06:10:15,120 - INFO - Intermediate patch for gin-gonic__gin-1957 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/gin-gonic__gin-1957/patch.diff, now applying to container...
+2026-02-03 06:10:15,201 - INFO - >>>>> Applied Patch:
+Checking patch binding/binding.go...
+Checking patch binding/header.go...
+Checking patch context.go...
+Applied patch binding/binding.go cleanly.
+Applied patch binding/header.go cleanly.
+Applied patch context.go cleanly.
+
+2026-02-03 06:10:15,255 - INFO - Git diff before:
+diff --git a/binding/binding.go b/binding/binding.go
+index 520c510..6d58c3c 100644
+--- a/binding/binding.go
++++ b/binding/binding.go
+@@ -78,6 +78,7 @@ var (
+ 	MsgPack       = msgpackBinding{}
+ 	YAML          = yamlBinding{}
+ 	Uri           = uriBinding{}
++	Header        = headerBinding{}
+ )
+ 
+ // Default returns the appropriate Binding instance based on the HTTP method
+diff --git a/context.go b/context.go
+index 77cdc18..af430f5 100644
+--- a/context.go
++++ b/context.go
+@@ -593,6 +593,16 @@ func (c *Context) BindUri(obj interface{}) error {
+ 	return nil
+ }
+ 
++
++// BindHeader binds the passed struct pointer using binding.Header.
++// It will abort the request with HTTP 400 if any error occurs.
++func (c *Context) BindHeader(obj interface{}) error {
++	if err := c.ShouldBindHeader(obj); err != nil {
++		c.AbortWithError(http.StatusBadRequest, err).SetType(ErrorTypeBind) // nolint: errcheck
++		return err
++	}
++	return nil
++}
+ // MustBindWith binds the passed struct pointer using the specified binding engine.
+ // It will abort the request with HTTP 400 if any error occurs.
+ // See the binding package.
+@@ -646,6 +656,11 @@ func (c *Context) ShouldBindUri(obj interface{}) error {
+ 	return binding.Uri.BindUri(m, obj)
+ }
+ 
++
++// ShouldBindHeader binds the passed struct pointer using binding.Header.
++func (c *Context) ShouldBindHeader(obj interface{}) error {
++	return c.ShouldBindWith(obj, binding.Header)
++}
+ // ShouldBindWith binds the passed struct pointer using the specified binding engine.
+ // See the binding package.
+ func (c *Context) ShouldBindWith(obj interface{}, b binding.Binding) error {
+2026-02-03 06:10:15,255 - INFO - Eval script for gin-gonic__gin-1957 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/gin-gonic__gin-1957/eval.sh; copying to container...
+2026-02-03 06:11:49,800 - INFO - Test runtime: 94.51 seconds
+2026-02-03 06:11:49,801 - INFO - Test output for gin-gonic__gin-1957 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/gin-gonic__gin-1957/test_output.txt
+2026-02-03 06:11:49,883 - INFO - Git diff after:
+diff --git a/binding/binding.go b/binding/binding.go
+index 520c510..6d58c3c 100644
+--- a/binding/binding.go
++++ b/binding/binding.go
+@@ -78,6 +78,7 @@ var (
+ 	MsgPack       = msgpackBinding{}
+ 	YAML          = yamlBinding{}
+ 	Uri           = uriBinding{}
++	Header        = headerBinding{}
+ )
+ 
+ // Default returns the appropriate Binding instance based on the HTTP method
+diff --git a/context.go b/context.go
+index 77cdc18..af430f5 100644
+--- a/context.go
++++ b/context.go
+@@ -593,6 +593,16 @@ func (c *Context) BindUri(obj interface{}) error {
+ 	return nil
+ }
+ 
++
++// BindHeader binds the passed struct pointer using binding.Header.
++// It will abort the request with HTTP 400 if any error occurs.
++func (c *Context) BindHeader(obj interface{}) error {
++	if err := c.ShouldBindHeader(obj); err != nil {
++		c.AbortWithError(http.StatusBadRequest, err).SetType(ErrorTypeBind) // nolint: errcheck
++		return err
++	}
++	return nil
++}
+ // MustBindWith binds the passed struct pointer using the specified binding engine.
+ // It will abort the request with HTTP 400 if any error occurs.
+ // See the binding package.
+@@ -646,6 +656,11 @@ func (c *Context) ShouldBindUri(obj interface{}) error {
+ 	return binding.Uri.BindUri(m, obj)
+ }
+ 
++
++// ShouldBindHeader binds the passed struct pointer using binding.Header.
++func (c *Context) ShouldBindHeader(obj interface{}) error {
++	return c.ShouldBindWith(obj, binding.Header)
++}
+ // ShouldBindWith binds the passed struct pointer using the specified binding engine.
+ // See the binding package.
+ func (c *Context) ShouldBindWith(obj interface{}, b binding.Binding) error {
+2026-02-03 06:11:49,883 - INFO - Grading answer for gin-gonic__gin-1957...
+2026-02-03 06:11:49,884 - INFO - report: {'gin-gonic__gin-1957': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['TestContextBindHeader', 'TestContextShouldBindHeader']}, 'PASS_TO_PASS': {'success': ['TestContextAutoBindJSON', 'TestContextBindWithJSON', 'TestContextBindWithXML', 'TestContextBindWithQuery', 'TestContextBindWithYAML', 'TestContextBadAutoBind', 'TestContextAutoShouldBindJSON', 'TestContextShouldBindWithJSON', 'TestContextShouldBindWithXML', 'TestContextShouldBindWithQuery', 'TestContextShouldBindWithYAML', 'TestContextBadAutoShouldBind', 'TestContextShouldBindBodyWith'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for gin-gonic__gin-1957: resolved: False
+2026-02-03 06:11:49,884 - INFO - Attempting to stop container sweb.eval.gin-gonic__gin-1957.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:12:08,576 - INFO - Attempting to remove container sweb.eval.gin-gonic__gin-1957.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:12:10,351 - INFO - Container sweb.eval.gin-gonic__gin-1957.mini-v2-final-claude-4-5-haiku removed.

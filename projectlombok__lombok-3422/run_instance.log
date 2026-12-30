@@ -1,0 +1,113 @@
+2026-02-03 06:37:01,249 - INFO - Creating container for projectlombok__lombok-3422...
+2026-02-03 06:37:02,275 - INFO - Container for projectlombok__lombok-3422 created: 10731d0145cffe4eafa8f197d1200b13a5081564a58ddf0c1716a3c7fb74a0a8
+2026-02-03 06:37:03,070 - INFO - Container for projectlombok__lombok-3422 started: 10731d0145cffe4eafa8f197d1200b13a5081564a58ddf0c1716a3c7fb74a0a8
+2026-02-03 06:37:03,071 - INFO - Intermediate patch for projectlombok__lombok-3422 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3422/patch.diff, now applying to container...
+2026-02-03 06:37:03,193 - INFO - >>>>> Applied Patch:
+Checking patch src/core/lombok/javac/handlers/HandleHelper.java...
+Applied patch src/core/lombok/javac/handlers/HandleHelper.java cleanly.
+
+2026-02-03 06:37:03,865 - INFO - Git diff before:
+diff --git a/buildScripts/tests.ant.xml b/buildScripts/tests.ant.xml
+index 5d8bf11f..49ae2706 100644
+--- a/buildScripts/tests.ant.xml
++++ b/buildScripts/tests.ant.xml
+@@ -295,4 +295,16 @@ This buildfile is part of projectlombok.org. It takes care of compiling and runn
+ 	
+ 	<target name="test" depends="test.javacCurrent, test.eclipse-202212" description="runs the tests against the default JVM, javac, and eclipse" />
+ 	<target name="test.broad" depends="test.javac8, test.javac17, test.javac20, test.eclipse-oxygen, test.eclipse-202212, test.eclipse-202006-jdk8" description="runs the tests against the default JVM, javac, and eclipse" />
++<target name="test.instance" depends="test.compile, test.formatter.compile" description="Runs test cases for the swe-bench instance">
++      <junit printsummary="yes" fork="true" forkmode="once" haltonfailure="no">
++        <formatter classname="lombok.ant.SimpleTestFormatter" usefile="false" unless="tests.quiet" />
++        <classpath location="build/ant" />
++        <classpath refid="cp.test" />
++        <classpath refid="cp.stripe" />
++        <classpath refid="packing.basedirs.path" />
++        <classpath location="build/tests" />
++        <classpath location="build/teststubs" />
++        <test name="lombok.transform.TestWithDelombok" />
++      </junit>
++    </target>
+ </project>
+diff --git a/src/core/lombok/javac/handlers/HandleHelper.java b/src/core/lombok/javac/handlers/HandleHelper.java
+index 35b0c4f2..64bf71af 100755
+--- a/src/core/lombok/javac/handlers/HandleHelper.java
++++ b/src/core/lombok/javac/handlers/HandleHelper.java
+@@ -38,6 +38,7 @@ import com.sun.tools.javac.tree.JCTree.JCAnnotation;
+ import com.sun.tools.javac.tree.JCTree.JCBlock;
+ import com.sun.tools.javac.tree.JCTree.JCCase;
+ import com.sun.tools.javac.tree.JCTree.JCClassDecl;
++import com.sun.tools.javac.tree.JCTree.JCMethodDecl;
+ import com.sun.tools.javac.tree.JCTree.JCExpression;
+ import com.sun.tools.javac.tree.JCTree.JCIdent;
+ import com.sun.tools.javac.tree.JCTree.JCMethodInvocation;
+@@ -61,12 +62,14 @@ public class HandleHelper extends JavacAnnotationHandler<Helper> {
+ 	private List<JCStatement> getStatementsFromJcNode(JCTree tree) {
+ 		if (tree instanceof JCBlock) return ((JCBlock) tree).stats;
+ 		if (tree instanceof JCCase) return ((JCCase) tree).stats;
++		if (tree instanceof JCMethodDecl) return ((JCMethodDecl) tree).body.stats;
+ 		return null;
+ 	}
+ 	
+ 	private void setStatementsOfJcNode(JCTree tree, List<JCStatement> statements) {
+ 		if (tree instanceof JCBlock) ((JCBlock) tree).stats = statements;
+ 		else if (tree instanceof JCCase) ((JCCase) tree).stats = statements;
++		else if (tree instanceof JCMethodDecl) ((JCMethodDecl) tree).body.stats = statements;
+ 		else throw new IllegalArgumentException("Can't set statements on node type: " + tree.getClass());
+ 	}
+2026-02-03 06:37:03,868 - INFO - Eval script for projectlombok__lombok-3422 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3422/eval.sh; copying to container...
+2026-02-03 06:38:17,316 - INFO - Test runtime: 73.39 seconds
+2026-02-03 06:38:17,316 - INFO - Test output for projectlombok__lombok-3422 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3422/test_output.txt
+2026-02-03 06:38:17,361 - INFO - Git diff after:
+diff --git a/buildScripts/tests.ant.xml b/buildScripts/tests.ant.xml
+index 5d8bf11f..49ae2706 100644
+--- a/buildScripts/tests.ant.xml
++++ b/buildScripts/tests.ant.xml
+@@ -295,4 +295,16 @@ This buildfile is part of projectlombok.org. It takes care of compiling and runn
+ 	
+ 	<target name="test" depends="test.javacCurrent, test.eclipse-202212" description="runs the tests against the default JVM, javac, and eclipse" />
+ 	<target name="test.broad" depends="test.javac8, test.javac17, test.javac20, test.eclipse-oxygen, test.eclipse-202212, test.eclipse-202006-jdk8" description="runs the tests against the default JVM, javac, and eclipse" />
++<target name="test.instance" depends="test.compile, test.formatter.compile" description="Runs test cases for the swe-bench instance">
++      <junit printsummary="yes" fork="true" forkmode="once" haltonfailure="no">
++        <formatter classname="lombok.ant.SimpleTestFormatter" usefile="false" unless="tests.quiet" />
++        <classpath location="build/ant" />
++        <classpath refid="cp.test" />
++        <classpath refid="cp.stripe" />
++        <classpath refid="packing.basedirs.path" />
++        <classpath location="build/tests" />
++        <classpath location="build/teststubs" />
++        <test name="lombok.transform.TestWithDelombok" />
++      </junit>
++    </target>
+ </project>
+diff --git a/src/core/lombok/javac/handlers/HandleHelper.java b/src/core/lombok/javac/handlers/HandleHelper.java
+index 35b0c4f2..64bf71af 100755
+--- a/src/core/lombok/javac/handlers/HandleHelper.java
++++ b/src/core/lombok/javac/handlers/HandleHelper.java
+@@ -38,6 +38,7 @@ import com.sun.tools.javac.tree.JCTree.JCAnnotation;
+ import com.sun.tools.javac.tree.JCTree.JCBlock;
+ import com.sun.tools.javac.tree.JCTree.JCCase;
+ import com.sun.tools.javac.tree.JCTree.JCClassDecl;
++import com.sun.tools.javac.tree.JCTree.JCMethodDecl;
+ import com.sun.tools.javac.tree.JCTree.JCExpression;
+ import com.sun.tools.javac.tree.JCTree.JCIdent;
+ import com.sun.tools.javac.tree.JCTree.JCMethodInvocation;
+@@ -61,12 +62,14 @@ public class HandleHelper extends JavacAnnotationHandler<Helper> {
+ 	private List<JCStatement> getStatementsFromJcNode(JCTree tree) {
+ 		if (tree instanceof JCBlock) return ((JCBlock) tree).stats;
+ 		if (tree instanceof JCCase) return ((JCCase) tree).stats;
++		if (tree instanceof JCMethodDecl) return ((JCMethodDecl) tree).body.stats;
+ 		return null;
+ 	}
+ 	
+ 	private void setStatementsOfJcNode(JCTree tree, List<JCStatement> statements) {
+ 		if (tree instanceof JCBlock) ((JCBlock) tree).stats = statements;
+ 		else if (tree instanceof JCCase) ((JCCase) tree).stats = statements;
++		else if (tree instanceof JCMethodDecl) ((JCMethodDecl) tree).body.stats = statements;
+ 		else throw new IllegalArgumentException("Can't set statements on node type: " + tree.getClass());
+ 	}
+2026-02-03 06:38:17,361 - INFO - Grading answer for projectlombok__lombok-3422...
+2026-02-03 06:38:17,361 - INFO - report: {'projectlombok__lombok-3422': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['javac-HelperInMethod.java(lombok.transform.TestWithDelombok)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['javac-HelperInInitializationBlock.java(lombok.transform.TestWithDelombok)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for projectlombok__lombok-3422: resolved: True
+2026-02-03 06:38:17,362 - INFO - Attempting to stop container sweb.eval.projectlombok__lombok-3422.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:38:34,216 - INFO - Attempting to remove container sweb.eval.projectlombok__lombok-3422.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:38:35,570 - INFO - Container sweb.eval.projectlombok__lombok-3422.mini-v2-final-claude-4-5-haiku removed.

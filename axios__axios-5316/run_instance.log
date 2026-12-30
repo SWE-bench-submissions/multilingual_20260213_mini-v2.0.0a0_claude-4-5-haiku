@@ -1,0 +1,73 @@
+2026-02-03 05:45:34,674 - INFO - Creating container for axios__axios-5316...
+2026-02-03 05:45:42,956 - INFO - Container for axios__axios-5316 created: 592e4ef77c923c789cc2e2037cc9f9afa7f5e6d7da5fa6f52818595db06cbd47
+2026-02-03 05:45:43,949 - INFO - Container for axios__axios-5316 started: 592e4ef77c923c789cc2e2037cc9f9afa7f5e6d7da5fa6f52818595db06cbd47
+2026-02-03 05:45:43,949 - INFO - Intermediate patch for axios__axios-5316 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-5316/patch.diff, now applying to container...
+2026-02-03 05:45:45,715 - INFO - >>>>> Applied Patch:
+Checking patch lib/adapters/http.js...
+Applied patch lib/adapters/http.js cleanly.
+
+2026-02-03 05:45:45,970 - INFO - Git diff before:
+diff --git a/lib/adapters/http.js b/lib/adapters/http.js
+index 2d9c5e1..4a8dd44 100755
+--- a/lib/adapters/http.js
++++ b/lib/adapters/http.js
+@@ -20,6 +20,7 @@ import AxiosHeaders from '../core/AxiosHeaders.js';
+ import AxiosTransformStream from '../helpers/AxiosTransformStream.js';
+ import EventEmitter from 'events';
+ import ZlibHeaderTransformStream from '../helpers/ZlibHeaderTransformStream.js';
++import FormDataPackage from 'form-data';
+ 
+ const zlibOptions = {
+   flush: zlib.constants.Z_SYNC_FLUSH,
+@@ -246,6 +247,14 @@ export default isHttpAdapterSupported && function httpAdapter(config) {
+     // support for https://www.npmjs.com/package/form-data api
+     if (utils.isFormData(data) && utils.isFunction(data.getHeaders)) {
+       headers.set(data.getHeaders());
++    } else if (utils.isFormData(data)) {
++      // Convert Node.js 18+ FormData to form-data package compatible format
++      const fd = new FormDataPackage();
++      for (const [key, value] of data) {
++        fd.append(key, value);
++      }
++      data = fd;
++      headers.set(fd.getHeaders());
+     } else if (data && !utils.isStream(data)) {
+       if (Buffer.isBuffer(data)) {
+         // Nothing to do...
+2026-02-03 05:45:45,970 - INFO - Eval script for axios__axios-5316 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-5316/eval.sh; copying to container...
+2026-02-03 05:52:13,686 - INFO - Test runtime: 387.66 seconds
+2026-02-03 05:52:13,686 - INFO - Test output for axios__axios-5316 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-5316/test_output.txt
+2026-02-03 05:52:13,751 - INFO - Git diff after:
+diff --git a/lib/adapters/http.js b/lib/adapters/http.js
+index 2d9c5e1..4a8dd44 100755
+--- a/lib/adapters/http.js
++++ b/lib/adapters/http.js
+@@ -20,6 +20,7 @@ import AxiosHeaders from '../core/AxiosHeaders.js';
+ import AxiosTransformStream from '../helpers/AxiosTransformStream.js';
+ import EventEmitter from 'events';
+ import ZlibHeaderTransformStream from '../helpers/ZlibHeaderTransformStream.js';
++import FormDataPackage from 'form-data';
+ 
+ const zlibOptions = {
+   flush: zlib.constants.Z_SYNC_FLUSH,
+@@ -246,6 +247,14 @@ export default isHttpAdapterSupported && function httpAdapter(config) {
+     // support for https://www.npmjs.com/package/form-data api
+     if (utils.isFormData(data) && utils.isFunction(data.getHeaders)) {
+       headers.set(data.getHeaders());
++    } else if (utils.isFormData(data)) {
++      // Convert Node.js 18+ FormData to form-data package compatible format
++      const fd = new FormDataPackage();
++      for (const [key, value] of data) {
++        fd.append(key, value);
++      }
++      data = fd;
++      headers.set(fd.getHeaders());
+     } else if (data && !utils.isStream(data)) {
+       if (Buffer.isBuffer(data)) {
+         // Nothing to do...
+2026-02-03 05:52:13,751 - INFO - Grading answer for axios__axios-5316...
+2026-02-03 05:52:13,751 - INFO - report: {'axios__axios-5316': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['supports http with nodejs FormData SpecCompliant FormData should allow passing FormData']}, 'PASS_TO_PASS': {'success': [], 'failure': ['supports http with nodejs FormData form-data instance (https://www.npmjs.com/package/form-data) should allow passing FormData', 'supports http with nodejs FormData toFormData helper should properly serialize nested objects for parsing with multer.js (express.js)']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for axios__axios-5316: resolved: False
+2026-02-03 05:52:13,751 - INFO - Attempting to stop container sweb.eval.axios__axios-5316.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:52:32,393 - INFO - Attempting to remove container sweb.eval.axios__axios-5316.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:52:36,120 - INFO - Container sweb.eval.axios__axios-5316.mini-v2-final-claude-4-5-haiku removed.

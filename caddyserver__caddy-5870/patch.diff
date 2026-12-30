@@ -1,0 +1,26 @@
+diff --git a/admin.go b/admin.go
+index 335b8e89..b9e1af17 100644
+--- a/admin.go
++++ b/admin.go
+@@ -1009,7 +1009,10 @@ func handleConfig(w http.ResponseWriter, r *http.Request) error {
+ 
+ 		err := changeConfig(r.Method, r.URL.Path, body, r.Header.Get("If-Match"), forceReload)
+ 		if err != nil && !errors.Is(err, errSameConfig) {
+-			return err
++			if _, ok := err.(APIError); ok {
++				return err
++			}
++			return APIError{HTTPStatus: http.StatusBadRequest, Err: err}
+ 		}
+ 
+ 	default:
+@@ -1205,6 +1208,9 @@ traverseLoop:
+ 					}
+ 					v[part] = val
+ 				case http.MethodDelete:
++					if _, ok := v[part]; !ok {
++						return fmt.Errorf("[%s] key does not exist: %s", path, part)
++					}
+ 					delete(v, part)
+ 				default:
+ 					return fmt.Errorf("unrecognized method %s", method)

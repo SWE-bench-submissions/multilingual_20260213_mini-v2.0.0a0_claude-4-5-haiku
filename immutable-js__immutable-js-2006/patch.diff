@@ -1,0 +1,15 @@
+diff --git a/src/TrieUtils.js b/src/TrieUtils.js
+index ded799118..290359315 100644
+--- a/src/TrieUtils.js
++++ b/src/TrieUtils.js
+@@ -77,8 +77,8 @@ function resolveIndex(index, size, defaultIndex) {
+   return index === undefined
+     ? defaultIndex
+     : isNeg(index)
+-    ? size === Infinity
+-      ? size
++    ? size === undefined || size === Infinity
++      ? NaN
+       : Math.max(0, size + index) | 0
+     : size === undefined || size === index
+     ? index

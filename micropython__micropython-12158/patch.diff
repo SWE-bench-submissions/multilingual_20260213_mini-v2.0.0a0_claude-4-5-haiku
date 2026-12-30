@@ -1,0 +1,165 @@
+diff --git a/ports/cc3200/mpthreadport.c b/ports/cc3200/mpthreadport.c
+index 4b6f27d57..646943593 100644
+--- a/ports/cc3200/mpthreadport.c
++++ b/ports/cc3200/mpthreadport.c
+@@ -111,7 +111,7 @@ STATIC void freertos_entry(void *arg) {
+     }
+ }
+ 
+-void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size) {
++void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size, uintptr_t *out_id) {
+     // store thread entry function into a global variable so we can access it
+     ext_thread_entry = entry;
+ 
+diff --git a/ports/esp32/mpthreadport.c b/ports/esp32/mpthreadport.c
+index e6c7e9bc8..e46e58b7a 100644
+--- a/ports/esp32/mpthreadport.c
++++ b/ports/esp32/mpthreadport.c
+@@ -120,7 +120,7 @@ STATIC void freertos_entry(void *arg) {
+     }
+ }
+ 
+-void mp_thread_create_ex(void *(*entry)(void *), void *arg, size_t *stack_size, int priority, char *name) {
++void mp_thread_create_ex(void *(*entry)(void *), void *arg, size_t *stack_size, int priority, char *name, uintptr_t *out_id) {
+     // store thread entry function into a global variable so we can access it
+     ext_thread_entry = entry;
+ 
+@@ -137,6 +137,11 @@ void mp_thread_create_ex(void *(*entry)(void *), void *arg, size_t *stack_size,
+ 
+     // create thread
+     BaseType_t result = xTaskCreatePinnedToCore(freertos_entry, name, *stack_size / sizeof(StackType_t), arg, priority, &th->id, MP_TASK_COREID);
++    
++    // Set output parameter with the task handle
++    if (out_id != NULL) {
++        *out_id = (uintptr_t)th->id;
++    }
+     if (result != pdPASS) {
+         mp_thread_mutex_unlock(&thread_mutex);
+         mp_raise_msg(&mp_type_OSError, MP_ERROR_TEXT("can't create thread"));
+@@ -156,8 +161,8 @@ void mp_thread_create_ex(void *(*entry)(void *), void *arg, size_t *stack_size,
+     mp_thread_mutex_unlock(&thread_mutex);
+ }
+ 
+-void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size) {
+-    mp_thread_create_ex(entry, arg, stack_size, MP_THREAD_PRIORITY, "mp_thread");
++void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size, uintptr_t *out_id) {
++    mp_thread_create_ex(entry, arg, stack_size, MP_THREAD_PRIORITY, "mp_thread", out_id);
+ }
+ 
+ void mp_thread_finish(void) {
+diff --git a/ports/renesas-ra/mpthreadport.c b/ports/renesas-ra/mpthreadport.c
+index ecdb26846..dfd1e8af4 100644
+--- a/ports/renesas-ra/mpthreadport.c
++++ b/ports/renesas-ra/mpthreadport.c
+@@ -54,7 +54,7 @@ void mp_thread_gc_others(void) {
+     mp_thread_mutex_unlock(&thread_mutex);
+ }
+ 
+-void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size) {
++void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size, uintptr_t *out_id) {
+     if (*stack_size == 0) {
+         *stack_size = 4096; // default stack size
+     } else if (*stack_size < 2048) {
+diff --git a/ports/rp2/mpthreadport.c b/ports/rp2/mpthreadport.c
+index 33dc69830..1520775c9 100644
+--- a/ports/rp2/mpthreadport.c
++++ b/ports/rp2/mpthreadport.c
+@@ -116,7 +116,7 @@ STATIC void core1_entry_wrapper(void) {
+     // returning from here will loop the core forever (WFI)
+ }
+ 
+-void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size) {
++void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size, uintptr_t *out_id) {
+     // Check if core1 is already in use.
+     if (core1_entry != NULL) {
+         mp_raise_msg(&mp_type_OSError, MP_ERROR_TEXT("core1 in use"));
+diff --git a/ports/stm32/mpthreadport.c b/ports/stm32/mpthreadport.c
+index ecdb26846..dfd1e8af4 100644
+--- a/ports/stm32/mpthreadport.c
++++ b/ports/stm32/mpthreadport.c
+@@ -54,7 +54,7 @@ void mp_thread_gc_others(void) {
+     mp_thread_mutex_unlock(&thread_mutex);
+ }
+ 
+-void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size) {
++void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size, uintptr_t *out_id) {
+     if (*stack_size == 0) {
+         *stack_size = 4096; // default stack size
+     } else if (*stack_size < 2048) {
+diff --git a/ports/unix/mpthreadport.c b/ports/unix/mpthreadport.c
+index 6a267e723..01411e6bd 100644
+--- a/ports/unix/mpthreadport.c
++++ b/ports/unix/mpthreadport.c
+@@ -210,7 +210,7 @@ void mp_thread_start(void) {
+     mp_thread_unix_end_atomic_section();
+ }
+ 
+-void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size) {
++void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size, uintptr_t *out_id) {
+     // default stack size is 8k machine-words
+     if (*stack_size == 0) {
+         *stack_size = 8192 * sizeof(void *);
+@@ -247,6 +247,11 @@ void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size) {
+     // create thread
+     pthread_t id;
+     ret = pthread_create(&id, &attr, entry, arg);
++    
++    // Set output parameter with the thread ID
++    if (out_id != NULL) {
++        *out_id = (uintptr_t)id;
++    }
+     if (ret != 0) {
+         mp_thread_unix_end_atomic_section();
+         goto er;
+diff --git a/py/modthread.c b/py/modthread.c
+index 51d63e470..36b3c19d7 100644
+--- a/py/modthread.c
++++ b/py/modthread.c
+@@ -29,6 +29,7 @@
+ 
+ #include "py/runtime.h"
+ #include "py/stackctrl.h"
++#include <inttypes.h>
+ 
+ #if MICROPY_PY_THREAD
+ 
+@@ -129,6 +130,8 @@ STATIC MP_DEFINE_CONST_OBJ_TYPE(
+ STATIC size_t thread_stack_size = 0;
+ 
+ STATIC mp_obj_t mod_thread_get_ident(void) {
++    // Return the thread state pointer for now
++    // TODO: This should return the pthread_t ID for consistency with start_new_thread
+     return mp_obj_new_int_from_uint((uintptr_t)mp_thread_get_state());
+ }
+ STATIC MP_DEFINE_CONST_FUN_OBJ_0(mod_thread_get_ident_obj, mod_thread_get_ident);
+@@ -267,9 +270,16 @@ STATIC mp_obj_t mod_thread_start_new_thread(size_t n_args, const mp_obj_t *args)
+     // set the function for thread entry
+     th_args->fun = args[0];
+ 
++    // Variable to capture the thread ID
++    uintptr_t thread_id = 0;
++
+     // spawn the thread!
+-    mp_thread_create(thread_entry, th_args, &th_args->stack_size);
++    mp_thread_create(thread_entry, th_args, &th_args->stack_size, &thread_id);
+ 
++    // Return the thread ID
++    if (thread_id != 0) {
++        return mp_obj_new_int_from_uint(thread_id);
++    }
+     return mp_const_none;
+ }
+ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(mod_thread_start_new_thread_obj, 2, 3, mod_thread_start_new_thread);
+diff --git a/py/mpthread.h b/py/mpthread.h
+index e611ef4c1..d84174de4 100644
+--- a/py/mpthread.h
++++ b/py/mpthread.h
+@@ -40,7 +40,7 @@ struct _mp_state_thread_t;
+ 
+ struct _mp_state_thread_t *mp_thread_get_state(void);
+ void mp_thread_set_state(struct _mp_state_thread_t *state);
+-void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size);
++void mp_thread_create(void *(*entry)(void *), void *arg, size_t *stack_size, uintptr_t *out_id);
+ void mp_thread_start(void);
+ void mp_thread_finish(void);
+ void mp_thread_mutex_init(mp_thread_mutex_t *mutex);

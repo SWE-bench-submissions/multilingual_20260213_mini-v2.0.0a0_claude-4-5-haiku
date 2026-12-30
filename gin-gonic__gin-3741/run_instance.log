@@ -1,0 +1,49 @@
+2026-02-03 06:10:33,567 - INFO - Creating container for gin-gonic__gin-3741...
+2026-02-03 06:10:42,843 - INFO - Container for gin-gonic__gin-3741 created: 8d39a2e342cc2ed3e07ff3de58551d82b55fc847f0deaca6d180070773c691d3
+2026-02-03 06:10:45,483 - INFO - Container for gin-gonic__gin-3741 started: 8d39a2e342cc2ed3e07ff3de58551d82b55fc847f0deaca6d180070773c691d3
+2026-02-03 06:10:45,527 - INFO - Intermediate patch for gin-gonic__gin-3741 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/gin-gonic__gin-3741/patch.diff, now applying to container...
+2026-02-03 06:10:47,795 - INFO - >>>>> Applied Patch:
+Checking patch logger.go...
+Applied patch logger.go cleanly.
+
+2026-02-03 06:10:48,153 - INFO - Git diff before:
+diff --git a/logger.go b/logger.go
+index cd1e7fa..1fbac7c 100644
+--- a/logger.go
++++ b/logger.go
+@@ -89,8 +89,10 @@ func (p *LogFormatterParams) StatusCodeColor() string {
+ 		return white
+ 	case code >= http.StatusBadRequest && code < http.StatusInternalServerError:
+ 		return yellow
+-	default:
++	case code >= http.StatusInternalServerError:
+ 		return red
++	default:
++		return white
+ 	}
+ }
+2026-02-03 06:10:48,154 - INFO - Eval script for gin-gonic__gin-3741 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/gin-gonic__gin-3741/eval.sh; copying to container...
+2026-02-03 06:12:05,739 - INFO - Test runtime: 77.54 seconds
+2026-02-03 06:12:05,740 - INFO - Test output for gin-gonic__gin-3741 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/gin-gonic__gin-3741/test_output.txt
+2026-02-03 06:12:05,927 - INFO - Git diff after:
+diff --git a/logger.go b/logger.go
+index cd1e7fa..1fbac7c 100644
+--- a/logger.go
++++ b/logger.go
+@@ -89,8 +89,10 @@ func (p *LogFormatterParams) StatusCodeColor() string {
+ 		return white
+ 	case code >= http.StatusBadRequest && code < http.StatusInternalServerError:
+ 		return yellow
+-	default:
++	case code >= http.StatusInternalServerError:
+ 		return red
++	default:
++		return white
+ 	}
+ }
+2026-02-03 06:12:05,927 - INFO - Grading answer for gin-gonic__gin-3741...
+2026-02-03 06:12:05,927 - INFO - report: {'gin-gonic__gin-3741': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['TestColorForStatus']}, 'PASS_TO_PASS': {'success': ['TestColorForMethod'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for gin-gonic__gin-3741: resolved: False
+2026-02-03 06:12:05,928 - INFO - Attempting to stop container sweb.eval.gin-gonic__gin-3741.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:12:29,530 - INFO - Attempting to remove container sweb.eval.gin-gonic__gin-3741.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:12:32,038 - INFO - Container sweb.eval.gin-gonic__gin-3741.mini-v2-final-claude-4-5-haiku removed.

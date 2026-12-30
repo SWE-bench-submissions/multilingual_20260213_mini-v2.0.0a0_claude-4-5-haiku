@@ -1,0 +1,23 @@
+diff --git a/src/Illuminate/Validation/Concerns/FormatsMessages.php b/src/Illuminate/Validation/Concerns/FormatsMessages.php
+index 7f810d751b..5a79165f49 100644
+--- a/src/Illuminate/Validation/Concerns/FormatsMessages.php
++++ b/src/Illuminate/Validation/Concerns/FormatsMessages.php
+@@ -126,8 +126,16 @@ protected function getFromLocalArray($attribute, $lowerRule, $source = null)
+                 if (Str::is($sourceKey, $key)) {
+                     $message = $source[$sourceKey];
+ 
+-                    if ($sourceKey === $attribute && is_array($message) && isset($message[$lowerRule])) {
+-                        return $message[$lowerRule];
++                    if ($sourceKey === $attribute && is_array($message)) {
++                        // If the array contains a specific message for the requested rule, return it
++                        if (isset($message[$lowerRule])) {
++                            return $message[$lowerRule];
++                        }
++
++                        // Don't return an array of rule messages if the specific rule isn't in it.
++                        // This prevents accidentally returning all custom messages for an attribute
++                        // when looking for a message for a specific custom rule.
++                        continue;
+                     }
+ 
+                     return $message;

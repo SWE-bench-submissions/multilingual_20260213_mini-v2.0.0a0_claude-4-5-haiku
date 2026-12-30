@@ -1,0 +1,106 @@
+2026-02-03 06:11:40,552 - INFO - Creating container for gohugoio__hugo-12171...
+2026-02-03 06:11:44,973 - INFO - Container for gohugoio__hugo-12171 created: b8669229d6cc650b555f887b34a60a6518c42730177db7598beb65031035ceb8
+2026-02-03 06:11:47,033 - INFO - Container for gohugoio__hugo-12171 started: b8669229d6cc650b555f887b34a60a6518c42730177db7598beb65031035ceb8
+2026-02-03 06:11:47,033 - INFO - Intermediate patch for gohugoio__hugo-12171 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/gohugoio__hugo-12171/patch.diff, now applying to container...
+2026-02-03 06:11:49,800 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:29: trailing whitespace.
+				
+Checking patch hugolib/content_map_page.go...
+Applied patch hugolib/content_map_page.go cleanly.
+warning: 1 line adds whitespace errors.
+
+2026-02-03 06:11:52,014 - INFO - Git diff before:
+diff --git a/hugolib/content_map_page.go b/hugolib/content_map_page.go
+index 89df951e9..8c5b77591 100644
+--- a/hugolib/content_map_page.go
++++ b/hugolib/content_map_page.go
+@@ -336,8 +336,8 @@ func (m *pageMap) getPagesInSection(q pageMapQueryPagesInSection) page.Pages {
+ 		prefix := paths.AddTrailingSlash(q.Path)
+ 
+ 		var (
+-			pas         page.Pages
+-			otherBranch string
++			pas          page.Pages
++			seenBranches map[string]bool = make(map[string]bool)
+ 		)
+ 
+ 		include := q.Include
+@@ -359,7 +359,16 @@ func (m *pageMap) getPagesInSection(q pageMapQueryPagesInSection) page.Pages {
+ 				// We store both leafs and branches in the same tree, so for non-recursive walks,
+ 				// we need to walk until the end, but can skip
+ 				// any not belonging to child branches.
+-				if otherBranch != "" && strings.HasPrefix(key, otherBranch) {
++				// Check if this key belongs to any child branch we've seen
++				shouldSkip := false
++				for branch := range seenBranches {
++					if strings.HasPrefix(key, branch+"/") {
++						shouldSkip = true
++						break
++					}
++				}
++				
++				if shouldSkip {
+ 					return false, nil
+ 				}
+ 
+@@ -368,7 +377,7 @@ func (m *pageMap) getPagesInSection(q pageMapQueryPagesInSection) page.Pages {
+ 				}
+ 
+ 				if n.isContentNodeBranch() {
+-					otherBranch = key + "/"
++					seenBranches[key] = true
+ 				}
+ 
+ 				return false, nil
+2026-02-03 06:11:52,015 - INFO - Eval script for gohugoio__hugo-12171 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/gohugoio__hugo-12171/eval.sh; copying to container...
+2026-02-03 06:13:15,253 - INFO - Test runtime: 83.19 seconds
+2026-02-03 06:13:15,253 - INFO - Test output for gohugoio__hugo-12171 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/gohugoio__hugo-12171/test_output.txt
+2026-02-03 06:13:15,317 - INFO - Git diff after:
+diff --git a/hugolib/content_map_page.go b/hugolib/content_map_page.go
+index 89df951e9..8c5b77591 100644
+--- a/hugolib/content_map_page.go
++++ b/hugolib/content_map_page.go
+@@ -336,8 +336,8 @@ func (m *pageMap) getPagesInSection(q pageMapQueryPagesInSection) page.Pages {
+ 		prefix := paths.AddTrailingSlash(q.Path)
+ 
+ 		var (
+-			pas         page.Pages
+-			otherBranch string
++			pas          page.Pages
++			seenBranches map[string]bool = make(map[string]bool)
+ 		)
+ 
+ 		include := q.Include
+@@ -359,7 +359,16 @@ func (m *pageMap) getPagesInSection(q pageMapQueryPagesInSection) page.Pages {
+ 				// We store both leafs and branches in the same tree, so for non-recursive walks,
+ 				// we need to walk until the end, but can skip
+ 				// any not belonging to child branches.
+-				if otherBranch != "" && strings.HasPrefix(key, otherBranch) {
++				// Check if this key belongs to any child branch we've seen
++				shouldSkip := false
++				for branch := range seenBranches {
++					if strings.HasPrefix(key, branch+"/") {
++						shouldSkip = true
++						break
++					}
++				}
++				
++				if shouldSkip {
+ 					return false, nil
+ 				}
+ 
+@@ -368,7 +377,7 @@ func (m *pageMap) getPagesInSection(q pageMapQueryPagesInSection) page.Pages {
+ 				}
+ 
+ 				if n.isContentNodeBranch() {
+-					otherBranch = key + "/"
++					seenBranches[key] = true
+ 				}
+ 
+ 				return false, nil
+2026-02-03 06:13:15,317 - INFO - Grading answer for gohugoio__hugo-12171...
+2026-02-03 06:13:15,318 - INFO - report: {'gohugoio__hugo-12171': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['TestPagesSimilarSectionNames'], 'failure': []}, 'PASS_TO_PASS': {'success': ['TestBundleDuplicatePagesAndResources', 'TestRegularPagesRecursive', 'TestRegularPagesRecursiveHome', 'TestPagesPrevNext', 'TestPaginatorNodePagesOnly', 'TestRebuildAddPageListPagesInHome', 'TestRebuildAddPageWithSpaceListPagesInHome', 'TestTaxonomiesListPages', 'TestOrderedPages', 'TestGroupedPages', 'TestTitleCaseStyleWithAutomaticSectionPages', 'TestMenusSectionPagesMenu'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for gohugoio__hugo-12171: resolved: True
+2026-02-03 06:13:15,318 - INFO - Attempting to stop container sweb.eval.gohugoio__hugo-12171.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:13:38,388 - INFO - Attempting to remove container sweb.eval.gohugoio__hugo-12171.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:13:38,857 - INFO - Container sweb.eval.gohugoio__hugo-12171.mini-v2-final-claude-4-5-haiku removed.

@@ -1,0 +1,42 @@
+diff --git a/hugolib/content_map_page.go b/hugolib/content_map_page.go
+index 89df951e9..8c5b77591 100644
+--- a/hugolib/content_map_page.go
++++ b/hugolib/content_map_page.go
+@@ -336,8 +336,8 @@ func (m *pageMap) getPagesInSection(q pageMapQueryPagesInSection) page.Pages {
+ 		prefix := paths.AddTrailingSlash(q.Path)
+ 
+ 		var (
+-			pas         page.Pages
+-			otherBranch string
++			pas          page.Pages
++			seenBranches map[string]bool = make(map[string]bool)
+ 		)
+ 
+ 		include := q.Include
+@@ -359,7 +359,16 @@ func (m *pageMap) getPagesInSection(q pageMapQueryPagesInSection) page.Pages {
+ 				// We store both leafs and branches in the same tree, so for non-recursive walks,
+ 				// we need to walk until the end, but can skip
+ 				// any not belonging to child branches.
+-				if otherBranch != "" && strings.HasPrefix(key, otherBranch) {
++				// Check if this key belongs to any child branch we've seen
++				shouldSkip := false
++				for branch := range seenBranches {
++					if strings.HasPrefix(key, branch+"/") {
++						shouldSkip = true
++						break
++					}
++				}
++				
++				if shouldSkip {
+ 					return false, nil
+ 				}
+ 
+@@ -368,7 +377,7 @@ func (m *pageMap) getPagesInSection(q pageMapQueryPagesInSection) page.Pages {
+ 				}
+ 
+ 				if n.isContentNodeBranch() {
+-					otherBranch = key + "/"
++					seenBranches[key] = true
+ 				}
+ 
+ 				return false, nil

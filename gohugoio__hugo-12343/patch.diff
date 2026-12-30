@@ -1,0 +1,20 @@
+diff --git a/common/paths/path.go b/common/paths/path.go
+index 906270cae..ca2500b2d 100644
+--- a/common/paths/path.go
++++ b/common/paths/path.go
+@@ -379,7 +379,14 @@ func PathEscape(pth string) string {
+ 	if err != nil {
+ 		panic(err)
+ 	}
+-	return u.EscapedPath()
++	result := u.EscapedPath()
++	// Preserve the fragment if it exists.
++	// url.Parse treats '#' as a fragment separator,
++	// but in paths it's a valid character that should be preserved.
++	if u.Fragment != "" {
++		result = result + "#" + u.Fragment
++	}
++	return result
+ }
+ 
+ // ToSlashTrimLeading is just a filepath.ToSlash with an added / prefix trimmer.

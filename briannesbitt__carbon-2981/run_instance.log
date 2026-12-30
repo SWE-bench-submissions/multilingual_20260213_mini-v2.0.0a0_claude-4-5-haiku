@@ -1,0 +1,73 @@
+2026-02-03 05:55:36,669 - INFO - Creating container for briannesbitt__carbon-2981...
+2026-02-03 05:55:40,280 - INFO - Container for briannesbitt__carbon-2981 created: 8d555b20192499bb395b925185a9e544c7f0425f5791e239c620b56f0d32d2ba
+2026-02-03 05:55:42,297 - INFO - Container for briannesbitt__carbon-2981 started: 8d555b20192499bb395b925185a9e544c7f0425f5791e239c620b56f0d32d2ba
+2026-02-03 05:55:42,297 - INFO - Intermediate patch for briannesbitt__carbon-2981 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/briannesbitt__carbon-2981/patch.diff, now applying to container...
+2026-02-03 05:55:42,875 - INFO - >>>>> Applied Patch:
+Checking patch src/Carbon/CarbonInterval.php...
+Applied patch src/Carbon/CarbonInterval.php cleanly.
+
+2026-02-03 05:55:43,595 - INFO - Git diff before:
+diff --git a/src/Carbon/CarbonInterval.php b/src/Carbon/CarbonInterval.php
+index bbff99fc..9d953ee2 100644
+--- a/src/Carbon/CarbonInterval.php
++++ b/src/Carbon/CarbonInterval.php
+@@ -1408,6 +1408,11 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+             }
+         }
+ 
++        // Clear the cached start/end dates since the interval has been modified
++        // and is no longer a simple diff between two dates
++        $this->startDate = null;
++        $this->endDate = null;
++
+         return $this;
+     }
+ 
+@@ -2190,6 +2195,11 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+ 
+         $this->solveNegativeInterval();
+ 
++        // Clear the cached start/end dates since the interval has been modified
++        // and is no longer a simple diff between two dates
++        $this->startDate = null;
++        $this->endDate = null;
++
+         return $this;
+     }
+2026-02-03 05:55:43,626 - INFO - Eval script for briannesbitt__carbon-2981 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/briannesbitt__carbon-2981/eval.sh; copying to container...
+2026-02-03 05:55:47,636 - INFO - Test runtime: 3.97 seconds
+2026-02-03 05:55:47,637 - INFO - Test output for briannesbitt__carbon-2981 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/briannesbitt__carbon-2981/test_output.txt
+2026-02-03 05:55:47,715 - INFO - Git diff after:
+diff --git a/src/Carbon/CarbonInterval.php b/src/Carbon/CarbonInterval.php
+index bbff99fc..9d953ee2 100644
+--- a/src/Carbon/CarbonInterval.php
++++ b/src/Carbon/CarbonInterval.php
+@@ -1408,6 +1408,11 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+             }
+         }
+ 
++        // Clear the cached start/end dates since the interval has been modified
++        // and is no longer a simple diff between two dates
++        $this->startDate = null;
++        $this->endDate = null;
++
+         return $this;
+     }
+ 
+@@ -2190,6 +2195,11 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+ 
+         $this->solveNegativeInterval();
+ 
++        // Clear the cached start/end dates since the interval has been modified
++        // and is no longer a simple diff between two dates
++        $this->startDate = null;
++        $this->endDate = null;
++
+         return $this;
+     }
+2026-02-03 05:55:47,716 - INFO - Grading answer for briannesbitt__carbon-2981...
+2026-02-03 05:55:47,716 - INFO - report: {'briannesbitt__carbon-2981': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['Total > Alteration after diff'], 'failure': []}, 'PASS_TO_PASS': {'success': ['Total > Returns total value with data set #0', 'Total > Returns total value with data set #1', 'Total > Returns total value with data set #2', 'Total > Returns total value with data set #3', 'Total > Returns total value with data set #4', 'Total > Returns total value with data set #5', 'Total > Returns total value with data set #6', 'Total > Returns total value with data set #7', 'Total > Returns total value with data set #8', 'Total > Returns total value with data set #9', 'Total > Returns total value with data set #10', 'Total > Returns total value with data set #11', 'Total > Returns total value with data set #12', 'Total > Returns total value with data set #13', 'Total > Returns total value with data set #14', 'Total > Returns total value with data set #15', 'Total > Throws exception for invalid units', 'Total > Get totals via getters', 'Total > Get negative totals via getters with data set #0', 'Total > Get negative totals via getters with data set #1', 'Total > Get negative totals via getters with data set #2', 'Total > Totals with custom factors', 'Total > Float hours factors', 'Total > Float days factors', 'Total > Float in multiple factors', 'Total > Get totals via getters with custom factors', 'Total > Get totals via getters with false factor', 'Total > Microseconds interval', 'Total > With diff interval'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for briannesbitt__carbon-2981: resolved: True
+2026-02-03 05:55:47,716 - INFO - Attempting to stop container sweb.eval.briannesbitt__carbon-2981.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:56:12,625 - INFO - Attempting to remove container sweb.eval.briannesbitt__carbon-2981.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:56:13,587 - INFO - Container sweb.eval.briannesbitt__carbon-2981.mini-v2-final-claude-4-5-haiku removed.

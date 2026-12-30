@@ -1,0 +1,47 @@
+diff --git a/include/fmt/core.h b/include/fmt/core.h
+index 5f44a974..2dda3607 100644
+--- a/include/fmt/core.h
++++ b/include/fmt/core.h
+@@ -1360,6 +1360,17 @@ template <typename T> struct has_format_as {
+   enum { value = decltype(check(static_cast<T*>(nullptr)))::value };
+ };
+ 
++// Helper to detect if a type has begin() and end() (i.e., is range-like)
++template <typename T>
++struct has_begin_end {
++  template <typename U, typename = decltype(std::declval<U>().begin()),
++            typename = decltype(std::declval<U>().end())>
++  static std::true_type test(U*);
++  static std::false_type test(...);
++  
++  static constexpr bool value = decltype(test(static_cast<T*>(nullptr)))::value;
++};
++
+ // Maps formatting arguments to core types.
+ // arg_mapper reports errors by returning unformattable instead of using
+ // static_assert because it's used in the is_formattable trait.
+@@ -1438,8 +1449,10 @@ template <typename Context> struct arg_mapper {
+   template <typename T,
+             FMT_ENABLE_IF(
+                 std::is_convertible<T, basic_string_view<char_type>>::value &&
++                std::is_constructible<basic_string_view<char_type>, const T&>::value &&
+                 !is_string<T>::value && !has_formatter<T, Context>::value &&
+-                !has_fallback_formatter<T, char_type>::value)>
++                !has_fallback_formatter<T, char_type>::value &&
++                !has_begin_end<T>::value)>
+   FMT_CONSTEXPR FMT_INLINE auto map(const T& val)
+       -> basic_string_view<char_type> {
+     return basic_string_view<char_type>(val);
+@@ -1447,9 +1460,11 @@ template <typename Context> struct arg_mapper {
+   template <typename T,
+             FMT_ENABLE_IF(
+                 std::is_convertible<T, std_string_view<char_type>>::value &&
++                std::is_constructible<std_string_view<char_type>, const T&>::value &&
+                 !std::is_convertible<T, basic_string_view<char_type>>::value &&
+                 !is_string<T>::value && !has_formatter<T, Context>::value &&
+-                !has_fallback_formatter<T, char_type>::value)>
++                !has_fallback_formatter<T, char_type>::value &&
++                !has_begin_end<T>::value)>
+   FMT_CONSTEXPR FMT_INLINE auto map(const T& val)
+       -> basic_string_view<char_type> {
+     return std_string_view<char_type>(val);

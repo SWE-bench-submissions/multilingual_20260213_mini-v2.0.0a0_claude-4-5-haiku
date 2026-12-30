@@ -1,0 +1,76 @@
+2026-02-03 06:35:18,309 - INFO - Creating container for preactjs__preact-4316...
+2026-02-03 06:35:23,120 - INFO - Container for preactjs__preact-4316 created: 7fc1b880884dd58bc332765ea119b66dc427b3ac22c1c8b3dbfed47b2050a468
+2026-02-03 06:35:24,067 - INFO - Container for preactjs__preact-4316 started: 7fc1b880884dd58bc332765ea119b66dc427b3ac22c1c8b3dbfed47b2050a468
+2026-02-03 06:35:24,068 - INFO - Intermediate patch for preactjs__preact-4316 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/preactjs__preact-4316/patch.diff, now applying to container...
+2026-02-03 06:35:24,211 - INFO - >>>>> Applied Patch:
+Checking patch src/diff/props.js...
+Checking patch test/browser/events.test.js...
+Applied patch src/diff/props.js cleanly.
+Applied patch test/browser/events.test.js cleanly.
+
+2026-02-03 06:35:24,295 - INFO - Git diff before:
+diff --git a/src/diff/props.js b/src/diff/props.js
+index 75016c40..142e1444 100644
+--- a/src/diff/props.js
++++ b/src/diff/props.js
+@@ -55,7 +55,12 @@ export function setProperty(dom, name, value, oldValue, isSvg) {
+ 			name !== (name = name.replace(/(PointerCapture)$|Capture$/i, '$1'));
+ 
+ 		// Infer correct casing for DOM built-in events:
+-		if (name.toLowerCase() in dom) name = name.toLowerCase().slice(2);
++		if (
++			name.toLowerCase() in dom ||
++			name === 'onFocusOut' ||
++			name === 'onFocusIn'
++		)
++			name = name.toLowerCase().slice(2);
+ 		else name = name.slice(2);
+ 
+ 		if (!dom._listeners) dom._listeners = {};
+diff --git a/test/browser/events.test.js b/test/browser/events.test.js
+index 8a2732ad..1d2f36c2 100644
+--- a/test/browser/events.test.js
++++ b/test/browser/events.test.js
+@@ -227,4 +227,13 @@ describe('event handling', () => {
+ 			.to.have.been.calledTwice.and.to.have.been.calledWith('gotpointercapture')
+ 			.and.calledWith('lostpointercapture');
+ 	});
++
++	it('should support camel-case focus event names', () => {
++		render(<div onFocusIn={() => {}} onFocusOut={() => {}} />, scratch);
++
++		expect(proto.addEventListener)
++			.to.have.been.calledTwice.and.to.have.been.calledWith('focusin')
++			.and.calledWith('focusout');
++	});
++
+ });
+2026-02-03 06:35:24,296 - INFO - Eval script for preactjs__preact-4316 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/preactjs__preact-4316/eval.sh; copying to container...
+2026-02-03 06:35:30,024 - INFO - Test runtime: 5.70 seconds
+2026-02-03 06:35:30,024 - INFO - Test output for preactjs__preact-4316 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/preactjs__preact-4316/test_output.txt
+2026-02-03 06:35:30,065 - INFO - Git diff after:
+diff --git a/src/diff/props.js b/src/diff/props.js
+index 75016c40..142e1444 100644
+--- a/src/diff/props.js
++++ b/src/diff/props.js
+@@ -55,7 +55,12 @@ export function setProperty(dom, name, value, oldValue, isSvg) {
+ 			name !== (name = name.replace(/(PointerCapture)$|Capture$/i, '$1'));
+ 
+ 		// Infer correct casing for DOM built-in events:
+-		if (name.toLowerCase() in dom) name = name.toLowerCase().slice(2);
++		if (
++			name.toLowerCase() in dom ||
++			name === 'onFocusOut' ||
++			name === 'onFocusIn'
++		)
++			name = name.toLowerCase().slice(2);
+ 		else name = name.slice(2);
+ 
+ 		if (!dom._listeners) dom._listeners = {};
+2026-02-03 06:35:30,065 - INFO - Git diff changed after running eval script
+2026-02-03 06:35:30,065 - INFO - Grading answer for preactjs__preact-4316...
+2026-02-03 06:35:30,065 - INFO - report: {'preactjs__preact-4316': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['event handling > should support camel-case focus event names'], 'failure': []}, 'PASS_TO_PASS': {'success': ['event handling > should only register on* functions as handlers', 'event handling > should only register truthy values as handlers', 'event handling > should support native event names', 'event handling > should support camel-case event names', 'event handling > should update event handlers', 'event handling > should remove event handlers', 'event handling > should register events not appearing on dom nodes', 'event handling > should use capturing for event props ending with *Capture', 'event handling > should support both capturing and non-capturing events on the same element', 'event handling > should support (got|lost)PointerCapture events'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for preactjs__preact-4316: resolved: True
+2026-02-03 06:35:30,065 - INFO - Attempting to stop container sweb.eval.preactjs__preact-4316.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:35:48,365 - INFO - Attempting to remove container sweb.eval.preactjs__preact-4316.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:35:50,300 - INFO - Container sweb.eval.preactjs__preact-4316.mini-v2-final-claude-4-5-haiku removed.

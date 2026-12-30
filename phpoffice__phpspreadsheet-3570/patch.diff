@@ -1,0 +1,19 @@
+diff --git a/src/PhpSpreadsheet/Calculation/LookupRef/LookupBase.php b/src/PhpSpreadsheet/Calculation/LookupRef/LookupBase.php
+index be5d81cb1..305258a90 100644
+--- a/src/PhpSpreadsheet/Calculation/LookupRef/LookupBase.php
++++ b/src/PhpSpreadsheet/Calculation/LookupRef/LookupBase.php
+@@ -20,6 +20,14 @@ abstract class LookupBase
+     /** @param float|int|string $index_number */
+     protected static function validateIndexLookup(array $lookup_array, $index_number): int
+     {
++        // If index_number is an array, take the first element
++        // This handles VLOOKUP/HLOOKUP with array constants like {12,13,12}
++        if (is_array($index_number)) {
++            $firstElement = reset($index_number);
++            if ($firstElement !== false) {
++                $index_number = $firstElement;
++            }
++        }
+         // index_number must be a number greater than or equal to 1.
+         // Excel results are inconsistent when index is non-numeric.
+         // VLOOKUP(whatever, whatever, SQRT(-1)) yields NUM error, but

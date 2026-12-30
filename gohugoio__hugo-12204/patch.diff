@@ -1,0 +1,73 @@
+diff --git a/markup/goldmark/images/transform.go b/markup/goldmark/images/transform.go
+index 2e97a6791..2c6641f3c 100644
+--- a/markup/goldmark/images/transform.go
++++ b/markup/goldmark/images/transform.go
+@@ -57,13 +57,28 @@ func (t *Transformer) Transform(doc *ast.Document, reader text.Reader, pctx pars
+ 				}
+ 
+ 				if isBlock && parent.Kind() == ast.KindParagraph {
++					// Transfer attributes from the paragraph to the image
+ 					for _, attr := range parent.Attributes() {
+ 						// Transfer any attribute set down to the image.
+ 						// Image elements does not support attributes on its own,
+ 						// so it's safe to just set without checking first.
+ 						n.SetAttribute(attr.Name, attr.Value)
+ 					}
++					
++					// Check if the next sibling of the paragraph is an attributes block
++					// and if so, transfer those attributes to the image as well.
++					// This handles the case where the attributes transformer hasn't run yet.
+ 					grandParent := parent.Parent()
++					nextSibling := parent.NextSibling()
++					if nextSibling != nil && isAttributesBlock(nextSibling) {
++						for _, attr := range nextSibling.Attributes() {
++							// Only set the attribute if it's not already set on the image
++							if _, found := n.Attribute(attr.Name); !found {
++								n.SetAttribute(attr.Name, attr.Value)
++							}
++						}
++					}
++					
+ 					grandParent.ReplaceChild(grandParent, parent, n)
+ 				}
+ 			}
+@@ -73,3 +88,9 @@ func (t *Transformer) Transform(doc *ast.Document, reader text.Reader, pctx pars
+ 		return ast.WalkContinue, nil
+ 	})
+ }
++
++// isAttributesBlock checks if a node is an attributes block by checking its kind string.
++// We can't use a direct type check because the kindAttributesBlock type is not exported from the attributes package.
++func isAttributesBlock(node ast.Node) bool {
++	return node.Kind().String() == "AttributesBlock"
++}
+diff --git a/markup/goldmark/internal/extensions/attributes/attributes.go b/markup/goldmark/internal/extensions/attributes/attributes.go
+index feb3d915b..9844d032c 100644
+--- a/markup/goldmark/internal/extensions/attributes/attributes.go
++++ b/markup/goldmark/internal/extensions/attributes/attributes.go
+@@ -31,7 +31,7 @@ func (a *attrExtension) Extend(m goldmark.Markdown) {
+ 		parser.WithBlockParsers(
+ 			util.Prioritized(defaultParser, 100)),
+ 		parser.WithASTTransformers(
+-			util.Prioritized(defaultTransformer, 100),
++			util.Prioritized(defaultTransformer, 400),
+ 		),
+ 	)
+ }
+diff --git a/tpl/tplimpl/embedded/templates/_default/_markup/render-image.html b/tpl/tplimpl/embedded/templates/_default/_markup/render-image.html
+index c90ababd2..ff432798b 100644
+--- a/tpl/tplimpl/embedded/templates/_default/_markup/render-image.html
++++ b/tpl/tplimpl/embedded/templates/_default/_markup/render-image.html
+@@ -5,11 +5,5 @@
+     {{- $src = .RelPermalink -}}
+   {{- end -}}
+ {{- end -}}
+-{{- $attributes := dict "alt" .Text "src" $src "title" .Title -}}
+-<img
+-  {{- range $k, $v := $attributes -}}
+-    {{- if $v -}}
+-      {{- printf " %s=%q" $k $v | safeHTMLAttr -}}
+-    {{- end -}}
+-  {{- end -}}>
++<img src="{{ $src | safeURL }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ range $k, $v := .Attributes }}{{ if and $v (ne $k "title") }} {{ $k }}="{{ $v }}"{{ end }}{{ end }}>
+ {{- /**/ -}}

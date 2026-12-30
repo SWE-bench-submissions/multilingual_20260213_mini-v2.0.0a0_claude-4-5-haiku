@@ -1,0 +1,29 @@
+diff --git a/tokio/src/sync/broadcast.rs b/tokio/src/sync/broadcast.rs
+index 69ede8f8..acd57b6e 100644
+--- a/tokio/src/sync/broadcast.rs
++++ b/tokio/src/sync/broadcast.rs
+@@ -786,12 +786,6 @@ impl<T> Receiver<T> {
+         if slot.pos != self.next {
+             let next_pos = slot.pos.wrapping_add(self.shared.buffer.len() as u64);
+ 
+-            // The receiver has read all current values in the channel and there
+-            // is no waiter to register
+-            if waiter.is_none() && next_pos == self.next {
+-                return Err(TryRecvError::Empty);
+-            }
+-
+             // Release the `slot` lock before attempting to acquire the `tail`
+             // lock. This is required because `send2` acquires the tail lock
+             // first followed by the slot lock. Acquiring the locks in reverse
+@@ -838,6 +832,11 @@ impl<T> Receiver<T> {
+                         }
+                     }
+ 
++                    // If the channel is closed and we're at the tail, return Closed
++                    // instead of Empty
++                    if tail.closed {
++                        return Err(TryRecvError::Closed);
++                    }
+                     return Err(TryRecvError::Empty);
+                 }
+ 

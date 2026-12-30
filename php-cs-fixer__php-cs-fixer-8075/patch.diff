@@ -1,0 +1,87 @@
+diff --git a/src/Fixer/PhpUnit/PhpUnitAttributesFixer.php b/src/Fixer/PhpUnit/PhpUnitAttributesFixer.php
+index a6246afd7..0124e6a54 100644
+--- a/src/Fixer/PhpUnit/PhpUnitAttributesFixer.php
++++ b/src/Fixer/PhpUnit/PhpUnitAttributesFixer.php
+@@ -212,6 +212,7 @@ private static function isAttributeAlreadyPresent(Tokens $tokens, int $index, ar
+             return false;
+         }
+ 
++        // Extract the class name from tokens to insert
+         $insertedClassName = '';
+         foreach (\array_slice($tokensToInsert, 3) as $token) {
+             if ($token->equals('(') || $token->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
+@@ -230,6 +231,14 @@ private static function isAttributeAlreadyPresent(Tokens $tokens, int $index, ar
+             $determineAttributeFullyQualifiedName->setAccessible(true);
+         }
+ 
++        // Annotations that can appear multiple times with different parameters
++        // For these, we should only skip if the exact same parameters exist
++        // Use fully qualified names for comparison
++        $multiInstanceAnnotations = ['PHPUnit\Framework\Attributes\Group', 'PHPUnit\Framework\Attributes\CoversClass', 'PHPUnit\Framework\Attributes\UsesClass', 'PHPUnit\Framework\Attributes\UsesFunction'];
++
++        // Check if the annotation we're trying to add is a multi-instance type
++        $isMultiInstance = \in_array($insertedClassName, $multiInstanceAnnotations, true);
++
+         foreach (AttributeAnalyzer::collect($tokens, $attributeIndex) as $attributeAnalysis) {
+             foreach ($attributeAnalysis->getAttributes() as $attribute) {
+                 $className = ltrim($determineAttributeFullyQualifiedName->invokeArgs(
+@@ -240,7 +249,58 @@ private static function isAttributeAlreadyPresent(Tokens $tokens, int $index, ar
+                 ), '\\');
+ 
+                 if ($insertedClassName === $className) {
+-                    return true;
++                    // Class names match
++                    // For multi-instance annotations, check if parameters also match
++                    if ($isMultiInstance) {
++                        // Extract parameters from both
++                        $insertedParameters = '';
++                        $foundOpenParen = false;
++                        foreach ($tokensToInsert as $token) {
++                            if ($token->equals('(')) {
++                                $foundOpenParen = true;
++                                continue;
++                            }
++                            if (!$foundOpenParen) {
++                                continue;
++                            }
++                            if ($token->equals(')') || $token->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
++                                break;
++                            }
++                            $insertedParameters .= $token->getContent();
++                        }
++                        $insertedParametersNorm = preg_replace('/\s+/', '', $insertedParameters);
++
++                        // Find the opening and closing parentheses in existing
++                        $openParenIndex = -1;
++                        $closeParenIndex = -1;
++                        for ($i = $attribute['start']; $i <= $attribute['end']; ++$i) {
++                            if ($tokens[$i]->equals('(')) {
++                                if ($openParenIndex === -1) {
++                                    $openParenIndex = $i;
++                                }
++                            }
++                            if ($tokens[$i]->equals(')')) {
++                                $closeParenIndex = $i;
++                            }
++                        }
++                        
++                        // Extract parameters from existing
++                        $existingParameters = '';
++                        if ($openParenIndex !== -1 && $closeParenIndex !== -1) {
++                            for ($i = $openParenIndex + 1; $i < $closeParenIndex; ++$i) {
++                                $existingParameters .= $tokens[$i]->getContent();
++                            }
++                        }
++                        $existingParametersNorm = preg_replace('/\s+/', '', $existingParameters);
++                        
++                        // Only skip if parameters match exactly
++                        if ($insertedParametersNorm === $existingParametersNorm) {
++                            return true;
++                        }
++                    } else {
++                        // For non-multi-instance annotations, skip if any attribute with same class exists
++                        return true;
++                    }
+                 }
+             }
+         }

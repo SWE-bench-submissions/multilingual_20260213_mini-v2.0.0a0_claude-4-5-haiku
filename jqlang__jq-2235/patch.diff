@@ -1,0 +1,37 @@
+diff --git a/src/main.c b/src/main.c
+index cabe6ec..676a027 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -105,7 +105,7 @@ static void die() {
+ 
+ 
+ static int isoptish(const char* text) {
+-  return text[0] == '-' && (text[1] == '-' || isalpha(text[1]));
++  return text[0] == '-' && (text[1] == '-' || isalnum(text[1]));
+ }
+ 
+ static int isoption(const char* text, char shortopt, const char* longopt, size_t *short_opts) {
+@@ -196,10 +196,11 @@ static int process(jq_state *jq, jv value, int flags, int dumpopts) {
+         priv_fwrite("\036", 1, stdout, dumpopts & JV_PRINT_ISATTY);
+       jv_dump(result, dumpopts);
+     }
+-    if (!(options & RAW_NO_LF))
+-      priv_fwrite("\n", 1, stdout, dumpopts & JV_PRINT_ISATTY);
+-    if (options & RAW_NUL)
++    if (options & RAW_NUL) {
+       priv_fwrite("\0", 1, stdout, dumpopts & JV_PRINT_ISATTY);
++    } else if (!(options & RAW_NO_LF)) {
++      priv_fwrite("\n", 1, stdout, dumpopts & JV_PRINT_ISATTY);
++    }
+     if (options & UNBUFFERED_OUTPUT)
+       fflush(stdout);
+   }
+@@ -400,7 +401,7 @@ int main(int argc, char* argv[]) {
+         if (!short_opts) continue;
+       }
+       if (isoption(argv[i], '0', "nul-output", &short_opts)) {
+-        options |= RAW_OUTPUT | RAW_NO_LF | RAW_NUL;
++        options |= RAW_NUL;
+         if (!short_opts) continue;
+       }
+       if (isoption(argv[i], 'b', "binary", &short_opts)) {

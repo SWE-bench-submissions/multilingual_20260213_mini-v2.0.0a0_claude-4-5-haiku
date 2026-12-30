@@ -1,0 +1,47 @@
+diff --git a/lib/rubocop/cop/style/file_null.rb b/lib/rubocop/cop/style/file_null.rb
+index 140f3881f..30a988cf7 100644
+--- a/lib/rubocop/cop/style/file_null.rb
++++ b/lib/rubocop/cop/style/file_null.rb
+@@ -39,7 +39,7 @@ module RuboCop
+       class FileNull < Base
+         extend AutoCorrector
+ 
+-        REGEXP = %r{\A(/dev/null|NUL:?)\z}i.freeze
++        REGEXP = %r{\A((?i:/dev/null)|NUL:?)\z}.freeze
+         MSG = 'Use `File::NULL` instead of `%<source>s`.'
+ 
+         def on_str(node)
+diff --git a/spec/rubocop/cop/style/file_null_spec.rb b/spec/rubocop/cop/style/file_null_spec.rb
+index c44efe0f3..96d67c53d 100644
+--- a/spec/rubocop/cop/style/file_null_spec.rb
++++ b/spec/rubocop/cop/style/file_null_spec.rb
+@@ -46,20 +46,25 @@ RSpec.describe RuboCop::Cop::Style::FileNull, :config do
+     RUBY
+   end
+ 
+-  it 'is case insensitive' do
++  it 'is case insensitive for /dev/null' do
+     expect_offense(<<~RUBY)
+-      file = "nul"
+-             ^^^^^ Use `File::NULL` instead of `nul`.
+       path = "/DEV/NULL"
+              ^^^^^^^^^^^ Use `File::NULL` instead of `/DEV/NULL`.
+     RUBY
+ 
+     expect_correction(<<~RUBY)
+-      file = File::NULL
+       path = File::NULL
+     RUBY
+   end
+ 
++  it 'does not register an offense for lowercase nul' do
++    expect_no_offenses(<<~RUBY)
++      # 'nul' is a valid string value in other contexts (e.g., named character)
++      foo('nul')
++      bar("nul")
++    RUBY
++  end
++
+   it 'does not register an offense for a substring' do
+     expect_no_offenses(<<~RUBY)
+       'the null devices are /dev/null on Unix and NUL on Windows'

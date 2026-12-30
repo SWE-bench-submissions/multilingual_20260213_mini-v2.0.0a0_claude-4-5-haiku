@@ -1,0 +1,87 @@
+2026-02-03 09:51:57,869 - INFO - Creating container for nushell__nushell-12950...
+2026-02-03 09:51:59,973 - INFO - Container for nushell__nushell-12950 created: d452508a2df8f08c66dc3264c51d516a1f21e11c9051fbdf1bfa43ef8806bdb6
+2026-02-03 09:52:00,341 - INFO - Container for nushell__nushell-12950 started: d452508a2df8f08c66dc3264c51d516a1f21e11c9051fbdf1bfa43ef8806bdb6
+2026-02-03 09:52:00,341 - INFO - Intermediate patch for nushell__nushell-12950 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/nushell__nushell-12950/patch.diff, now applying to container...
+2026-02-03 09:52:00,516 - INFO - >>>>> Applied Patch:
+Checking patch crates/nu-command/src/system/run_external.rs...
+Applied patch crates/nu-command/src/system/run_external.rs cleanly.
+
+2026-02-03 09:52:00,721 - INFO - Git diff before:
+diff --git a/crates/nu-command/src/system/run_external.rs b/crates/nu-command/src/system/run_external.rs
+index 15bf6ebfd..4b37c5d6a 100644
+--- a/crates/nu-command/src/system/run_external.rs
++++ b/crates/nu-command/src/system/run_external.rs
+@@ -313,7 +313,11 @@ fn expand_glob(arg: &str, cwd: &Path, span: Span) -> Result<Vec<String>, ShellEr
+         })?;
+         // Strip PWD from the resulting paths if possible.
+         let path_stripped = path.strip_prefix(cwd).unwrap_or(&path);
+-        let path_string = path_stripped.to_string_lossy().to_string();
++        let path_string = if path_stripped.as_os_str().is_empty() {
++            ".".to_string()
++        } else {
++            path_stripped.to_string_lossy().to_string()
++        };
+         result.push(path_string);
+     }
+ 
+@@ -646,6 +650,16 @@ mod test {
+         let actual = expand_glob("[*.txt", cwd, Span::unknown()).unwrap();
+         let expected = &["[*.txt"];
+         assert_eq!(actual, expected);
++
++        let actual = expand_glob(".", cwd, Span::unknown()).unwrap();
++        let expected = &["."];
++        assert_eq!(actual, expected);
++
++        let actual = expand_glob("./", cwd, Span::unknown()).unwrap();
++        // The exact output depends on how nu_glob handles "./"
++        // but it should not be an empty string
++        assert!(!actual.is_empty());
++        assert!(!actual[0].is_empty());
+     }
+ 
+     #[test]
+2026-02-03 09:52:00,721 - INFO - Eval script for nushell__nushell-12950 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/nushell__nushell-12950/eval.sh; copying to container...
+2026-02-03 09:52:58,227 - INFO - Test runtime: 57.46 seconds
+2026-02-03 09:52:58,227 - INFO - Test output for nushell__nushell-12950 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/nushell__nushell-12950/test_output.txt
+2026-02-03 09:52:58,272 - INFO - Git diff after:
+diff --git a/crates/nu-command/src/system/run_external.rs b/crates/nu-command/src/system/run_external.rs
+index 15bf6ebfd..4b37c5d6a 100644
+--- a/crates/nu-command/src/system/run_external.rs
++++ b/crates/nu-command/src/system/run_external.rs
+@@ -313,7 +313,11 @@ fn expand_glob(arg: &str, cwd: &Path, span: Span) -> Result<Vec<String>, ShellEr
+         })?;
+         // Strip PWD from the resulting paths if possible.
+         let path_stripped = path.strip_prefix(cwd).unwrap_or(&path);
+-        let path_string = path_stripped.to_string_lossy().to_string();
++        let path_string = if path_stripped.as_os_str().is_empty() {
++            ".".to_string()
++        } else {
++            path_stripped.to_string_lossy().to_string()
++        };
+         result.push(path_string);
+     }
+ 
+@@ -646,6 +650,16 @@ mod test {
+         let actual = expand_glob("[*.txt", cwd, Span::unknown()).unwrap();
+         let expected = &["[*.txt"];
+         assert_eq!(actual, expected);
++
++        let actual = expand_glob(".", cwd, Span::unknown()).unwrap();
++        let expected = &["."];
++        assert_eq!(actual, expected);
++
++        let actual = expand_glob("./", cwd, Span::unknown()).unwrap();
++        // The exact output depends on how nu_glob handles "./"
++        // but it should not be an empty string
++        assert!(!actual.is_empty());
++        assert!(!actual[0].is_empty());
+     }
+ 
+     #[test]
+2026-02-03 09:52:58,272 - INFO - Grading answer for nushell__nushell-12950...
+2026-02-03 09:52:58,272 - INFO - report: {'nushell__nushell-12950': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['shell::pipeline::commands::external::pass_dot_as_external_arguments'], 'failure': []}, 'PASS_TO_PASS': {'success': ['shell::pipeline::commands::external::correctly_escape_external_arguments'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for nushell__nushell-12950: resolved: True
+2026-02-03 09:52:58,272 - INFO - Attempting to stop container sweb.eval.nushell__nushell-12950.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:53:28,956 - INFO - Attempting to remove container sweb.eval.nushell__nushell-12950.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:53:29,582 - INFO - Container sweb.eval.nushell__nushell-12950.mini-v2-final-claude-4-5-haiku removed.

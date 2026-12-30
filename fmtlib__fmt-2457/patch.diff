@@ -1,0 +1,42 @@
+diff --git a/include/fmt/ranges.h b/include/fmt/ranges.h
+index a35c0664..b597b8c9 100644
+--- a/include/fmt/ranges.h
++++ b/include/fmt/ranges.h
+@@ -627,9 +627,19 @@ using tuple_arg_join = tuple_join_view<Char, T...>;
+ 
+ template <typename Char, typename... T>
+ struct formatter<tuple_join_view<Char, T...>, Char> {
++  basic_string_view<Char> format_spec_;
++
+   template <typename ParseContext>
+   FMT_CONSTEXPR auto parse(ParseContext& ctx) -> decltype(ctx.begin()) {
+-    return ctx.begin();
++    auto it = ctx.begin();
++    // Find the end of the format spec by looking for '}' or other terminator
++    // For now, store everything and let the formatter handle it
++    auto end = ctx.end();
++    // Find the closing brace
++    auto spec_end = it;
++    while (spec_end != end && *spec_end != '}') ++spec_end;
++    format_spec_ = basic_string_view<Char>(it, detail::to_unsigned(spec_end - it));
++    return spec_end;
+   }
+ 
+   template <typename FormatContext>
+@@ -660,7 +670,15 @@ struct formatter<tuple_join_view<Char, T...>, Char> {
+                    const Arg& arg, const Args&... args) ->
+       typename FormatContext::iterator {
+     using base = formatter<typename std::decay<Arg>::type, Char>;
+-    auto out = base().format(arg, ctx);
++    auto f = base();
++    
++    // Create a parse context with the stored format spec
++    auto parse_ctx = 
++        basic_format_parse_context<Char, detail::error_handler>(
++            format_spec_, detail::error_handler());
++    f.parse(parse_ctx);
++    
++    auto out = f.format(arg, ctx);
+     if (sizeof...(Args) > 0) {
+       out = std::copy(value.sep.begin(), value.sep.end(), out);
+       ctx.advance_to(out);

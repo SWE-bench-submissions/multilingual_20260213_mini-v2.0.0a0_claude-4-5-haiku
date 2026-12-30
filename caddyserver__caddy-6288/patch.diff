@@ -1,0 +1,29 @@
+diff --git a/caddyconfig/httpcaddyfile/httptype.go b/caddyconfig/httpcaddyfile/httptype.go
+index 0d831403..41964fc9 100644
+--- a/caddyconfig/httpcaddyfile/httptype.go
++++ b/caddyconfig/httpcaddyfile/httptype.go
+@@ -1427,7 +1427,14 @@ func parseMatcherDefinitions(d *caddyfile.Dispenser, matchers map[string]caddy.M
+ 
+ 	// if the next token is quoted, we can assume it's not a matcher name
+ 	// and that it's probably an 'expression' matcher
+-	if d.NextArg() {
++	hasNextArg := d.NextArg()
++	hasNextLine := false
++	if !hasNextArg {
++		// Also check for a quoted token on the next line (e.g., heredoc or backticks)
++		hasNextLine = d.NextLine()
++	}
++
++	if hasNextArg || hasNextLine {
+ 		if d.Token().Quoted() {
+ 			// since it was missing the matcher name, we insert a token
+ 			// in front of the expression token itself
+@@ -1442,7 +1449,7 @@ func parseMatcherDefinitions(d *caddyfile.Dispenser, matchers map[string]caddy.M
+ 		}
+ 
+ 		// if it wasn't quoted, then we need to rewind after calling
+-		// d.NextArg() so the below properly grabs the matcher name
++		// d.NextArg() or d.NextLine() so the below properly grabs the matcher name
+ 		d.Prev()
+ 	}
+ 

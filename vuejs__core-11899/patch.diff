@@ -1,0 +1,38 @@
+diff --git a/packages/compiler-sfc/src/style/pluginScoped.ts b/packages/compiler-sfc/src/style/pluginScoped.ts
+index 6a588b567..0565908d4 100644
+--- a/packages/compiler-sfc/src/style/pluginScoped.ts
++++ b/packages/compiler-sfc/src/style/pluginScoped.ts
+@@ -231,7 +231,7 @@ function rewriteSelector(
+     }
+   })
+ 
+-  if (rule.nodes.some(node => node.type === 'rule')) {
++  if (rule.nodes.some(node => node.type === 'rule' || node.type === 'atrule')) {
+     const deep = (rule as any).__deep
+     const decls = rule.nodes.filter(node => node.type === 'decl')
+     if (!deep && decls.length) {
+@@ -244,6 +244,24 @@ function rewriteSelector(
+       })
+       rule.prepend(hostRule)
+     }
++
++    // Also wrap declarations inside at-rules (e.g., @media, @container)
++    for (const node of rule.nodes) {
++      if (node.type === 'atrule' && node.nodes) {
++        const atRuleDecls = node.nodes.filter(n => n.type === 'decl')
++        if (!deep && atRuleDecls.length) {
++          for (const decl of atRuleDecls) {
++            node.removeChild(decl)
++          }
++          const atRuleHostRule = new Rule({
++            nodes: atRuleDecls,
++            selector: '&',
++          })
++          node.prepend(atRuleHostRule)
++        }
++      }
++    }
++
+     shouldInject = deep
+   }
+ 

@@ -1,0 +1,56 @@
+diff --git a/hooks/src/index.js b/hooks/src/index.js
+index eadbd86c..d4f13009 100644
+--- a/hooks/src/index.js
++++ b/hooks/src/index.js
+@@ -21,6 +21,9 @@ let EMPTY = [];
+ const options = /** @type {import('./internal').Options} */ (_options);
+ 
+ let oldBeforeDiff = options._diff;
++
++/** @type {number} */
++let idCounter = 0;
+ let oldBeforeRender = options._render;
+ let oldAfterDiff = options.diffed;
+ let oldCommit = options._commit;
+@@ -423,15 +426,34 @@ export function useId() {
+ 	/** @type {import('./internal').IdHookState} */
+ 	const state = getHookState(currentIndex++, 11);
+ 	if (!state._value) {
+-		// Grab either the root node or the nearest async boundary node.
+-		/** @type {import('./internal.d').VNode} */
+-		let root = currentComponent._vnode;
+-		while (root !== null && !root._mask && root._parent !== null) {
+-			root = root._parent;
++		// Walk up the VNode tree to find the root, then try to locate the parent DOM element
++		// Store the ID mask there so it persists across multiple render() calls to the same element.
++		let vnode = currentComponent._vnode;
++		let parentDom = null;
++
++		// Find the root VNode
++		while (vnode && vnode._parent) {
++			vnode = vnode._parent;
++		}
++
++		// Try to find the parent DOM element
++		if (vnode && vnode._component && vnode._component._parentDom) {
++			parentDom = vnode._component._parentDom;
+ 		}
+ 
+-		let mask = root._mask || (root._mask = [0, 0]);
+-		state._value = 'P' + mask[0] + '-' + mask[1]++;
++		if (parentDom) {
++			// Store the mask on the parent DOM element
++			let mask = parentDom._idMask || (parentDom._idMask = [0, 0]);
++			state._value = 'P' + mask[0] + '-' + mask[1]++;
++		} else {
++			// Fallback to storing on the root VNode (for SSR and other cases)
++			// This won't persist across multiple render() calls, but it's better than nothing
++			if (!vnode._mask) {
++				vnode._mask = [0, 0];
++			}
++			let mask = vnode._mask;
++			state._value = 'P' + mask[0] + '-' + mask[1]++;
++		}
+ 	}
+ 
+ 	return state._value;

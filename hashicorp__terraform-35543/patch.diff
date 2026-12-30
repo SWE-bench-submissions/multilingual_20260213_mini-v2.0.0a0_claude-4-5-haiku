@@ -1,0 +1,183 @@
+diff --git a/internal/terraform/transform_import_validate.go b/internal/terraform/transform_import_validate.go
+new file mode 100644
+index 0000000000..dceb4cc7b0
+--- /dev/null
++++ b/internal/terraform/transform_import_validate.go
+@@ -0,0 +1,161 @@
++// Copyright (c) HashiCorp, Inc.
++// SPDX-License-Identifier: BUSL-1.1
++
++package terraform
++
++import (
++	"fmt"
++	"log"
++
++	"github.com/hashicorp/hcl/v2"
++	"github.com/zclconf/go-cty/cty"
++
++	"github.com/hashicorp/terraform/internal/addrs"
++	"github.com/hashicorp/terraform/internal/configs"
++	"github.com/hashicorp/terraform/internal/lang/langrefs"
++	"github.com/hashicorp/terraform/internal/tfdiags"
++)
++
++// importValidationTransformer creates validation nodes for all import blocks
++// in the configuration. This ensures that import block expressions are
++// validated, including checking that referenced variables, locals, and
++// resources exist.
++type importValidationTransformer struct {
++	Config *configs.Config
++}
++
++var _ GraphTransformer = (*importValidationTransformer)(nil)
++
++func (t *importValidationTransformer) Transform(g *Graph) error {
++	return t.transform(g, t.Config)
++}
++
++func (t *importValidationTransformer) transform(g *Graph, cfg *configs.Config) error {
++	for _, importBlock := range cfg.Module.Import {
++		log.Printf("[TRACE] importValidationTransformer: validation node for %s", importBlock.ToResource)
++
++		// Create a validation node for this import block
++		node := &nodeValidateImport{
++			addr:   importBlock.ToResource,
++			config: importBlock,
++			cfg:    cfg,
++		}
++		g.Add(node)
++	}
++
++	// Recursively process child modules
++	for _, child := range cfg.Children {
++		if err := t.transform(g, child); err != nil {
++			return err
++		}
++	}
++
++	return nil
++}
++
++// nodeValidateImport is a graph node that validates an import block
++type nodeValidateImport struct {
++	addr   addrs.ConfigResource
++	config *configs.Import
++	cfg    *configs.Config
++}
++
++var (
++	_ GraphNodeModuleInstance = (*nodeValidateImport)(nil)
++	_ GraphNodeExecutable     = (*nodeValidateImport)(nil)
++	_ GraphNodeReferenceable  = (*nodeValidateImport)(nil)
++	_ GraphNodeReferencer     = (*nodeValidateImport)(nil)
++)
++
++func (n *nodeValidateImport) Path() addrs.ModuleInstance {
++	return n.addr.Module.UnkeyedInstanceShim()
++}
++
++func (n *nodeValidateImport) ModulePath() addrs.Module {
++	return n.addr.Module
++}
++
++func (n *nodeValidateImport) Name() string {
++	return fmt.Sprintf("import.%s (validate)", n.addr.String())
++}
++
++func (n *nodeValidateImport) ReferenceableAddrs() []addrs.Referenceable {
++	// Import blocks themselves are not referenceable
++	return nil
++}
++
++func (n *nodeValidateImport) References() []*addrs.Reference {
++	var refs []*addrs.Reference
++
++	// Collect references from the id expression
++	if n.config.ID != nil {
++		idRefs, _ := langrefs.ReferencesInExpr(addrs.ParseRef, n.config.ID)
++		refs = append(refs, idRefs...)
++	}
++
++	// Collect references from the for_each expression
++	if n.config.ForEach != nil {
++		forEachRefs, _ := langrefs.ReferencesInExpr(addrs.ParseRef, n.config.ForEach)
++		refs = append(refs, forEachRefs...)
++	}
++
++	// Note: We don't collect references from the 'to' expression because
++	// that must be a static resource address, not a dynamic reference.
++	// Its validity is checked elsewhere during config loading.
++
++	return refs
++}
++
++func (n *nodeValidateImport) Execute(ctx EvalContext, op walkOperation) tfdiags.Diagnostics {
++	var diags tfdiags.Diagnostics
++
++	// Only validate during the validate walk
++	if op != walkValidate {
++		return diags
++	}
++
++	// Validate the 'to' resource exists
++	toAddr := n.config.ToResource
++	modCfg := n.cfg.Descendent(toAddr.Module)
++	if modCfg == nil {
++		diags = diags.Append(&hcl.Diagnostic{
++			Severity: hcl.DiagError,
++			Summary:  "Invalid import target module",
++			Detail:   "The module containing the import target does not exist.",
++			Subject:  n.config.To.Range().Ptr(),
++		})
++		return diags
++	}
++
++	resource := modCfg.Module.ResourceByAddr(toAddr.Resource)
++	if resource == nil {
++		// Determine if this resource exists at all in the configuration
++		diags = diags.Append(&hcl.Diagnostic{
++			Severity: hcl.DiagError,
++			Summary:  "Invalid import target",
++			Detail:   "The resource " + toAddr.String() + " does not exist in the configuration.",
++			Subject:  n.config.To.Range().Ptr(),
++		})
++	}
++
++	// Validate that the id expression references valid identifiers
++	if n.config.ID != nil {
++		scope := ctx.EvaluationScope(nil, nil, EvalDataForNoInstanceKey)
++		if scope != nil {
++			// We don't need the actual value, just any errors about undefined variables
++			_, idDiags := scope.EvalExpr(n.config.ID, cty.DynamicPseudoType)
++			diags = diags.Append(idDiags)
++		}
++	}
++
++	// Validate the for_each expression if present
++	if n.config.ForEach != nil {
++		scope := ctx.EvaluationScope(nil, nil, EvalDataForNoInstanceKey)
++		if scope != nil {
++			_, forEachDiags := scope.EvalExpr(n.config.ForEach, cty.DynamicPseudoType)
++			diags = diags.Append(forEachDiags)
++		}
++	}
++
++	return diags
++}
+diff --git a/internal/terraform/graph_builder_plan.go b/internal/terraform/graph_builder_plan.go
+index 62402b40f9..74610d1d9d 100644
+--- a/internal/terraform/graph_builder_plan.go
++++ b/internal/terraform/graph_builder_plan.go
+@@ -184,6 +184,11 @@ func (b *PlanGraphBuilder) Steps() []GraphTransformer {
+ 			Operation: b.Operation,
+ 		},
+ 
++		// Add nodes to validate import blocks
++		&importValidationTransformer{
++			Config: b.Config,
++		},
++
+ 		// Add orphan resources
+ 		&OrphanResourceInstanceTransformer{
+ 			Concrete: b.ConcreteResourceOrphan,

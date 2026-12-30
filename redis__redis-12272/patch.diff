@@ -1,0 +1,29 @@
+diff --git a/src/t_string.c b/src/t_string.c
+index ce095ca65..d460d7b79 100644
+--- a/src/t_string.c
++++ b/src/t_string.c
+@@ -506,12 +506,22 @@ void getrangeCommand(client *c) {
+     }
+     if (start < 0) start = strlen+start;
+     if (end < 0) end = strlen+end;
++    
++    /* Check if start > end after normalization but before clamping.
++     * This handles cases where end becomes negative after normalization. */
++    if (start > end) {
++        addReply(c,shared.emptybulk);
++        return;
++    }
++    
++    /* Clamp start and end to valid range [0, strlen). */
+     if (start < 0) start = 0;
+     if (end < 0) end = 0;
++    if ((unsigned long long)start >= strlen) start = strlen;
+     if ((unsigned long long)end >= strlen) end = strlen-1;
+ 
+-    /* Precondition: end >= 0 && end < strlen, so the only condition where
+-     * nothing can be returned is: start > end. */
++    /* Precondition: start >= 0 && start <= strlen && end >= 0 && end < strlen,
++     * so the only condition where nothing can be returned is: start > end (after clamping) or strlen == 0. */
+     if (start > end || strlen == 0) {
+         addReply(c,shared.emptybulk);
+     } else {

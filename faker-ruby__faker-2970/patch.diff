@@ -1,0 +1,18 @@
+diff --git a/lib/faker/default/internet.rb b/lib/faker/default/internet.rb
+index 688b9f89..abff0b8b 100644
+--- a/lib/faker/default/internet.rb
++++ b/lib/faker/default/internet.rb
+@@ -65,7 +65,12 @@ module Faker
+         with_locale(:en) do
+           case specifier
+           when ::String
+-            names = specifier&.gsub("'", '')&.split
++            names = specifier.gsub("'", "").scan(/[[:word:]]+/)
++            
++            # If no valid names found, fall back to default behavior
++            if names.empty?
++              return username(specifier: nil, separators: separators)
++            end
+             shuffled_names = shuffle(names)
+ 
+             return shuffled_names.join(sample(separators)).downcase

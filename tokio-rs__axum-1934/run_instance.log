@@ -1,0 +1,45 @@
+2026-02-03 09:55:30,554 - INFO - Creating container for tokio-rs__axum-1934...
+2026-02-03 09:55:32,014 - INFO - Container for tokio-rs__axum-1934 created: 479167e71087357027aaad11d9e5a0454151950f6c5bcb997b53bcae28473062
+2026-02-03 09:55:33,756 - INFO - Container for tokio-rs__axum-1934 started: 479167e71087357027aaad11d9e5a0454151950f6c5bcb997b53bcae28473062
+2026-02-03 09:55:33,756 - INFO - Intermediate patch for tokio-rs__axum-1934 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__axum-1934/patch.diff, now applying to container...
+2026-02-03 09:55:33,963 - INFO - >>>>> Applied Patch:
+Checking patch axum/src/extract/matched_path.rs...
+Applied patch axum/src/extract/matched_path.rs cleanly.
+
+2026-02-03 09:55:34,030 - INFO - Git diff before:
+diff --git a/axum/src/extract/matched_path.rs b/axum/src/extract/matched_path.rs
+index 57a17bee..906d4be4 100644
+--- a/axum/src/extract/matched_path.rs
++++ b/axum/src/extract/matched_path.rs
+@@ -143,7 +143,7 @@ pub(crate) fn set_matched_path_for_request(
+ 
+     if matched_path.ends_with(NEST_TAIL_PARAM_CAPTURE) {
+         extensions.insert(MatchedNestedPath(matched_path));
+-        debug_assert!(matches!(extensions.remove::<MatchedPath>(), None));
++        extensions.remove::<MatchedPath>();
+     } else {
+         extensions.insert(MatchedPath(matched_path));
+         extensions.remove::<MatchedNestedPath>();
+2026-02-03 09:55:34,030 - INFO - Eval script for tokio-rs__axum-1934 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__axum-1934/eval.sh; copying to container...
+2026-02-03 09:56:10,808 - INFO - Test runtime: 36.73 seconds
+2026-02-03 09:56:10,808 - INFO - Test output for tokio-rs__axum-1934 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__axum-1934/test_output.txt
+2026-02-03 09:56:10,849 - INFO - Git diff after:
+diff --git a/axum/src/extract/matched_path.rs b/axum/src/extract/matched_path.rs
+index 57a17bee..906d4be4 100644
+--- a/axum/src/extract/matched_path.rs
++++ b/axum/src/extract/matched_path.rs
+@@ -143,7 +143,7 @@ pub(crate) fn set_matched_path_for_request(
+ 
+     if matched_path.ends_with(NEST_TAIL_PARAM_CAPTURE) {
+         extensions.insert(MatchedNestedPath(matched_path));
+-        debug_assert!(matches!(extensions.remove::<MatchedPath>(), None));
++        extensions.remove::<MatchedPath>();
+     } else {
+         extensions.insert(MatchedPath(matched_path));
+         extensions.remove::<MatchedNestedPath>();
+2026-02-03 09:56:10,849 - INFO - Grading answer for tokio-rs__axum-1934...
+2026-02-03 09:56:10,849 - INFO - report: {'tokio-rs__axum-1934': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['routing::tests::fallback::doesnt_panic_if_used_with_nested_router'], 'failure': []}, 'PASS_TO_PASS': {'success': ['routing::method_routing::tests::fallback_accessing_state', 'routing::tests::fallback::deeply_nested_inherit_from_middle_with_nest_service', 'routing::tests::fallback::also_inherits_default_layered_fallback', 'routing::tests::fallback::deeply_nested_inherit_from_top', 'routing::tests::fallback::deeply_nested_inherit_from_middle', 'routing::tests::fallback::fallback_inherited_into_nested_opaque_service', 'routing::tests::fallback::nested_router_inherits_fallback', 'routing::tests::fallback::fallback_accessing_state', 'routing::tests::fallback::nest_fallback_on_inner', 'routing::tests::fallback::nest', 'routing::tests::fallback::with_middleware_on_inner_fallback', 'routing::tests::fallback::fallback_inherited_into_nested_router_service', 'routing::tests::fallback::or', 'routing::tests::fallback::basic', 'routing::tests::fallback::doesnt_inherit_fallback_if_overriden'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for tokio-rs__axum-1934: resolved: True
+2026-02-03 09:56:10,849 - INFO - Attempting to stop container sweb.eval.tokio-rs__axum-1934.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:56:28,452 - INFO - Attempting to remove container sweb.eval.tokio-rs__axum-1934.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:56:29,315 - INFO - Container sweb.eval.tokio-rs__axum-1934.mini-v2-final-claude-4-5-haiku removed.

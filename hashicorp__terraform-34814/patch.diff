@@ -1,0 +1,27 @@
+diff --git a/internal/communicator/ssh/communicator.go b/internal/communicator/ssh/communicator.go
+index 1cec681bde..b9f8ff2506 100644
+--- a/internal/communicator/ssh/communicator.go
++++ b/internal/communicator/ssh/communicator.go
+@@ -132,6 +132,10 @@ func (c *Communicator) Connect(o provisioners.UIOutput) (err error) {
+ 	}
+ 
+ 	// Set the conn and client to nil since we'll recreate it
++	if c.client != nil {
++		c.client.Close()
++	}
++
+ 	c.conn = nil
+ 	c.client = nil
+ 
+@@ -316,6 +320,11 @@ func (c *Communicator) Disconnect() error {
+ 	c.lock.Lock()
+ 	defer c.lock.Unlock()
+ 
++	if c.client != nil {
++		c.client.Close()
++		c.client = nil
++	}
++
+ 	if c.cancelKeepAlive != nil {
+ 		c.cancelKeepAlive()
+ 	}

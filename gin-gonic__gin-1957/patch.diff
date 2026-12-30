@@ -1,0 +1,87 @@
+diff --git a/binding/binding.go b/binding/binding.go
+index 520c510..6d58c3c 100644
+--- a/binding/binding.go
++++ b/binding/binding.go
+@@ -78,6 +78,7 @@ var (
+ 	MsgPack       = msgpackBinding{}
+ 	YAML          = yamlBinding{}
+ 	Uri           = uriBinding{}
++	Header        = headerBinding{}
+ )
+ 
+ // Default returns the appropriate Binding instance based on the HTTP method
+diff --git a/binding/header.go b/binding/header.go
+new file mode 100644
+index 0000000..a76a299
+--- /dev/null
++++ b/binding/header.go
+@@ -0,0 +1,36 @@
++// Copyright 2021 Gin Core Team. All rights reserved.
++// Use of this source code is governed by a MIT style
++// license that can be found in the LICENSE file.
++
++package binding
++
++import (
++	"net/http"
++	"reflect"
++)
++
++type headerBinding struct{}
++
++func (headerBinding) Name() string {
++	return "header"
++}
++
++func (headerBinding) Bind(req *http.Request, obj interface{}) error {
++	if err := mapHeader(obj, req.Header); err != nil {
++		return err
++	}
++	return validate(obj)
++}
++
++func mapHeader(ptr interface{}, h http.Header) error {
++	return mappingByPtr(ptr, headerSource(h), "header")
++}
++
++type headerSource http.Header
++
++var _ setter = headerSource(nil)
++
++// TrySet tries to set a value by the header source
++func (hs headerSource) TrySet(value reflect.Value, field reflect.StructField, tagValue string, opt setOptions) (isSetted bool, err error) {
++	return setByForm(value, field, map[string][]string(hs), tagValue, opt)
++}
+diff --git a/context.go b/context.go
+index 77cdc18..af430f5 100644
+--- a/context.go
++++ b/context.go
+@@ -593,6 +593,16 @@ func (c *Context) BindUri(obj interface{}) error {
+ 	return nil
+ }
+ 
++
++// BindHeader binds the passed struct pointer using binding.Header.
++// It will abort the request with HTTP 400 if any error occurs.
++func (c *Context) BindHeader(obj interface{}) error {
++	if err := c.ShouldBindHeader(obj); err != nil {
++		c.AbortWithError(http.StatusBadRequest, err).SetType(ErrorTypeBind) // nolint: errcheck
++		return err
++	}
++	return nil
++}
+ // MustBindWith binds the passed struct pointer using the specified binding engine.
+ // It will abort the request with HTTP 400 if any error occurs.
+ // See the binding package.
+@@ -646,6 +656,11 @@ func (c *Context) ShouldBindUri(obj interface{}) error {
+ 	return binding.Uri.BindUri(m, obj)
+ }
+ 
++
++// ShouldBindHeader binds the passed struct pointer using binding.Header.
++func (c *Context) ShouldBindHeader(obj interface{}) error {
++	return c.ShouldBindWith(obj, binding.Header)
++}
+ // ShouldBindWith binds the passed struct pointer using the specified binding engine.
+ // See the binding package.
+ func (c *Context) ShouldBindWith(obj interface{}, b binding.Binding) error {

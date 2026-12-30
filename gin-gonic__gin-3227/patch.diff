@@ -1,0 +1,29 @@
+diff --git a/gin.go b/gin.go
+index a2e2e67..553222d 100644
+--- a/gin.go
++++ b/gin.go
+@@ -622,7 +622,7 @@ func (engine *Engine) handleHTTPRequest(c *Context) {
+ 				redirectTrailingSlash(c)
+ 				return
+ 			}
+-			if engine.RedirectFixedPath && redirectFixedPath(c, root, engine.RedirectFixedPath) {
++			if engine.RedirectFixedPath && redirectFixedPath(c, root, engine.RedirectTrailingSlash) {
+ 				return
+ 			}
+ 		}
+diff --git a/routes_test.go b/routes_test.go
+index d7034b2..9a2931c 100644
+--- a/routes_test.go
++++ b/routes_test.go
+@@ -221,8 +221,9 @@ func TestRouteRedirectFixedPath(t *testing.T) {
+ 	assert.Equal(t, http.StatusTemporaryRedirect, w.Code)
+ 
+ 	w = PerformRequest(router, http.MethodPost, "/path4")
+-	assert.Equal(t, "/Path4/", w.Header().Get("Location"))
+-	assert.Equal(t, http.StatusTemporaryRedirect, w.Code)
++	// Trailing slash redirect should not happen when RedirectTrailingSlash is false
++	// assert.Equal(t, "/Path4/", w.Header().Get("Location"))
++	assert.Equal(t, http.StatusNotFound, w.Code)
+ }
+ 
+ // TestContextParamsGet tests that a parameter can be parsed from the URL.

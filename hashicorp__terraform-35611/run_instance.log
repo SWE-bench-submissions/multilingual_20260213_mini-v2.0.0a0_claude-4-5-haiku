@@ -1,0 +1,177 @@
+2026-02-03 06:19:12,073 - INFO - Creating container for hashicorp__terraform-35611...
+2026-02-03 06:19:21,757 - INFO - Container for hashicorp__terraform-35611 created: 948c8a3f90e46c368f5476931d1d36f79edc666d06a59fcb874f0c7dca7701ea
+2026-02-03 06:19:25,708 - INFO - Container for hashicorp__terraform-35611 started: 948c8a3f90e46c368f5476931d1d36f79edc666d06a59fcb874f0c7dca7701ea
+2026-02-03 06:19:25,709 - INFO - Intermediate patch for hashicorp__terraform-35611 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/hashicorp__terraform-35611/patch.diff, now applying to container...
+2026-02-03 06:19:42,170 - INFO - >>>>> Applied Patch:
+Checking patch internal/terraform/transform_attach_config_resource.go...
+Applied patch internal/terraform/transform_attach_config_resource.go cleanly.
+
+2026-02-03 06:19:43,444 - INFO - Git diff before:
+diff --git a/internal/terraform/transform_attach_config_resource.go b/internal/terraform/transform_attach_config_resource.go
+index fd0fb5e570..35cb6b21ee 100644
+--- a/internal/terraform/transform_attach_config_resource.go
++++ b/internal/terraform/transform_attach_config_resource.go
+@@ -67,27 +67,59 @@ func (t *AttachResourceConfigTransformer) Transform(g *Graph) error {
+ 			}
+ 		}
+ 
+-		for _, r := range config.Module.Removed {
+-			crAddr, ok := r.From.RelSubject.(addrs.ConfigResource)
+-			if !ok {
+-				// Not for a resource at all, so can't possibly match
++		// Look for removed blocks that refer to this resource
++		t.attachRemoved(arn, v, addr)
++	}
++
++	return nil
++}
++
++// attachRemoved searches for removed blocks that refer to the given resource address
++// and attaches the first one found.
++func (t *AttachResourceConfigTransformer) attachRemoved(arn GraphNodeAttachResourceConfig, v dag.Vertex, addr addrs.ConfigResource) {
++	// First, check removed blocks in the resource's own module
++	config := t.Config.Descendent(addr.Module)
++	if config != nil {
++		if r := t.findMatchingRemoved(config.Module.Removed, addr.Module, addr.Resource); r != nil {
++			log.Printf("[TRACE] AttachResourceConfigTransformer: attaching to %q (%T) removed block from %#v", dag.VertexName(v), v, r.DeclRange)
++			arn.AttachResourceConfig(nil, r)
++			return
++		}
++	}
++
++	// Then, check removed blocks in parent modules that refer to this resource via a module path
++	// (e.g., removed block in root module referring to module.foo.resource.bar)
++	if len(addr.Module) > 0 {
++		// Walk up the module hierarchy from parent to root
++		for i := len(addr.Module) - 1; i >= 0; i-- {
++			parentModule := addr.Module[:i]
++			parentConfig := t.Config.Descendent(parentModule)
++			if parentConfig == nil {
+ 				continue
+ 			}
+-			rAddr := crAddr.Resource
+-			if rAddr != addr.Resource {
+-				// Not the same resource
+-				continue
++
++			if r := t.findMatchingRemoved(parentConfig.Module.Removed, addr.Module, addr.Resource); r != nil {
++				log.Printf("[TRACE] AttachResourceConfigTransformer: attaching to %q (%T) removed block from parent module from %#v", dag.VertexName(v), v, r.DeclRange)
++				arn.AttachResourceConfig(nil, r)
++				return
+ 			}
++		}
++	}
++}
+ 
+-			log.Printf("[TRACE] AttachResourceConfigTransformer: attaching to %q (%T) removed block from %#v", dag.VertexName(v), v, r.DeclRange)
++// findMatchingRemoved searches through removed blocks for one that matches the given resource address
++func (t *AttachResourceConfigTransformer) findMatchingRemoved(removed []*configs.Removed, module addrs.Module, resource addrs.Resource) *configs.Removed {
++	for _, r := range removed {
++		crAddr, ok := r.From.RelSubject.(addrs.ConfigResource)
++		if !ok {
++			// Not for a resource at all, so can't possibly match
++			continue
++		}
+ 
+-			// Validation ensures that there can't be both a resource/data block
+-			// and a removed block referring to the same configuration, so
+-			// we can assume that this isn't clobbering a non-removed resource
+-			// configuration we already attached above.
+-			arn.AttachResourceConfig(nil, r)
++		// Check if this removed block refers to the same resource
++		if crAddr.Module.Equal(module) && crAddr.Resource == resource {
++			return r
+ 		}
+ 	}
+-
+ 	return nil
+ }
+2026-02-03 06:19:43,444 - INFO - Eval script for hashicorp__terraform-35611 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/hashicorp__terraform-35611/eval.sh; copying to container...
+2026-02-03 06:20:56,424 - INFO - Test runtime: 72.91 seconds
+2026-02-03 06:20:56,425 - INFO - Test output for hashicorp__terraform-35611 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/hashicorp__terraform-35611/test_output.txt
+2026-02-03 06:20:56,580 - INFO - Git diff after:
+diff --git a/internal/terraform/transform_attach_config_resource.go b/internal/terraform/transform_attach_config_resource.go
+index fd0fb5e570..35cb6b21ee 100644
+--- a/internal/terraform/transform_attach_config_resource.go
++++ b/internal/terraform/transform_attach_config_resource.go
+@@ -67,27 +67,59 @@ func (t *AttachResourceConfigTransformer) Transform(g *Graph) error {
+ 			}
+ 		}
+ 
+-		for _, r := range config.Module.Removed {
+-			crAddr, ok := r.From.RelSubject.(addrs.ConfigResource)
+-			if !ok {
+-				// Not for a resource at all, so can't possibly match
++		// Look for removed blocks that refer to this resource
++		t.attachRemoved(arn, v, addr)
++	}
++
++	return nil
++}
++
++// attachRemoved searches for removed blocks that refer to the given resource address
++// and attaches the first one found.
++func (t *AttachResourceConfigTransformer) attachRemoved(arn GraphNodeAttachResourceConfig, v dag.Vertex, addr addrs.ConfigResource) {
++	// First, check removed blocks in the resource's own module
++	config := t.Config.Descendent(addr.Module)
++	if config != nil {
++		if r := t.findMatchingRemoved(config.Module.Removed, addr.Module, addr.Resource); r != nil {
++			log.Printf("[TRACE] AttachResourceConfigTransformer: attaching to %q (%T) removed block from %#v", dag.VertexName(v), v, r.DeclRange)
++			arn.AttachResourceConfig(nil, r)
++			return
++		}
++	}
++
++	// Then, check removed blocks in parent modules that refer to this resource via a module path
++	// (e.g., removed block in root module referring to module.foo.resource.bar)
++	if len(addr.Module) > 0 {
++		// Walk up the module hierarchy from parent to root
++		for i := len(addr.Module) - 1; i >= 0; i-- {
++			parentModule := addr.Module[:i]
++			parentConfig := t.Config.Descendent(parentModule)
++			if parentConfig == nil {
+ 				continue
+ 			}
+-			rAddr := crAddr.Resource
+-			if rAddr != addr.Resource {
+-				// Not the same resource
+-				continue
++
++			if r := t.findMatchingRemoved(parentConfig.Module.Removed, addr.Module, addr.Resource); r != nil {
++				log.Printf("[TRACE] AttachResourceConfigTransformer: attaching to %q (%T) removed block from parent module from %#v", dag.VertexName(v), v, r.DeclRange)
++				arn.AttachResourceConfig(nil, r)
++				return
+ 			}
++		}
++	}
++}
+ 
+-			log.Printf("[TRACE] AttachResourceConfigTransformer: attaching to %q (%T) removed block from %#v", dag.VertexName(v), v, r.DeclRange)
++// findMatchingRemoved searches through removed blocks for one that matches the given resource address
++func (t *AttachResourceConfigTransformer) findMatchingRemoved(removed []*configs.Removed, module addrs.Module, resource addrs.Resource) *configs.Removed {
++	for _, r := range removed {
++		crAddr, ok := r.From.RelSubject.(addrs.ConfigResource)
++		if !ok {
++			// Not for a resource at all, so can't possibly match
++			continue
++		}
+ 
+-			// Validation ensures that there can't be both a resource/data block
+-			// and a removed block referring to the same configuration, so
+-			// we can assume that this isn't clobbering a non-removed resource
+-			// configuration we already attached above.
+-			arn.AttachResourceConfig(nil, r)
++		// Check if this removed block refers to the same resource
++		if crAddr.Module.Equal(module) && crAddr.Resource == resource {
++			return r
+ 		}
+ 	}
+-
+ 	return nil
+ }
+2026-02-03 06:20:56,580 - INFO - Grading answer for hashicorp__terraform-35611...
+2026-02-03 06:20:56,580 - INFO - report: {'hashicorp__terraform-35611': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['TestContext2Apply_provisionerDestroyRemoved']}, 'PASS_TO_PASS': {'success': ['TestContext2Apply_provisionerInterpCount', 'TestContext2Apply_provisionerModule', 'TestContext2Apply_provisionerCreateFail', 'TestContext2Apply_provisionerCreateFailNoId', 'TestContext2Apply_provisionerFail', 'TestContext2Apply_provisionerFail_createBeforeDestroy', 'TestContext2Apply_provisionerFailContinue', 'TestContext2Apply_provisionerFailContinueHook', 'TestContext2Apply_provisionerDestroy', 'TestContext2Apply_provisionerDestroyFail', 'TestContext2Apply_provisionerDestroyFailContinue', 'TestContext2Apply_provisionerDestroyFailContinueFail', 'TestContext2Apply_provisionerDestroyTainted', 'TestContext2Apply_provisionerResourceRef', 'TestContext2Apply_provisionerSelfRef', 'TestContext2Apply_provisionerMultiSelfRef', 'TestContext2Apply_provisionerMultiSelfRefSingle', 'TestContext2Apply_provisionerExplicitSelfRef', 'TestContext2Apply_provisionerForEachSelfRef', 'TestContext2Apply_provisionerSensitive'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for hashicorp__terraform-35611: resolved: False
+2026-02-03 06:20:56,581 - INFO - Attempting to stop container sweb.eval.hashicorp__terraform-35611.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:21:13,767 - INFO - Attempting to remove container sweb.eval.hashicorp__terraform-35611.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:21:15,110 - INFO - Container sweb.eval.hashicorp__terraform-35611.mini-v2-final-claude-4-5-haiku removed.

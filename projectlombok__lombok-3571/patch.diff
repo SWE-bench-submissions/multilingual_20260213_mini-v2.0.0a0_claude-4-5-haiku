@@ -1,0 +1,46 @@
+diff --git a/src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java b/src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java
+index a6df2e12..abfdc74c 100644
+--- a/src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java
++++ b/src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java
+@@ -529,7 +529,8 @@ public class EclipseHandlerUtil {
+ 	
+ 	public static TypeReference namePlusTypeParamsToTypeReference(EclipseNode type, TypeParameter[] params, long p) {
+ 		TypeDeclaration td = (TypeDeclaration) type.get();
+-		boolean instance = (td.modifiers & MODIFIERS_INDICATING_STATIC) == 0;
++		// Records are implicitly static, so they should be treated as non-instance types
++		boolean instance = (td.modifiers & MODIFIERS_INDICATING_STATIC) == 0 && !isRecord(type);
+ 		return namePlusTypeParamsToTypeReference(type.up(), td.name, instance, params, p);
+ 	}
+ 	
+diff --git a/src/core/lombok/javac/handlers/JavacHandlerUtil.java b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
+index a252a726..446800ae 100644
+--- a/src/core/lombok/javac/handlers/JavacHandlerUtil.java
++++ b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
+@@ -2033,13 +2033,15 @@ public class JavacHandlerUtil {
+ 	
+ 	public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNode type, List<JCTypeParameter> params) {
+ 		JCClassDecl td = (JCClassDecl) type.get();
+-		boolean instance = (td.mods.flags & Flags.STATIC) == 0;
++		// Records are implicitly static, so they should be treated as non-instance types
++		boolean instance = (td.mods.flags & Flags.STATIC) == 0 && !isRecord(type);
+ 		return namePlusTypeParamsToTypeReference(maker, type.up(), td.name, instance, params, List.<JCAnnotation>nil());
+ 	}
+ 	
+ 	public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNode type, List<JCTypeParameter> params, List<JCAnnotation> annotations) {
+ 		JCClassDecl td = (JCClassDecl) type.get();
+-		boolean instance = (td.mods.flags & Flags.STATIC) == 0;
++		// Records are implicitly static, so they should be treated as non-instance types
++		boolean instance = (td.mods.flags & Flags.STATIC) == 0 && !isRecord(type);
+ 		return namePlusTypeParamsToTypeReference(maker, type.up(), td.name, instance, params, annotations);
+ 	}
+ 	
+@@ -2051,7 +2053,8 @@ public class JavacHandlerUtil {
+ 		JCExpression r = null;
+ 		if (parentType != null && parentType.getKind() == Kind.TYPE && !parentType.getName().isEmpty()) {
+ 			JCClassDecl td = (JCClassDecl) parentType.get();
+-			boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0);
++			// Records are implicitly static, so they should not include enclosing class type parameters
++			boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0) && !isRecord(parentType);
+ 			List<JCTypeParameter> outerParams = instance ? td.typarams : List.<JCTypeParameter>nil();
+ 			r = namePlusTypeParamsToTypeReference(maker, parentType.up(), td.name, outerInstance, outerParams, List.<JCAnnotation>nil());
+ 		}

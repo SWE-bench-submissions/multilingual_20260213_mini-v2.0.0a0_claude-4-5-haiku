@@ -1,0 +1,34 @@
+diff --git a/src/core/lombok/eclipse/handlers/HandleFieldDefaults.java b/src/core/lombok/eclipse/handlers/HandleFieldDefaults.java
+index 5900e7ed..8f0f6d94 100644
+--- a/src/core/lombok/eclipse/handlers/HandleFieldDefaults.java
++++ b/src/core/lombok/eclipse/handlers/HandleFieldDefaults.java
+@@ -160,6 +160,12 @@ public class HandleFieldDefaults extends EclipseASTAdapter {
+ 		boolean defaultToFinal = makeFinalIsExplicit ? false : Boolean.TRUE.equals(typeNode.getAst().readConfiguration(ConfigurationKeys.FIELD_DEFAULTS_FINAL_EVERYWHERE));
+ 		
+ 		if (!defaultToPrivate && !defaultToFinal && fieldDefaults == null) return;
++		
++		// Skip records when applying configuration-based field defaults
++		if (fieldDefaults == null && isRecord(typeNode)) {
++			return;
++		}
++		
+ 		AccessLevel fdAccessLevel = (fieldDefaults != null && levelIsExplicit) ? fd.level() : defaultToPrivate ? AccessLevel.PRIVATE : null;
+ 		boolean fdToFinal = (fieldDefaults != null && makeFinalIsExplicit) ? fd.makeFinal() : defaultToFinal;
+ 		
+diff --git a/src/core/lombok/javac/handlers/HandleFieldDefaults.java b/src/core/lombok/javac/handlers/HandleFieldDefaults.java
+index ebab67e3..17357b00 100644
+--- a/src/core/lombok/javac/handlers/HandleFieldDefaults.java
++++ b/src/core/lombok/javac/handlers/HandleFieldDefaults.java
+@@ -140,6 +140,12 @@ public class HandleFieldDefaults extends JavacASTAdapter {
+ 		boolean defaultToFinal = makeFinalIsExplicit ? false : Boolean.TRUE.equals(typeNode.getAst().readConfiguration(ConfigurationKeys.FIELD_DEFAULTS_FINAL_EVERYWHERE));
+ 		
+ 		if (!defaultToPrivate && !defaultToFinal && fieldDefaults == null) return;
++		
++		// Skip records when applying configuration-based field defaults
++		if (fieldDefaults == null && isRecord(typeNode)) {
++			return;
++		}
++		
+ 		AccessLevel fdAccessLevel = (fieldDefaults != null && levelIsExplicit) ? fd.level() : defaultToPrivate ? AccessLevel.PRIVATE : null;
+ 		boolean fdToFinal = (fieldDefaults != null && makeFinalIsExplicit) ? fd.makeFinal() : defaultToFinal;
+ 		

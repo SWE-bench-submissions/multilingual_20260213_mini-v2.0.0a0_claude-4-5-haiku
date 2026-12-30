@@ -1,0 +1,122 @@
+diff --git a/src/uu/env/src/env.rs b/src/uu/env/src/env.rs
+index 6fad45e5e..7046921b0 100644
+--- a/src/uu/env/src/env.rs
++++ b/src/uu/env/src/env.rs
+@@ -29,6 +29,7 @@ use std::ops::Deref;
+ #[cfg(unix)]
+ use std::os::unix::process::{CommandExt, ExitStatusExt};
+ use std::process::{self};
++use uucore::signals::{signal_by_name_or_value};
+ use uucore::display::Quotable;
+ use uucore::error::{ExitCode, UError, UResult, USimpleError, UUsageError};
+ use uucore::line_ending::LineEnding;
+@@ -49,6 +50,7 @@ struct Options<'a> {
+     sets: Vec<(Cow<'a, OsStr>, Cow<'a, OsStr>)>,
+     program: Vec<&'a OsStr>,
+     argv0: Option<&'a OsStr>,
++    ignore_signals: Vec<Signal>,
+ }
+ 
+ // print name=value env pairs on screen
+@@ -196,6 +198,15 @@ pub fn uu_app() -> Command {
+                 .help("Override the zeroth argument passed to the command being executed. \
+                        Without this option a default value of `command` is used.")
+         )
++        .arg(
++            Arg::new("ignore-signal")
++                .long("ignore-signal")
++                .value_name("SIG")
++                .value_parser(ValueParser::string())
++                .action(ArgAction::Append)
++                .require_equals(true)
++                .help("set handling of SIG signal(s) to do nothing"),
++        )
+         .arg(
+             Arg::new("vars")
+                 .action(ArgAction::Append)
+@@ -424,6 +435,9 @@ impl EnvAppData {
+             }
+         }
+ 
++        // Apply ignored signals before running the command
++        apply_ignored_signals(opts)?;
++
+         match cmd.status() {
+             Ok(exit) if !exit.success() => {
+                 #[cfg(unix)]
+@@ -493,6 +507,32 @@ fn make_options(matches: &clap::ArgMatches) -> UResult<Options<'_>> {
+     };
+     let argv0 = matches.get_one::<OsString>("argv0").map(|s| s.as_os_str());
+ 
++    // Parse ignore_signals
++    let mut ignore_signals = Vec::new();
++    if let Some(signal_strs) = matches.get_many::<String>("ignore-signal") {
++        for sig_str in signal_strs {
++            match signal_by_name_or_value(sig_str) {
++                Some(sig_val) => {
++                    // Convert the signal value to a Signal enum
++                    if let Ok(signal) = Signal::try_from(sig_val as i32) {
++                        ignore_signals.push(signal);
++                    } else {
++                        return Err(UUsageError::new(
++                            125,
++                            format!("invalid signal: {}", sig_str),
++                        ));
++                    }
++                }
++                None => {
++                    return Err(UUsageError::new(
++                        125,
++                        format!("invalid signal: {}", sig_str),
++                    ));
++                }
++            }
++        }
++    }
++
+     let mut opts = Options {
+         ignore_env,
+         line_ending,
+@@ -502,6 +542,7 @@ fn make_options(matches: &clap::ArgMatches) -> UResult<Options<'_>> {
+         sets: vec![],
+         program: vec![],
+         argv0,
++        ignore_signals,
+     };
+ 
+     let mut begin_prog_opts = false;
+@@ -602,6 +643,34 @@ fn apply_specified_env_vars(opts: &Options<'_>) {
+     }
+ }
+ 
++
++#[cfg(unix)]
++fn apply_ignored_signals(opts: &Options<'_>) -> Result<(), Box<dyn UError>> {
++    // Set signal handlers to ignore specified signals
++    for signal in &opts.ignore_signals {
++        // SAFETY: We're setting the signal handler to SigIgn, which is safe.
++        // We ignore errors because there's not much we can do if setting the handler fails.
++        let _ = unsafe {
++            sigaction(
++                *signal,
++                &SigAction::new(SigHandler::SigIgn, SaFlags::empty(), SigSet::all()),
++            )
++        };
++    }
++    Ok(())
++}
++
++#[cfg(not(unix))]
++fn apply_ignored_signals(opts: &Options<'_>) -> Result<(), Box<dyn UError>> {
++    if !opts.ignore_signals.is_empty() {
++        return Err(USimpleError::new(
++            2,
++            "--ignore-signal is not supported on this platform",
++        ));
++    }
++    Ok(())
++}
++
+ #[uucore::main]
+ pub fn uumain(args: impl uucore::Args) -> UResult<()> {
+     EnvAppData::default().run_env(args)

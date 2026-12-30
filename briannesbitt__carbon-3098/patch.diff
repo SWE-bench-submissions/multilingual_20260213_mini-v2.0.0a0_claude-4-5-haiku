@@ -1,0 +1,114 @@
+diff --git a/src/Carbon/CarbonInterval.php b/src/Carbon/CarbonInterval.php
+index 68b8ceed..d74d5895 100644
+--- a/src/Carbon/CarbonInterval.php
++++ b/src/Carbon/CarbonInterval.php
+@@ -499,6 +499,56 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+                     $this->assertSafeForInteger('second', $seconds);
+                 }
+ 
++                // Extract microseconds from fractional seconds to avoid floating-point precision issues
++                // when reconstructing the difference as a string (see issue with PT13.000001S)
++                $secondsMicroseconds = 0;
++                $minutesMicroseconds = 0;
++                $hoursMicroseconds = 0;
++
++                if ($isStringSpec && isset($match['second']) && \is_string($match['second']) && \strpos($match['second'], '.') !== false) {
++                    $secondParts = \explode('.', $match['second']);
++                    if (isset($secondParts[1])) {
++                        $fractionalStr = '0.' . $secondParts[1];
++                        $secondsMicroseconds = (int) \round((float) $fractionalStr * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
++                if ($isStringSpec && isset($match['minute']) && \is_string($match['minute']) && \strpos($match['minute'], '.') !== false) {
++                    $minuteParts = \explode('.', $match['minute']);
++                    if (isset($minuteParts[1])) {
++                        $fractionalStr = '0.' . $minuteParts[1];
++                        $minutesMicroseconds = (int) \round((float) $fractionalStr * 60 * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
++                if ($isStringSpec && isset($match['hour']) && \is_string($match['hour']) && \strpos($match['hour'], '.') !== false) {
++                    $hourParts = \explode('.', $match['hour']);
++                    if (isset($hourParts[1])) {
++                        $fractionalStr = '0.' . $hourParts[1];
++                        $hoursMicroseconds = (int) \round((float) $fractionalStr * 3600 * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
++                // Extract fractional parts from days and weeks - these should be handled as fractional days/hours/etc
++                // by the normal flow, but we'll still record them separately if needed for precision
++                $daysMicroseconds = 0;
++                if ($isStringSpec && isset($match['day']) && \is_string($match['day']) && \strpos($match['day'], '.') !== false) {
++                    $dayParts = \explode('.', $match['day']);
++                    if (isset($dayParts[1])) {
++                        $fractionalStr = '0.' . $dayParts[1];
++                        $daysMicroseconds = (int) \round((float) $fractionalStr * 86400 * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
++                $weeksMicroseconds = 0;
++                if ($isStringSpec && isset($match['week']) && \is_string($match['week']) && \strpos($match['week'], '.') !== false) {
++                    $weekParts = \explode('.', $match['week']);
++                    if (isset($weekParts[1])) {
++                        $fractionalStr = '0.' . $weekParts[1];
++                        $weeksMicroseconds = (int) \round((float) $fractionalStr * 7 * 86400 * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
+                 $totalDays = (($weeks * static::getDaysPerWeek()) + $days);
+                 $this->assertSafeForInteger('days total (including weeks)', $totalDays);
+ 
+@@ -517,15 +567,48 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+                     ((float) $this->i) !== $minutes ||
+                     ((float) $this->s) !== $seconds
+                 ) {
++                    // When fractional parts are very small (< 1e-6), they can create scientific notation in the string
++                    // which breaks the fromString parser. In those cases, we use only the integer difference
++                    // and handle the microseconds separately. For larger fractions, we pass them to fromString normally.
++                    $daysDiff = $totalDays - $this->d;
++                    if ($daysMicroseconds > 0 && \abs($daysDiff) < 1e-4) {
++                        $daysDiff = \floor($daysDiff);
++                    }
++
++                    $hoursDiff = $hours - $this->h;
++                    if ($hoursMicroseconds > 0 && \abs($hoursDiff) < 1e-4) {
++                        $hoursDiff = \floor($hoursDiff);
++                    }
++
++                    $minutesDiff = $minutes - $this->i;
++                    if ($minutesMicroseconds > 0 && \abs($minutesDiff) < 1e-4) {
++                        $minutesDiff = \floor($minutesDiff);
++                    }
++
++                    $secondsDiff = $seconds - $this->s;
++                    if ($secondsMicroseconds > 0 && \abs($secondsDiff) < 1e-4) {
++                        $secondsDiff = \floor($secondsDiff);
++                    }
++
+                     $this->add(static::fromString(
+                         ($years - $this->y).' years '.
+                         ($months - $this->m).' months '.
+-                        ($totalDays - $this->d).' days '.
+-                        ($hours - $this->h).' hours '.
+-                        ($minutes - $this->i).' minutes '.
+-                        ($seconds - $this->s).' seconds '
++                        $daysDiff.' days '.
++                        $hoursDiff.' hours '.
++                        $minutesDiff.' minutes '.
++                        $secondsDiff.' seconds '
+                     ));
+                 }
++
++                // Add microseconds from fractional parts of time units
++                $totalMicroseconds = $secondsMicroseconds + $minutesMicroseconds + $hoursMicroseconds + $daysMicroseconds + $weeksMicroseconds;
++                if ($totalMicroseconds > 0) {
++                    if ($microseconds === null) {
++                        $microseconds = $totalMicroseconds;
++                    } else {
++                        $microseconds += $totalMicroseconds;
++                    }
++                }
+             } catch (Throwable $secondException) {
+                 throw $secondException instanceof OutOfRangeException ? $secondException : $exception;
+             }

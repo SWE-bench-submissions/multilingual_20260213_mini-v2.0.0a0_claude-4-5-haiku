@@ -1,0 +1,190 @@
+2026-02-03 09:52:30,005 - INFO - Creating container for sharkdp__bat-2260...
+2026-02-03 09:52:34,179 - INFO - Container for sharkdp__bat-2260 created: 447c71268862153396f1da9b931a22984a34e2d11020e62343e6559c89be324e
+2026-02-03 09:52:35,139 - INFO - Container for sharkdp__bat-2260 started: 447c71268862153396f1da9b931a22984a34e2d11020e62343e6559c89be324e
+2026-02-03 09:52:35,140 - INFO - Intermediate patch for sharkdp__bat-2260 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/sharkdp__bat-2260/patch.diff, now applying to container...
+2026-02-03 09:52:35,415 - INFO - >>>>> Applied Patch:
+Checking patch src/assets.rs...
+Checking patch src/syntax_mapping.rs...
+/tmp/patch.diff:82: new blank line at EOF.
++
+Applied patch src/assets.rs cleanly.
+Applied patch src/syntax_mapping.rs cleanly.
+warning: 1 line adds whitespace errors.
+
+2026-02-03 09:52:36,045 - INFO - Git diff before:
+diff --git a/src/assets.rs b/src/assets.rs
+index f87d3934..066db1e3 100644
+--- a/src/assets.rs
++++ b/src/assets.rs
+@@ -205,7 +205,7 @@ impl HighlightingAssets {
+     ) -> Result<SyntaxReferenceInSet> {
+         let path = path.as_ref();
+ 
+-        let syntax_match = mapping.get_syntax_for(path);
++        let syntax_match = mapping.get_syntax_for_with_stripped_suffix(path);
+ 
+         if let Some(MappingTarget::MapToUnknown) = syntax_match {
+             return Err(Error::UndetectedSyntax(path.to_string_lossy().into()));
+diff --git a/src/syntax_mapping.rs b/src/syntax_mapping.rs
+index dc5df832..95c4c40d 100644
+--- a/src/syntax_mapping.rs
++++ b/src/syntax_mapping.rs
+@@ -205,6 +205,26 @@ impl<'a> SyntaxMapping<'a> {
+         None
+     }
+ 
++    pub(crate) fn get_syntax_for_with_stripped_suffix(
++        &self,
++        path: impl AsRef<Path>,
++    ) -> Option<MappingTarget<'a>> {
++        // First, try to match the full path
++        if let Some(syntax) = self.get_syntax_for(&path) {
++            return Some(syntax);
++        }
++
++        // If no match found, try with ignored suffixes stripped (recursively)
++        if let Some(file_name) = path.as_ref().file_name().and_then(|name| name.to_str()) {
++            if let Some(stripped_file_name) = self.ignored_suffixes.strip_suffix(file_name) {
++                // Recursively try with further stripped suffixes
++                return self.get_syntax_for_with_stripped_suffix(stripped_file_name);
++            }
++        }
++
++        None
++    }
++
+     pub fn insert_ignored_suffix(&mut self, suffix: &'a str) {
+         self.ignored_suffixes.add_suffix(suffix);
+     }
+@@ -255,3 +275,38 @@ fn builtin_mappings() {
+         Some(MappingTarget::MapToUnknown)
+     );
+ }
++
++#[test]
++fn get_syntax_for_with_stripped_suffix() {
++    let mut map = SyntaxMapping::empty();
++    map.insert("*.demo", MappingTarget::MapTo("YAML")).unwrap();
++    map.insert_ignored_suffix(".example");
++
++    // Test that it matches the full filename without suffix
++    assert_eq!(
++        map.get_syntax_for("foo.demo"),
++        Some(MappingTarget::MapTo("YAML"))
++    );
++
++    // Test that it matches with the ignored suffix stripped
++    assert_eq!(
++        map.get_syntax_for_with_stripped_suffix("foo.demo.example"),
++        Some(MappingTarget::MapTo("YAML"))
++    );
++
++    // Test that the full path without suffix also works
++    assert_eq!(
++        map.get_syntax_for_with_stripped_suffix("foo.demo"),
++        Some(MappingTarget::MapTo("YAML"))
++    );
++
++    // Test that without the mapping, even with stripped suffix, it doesn't match
++    let mut map2 = SyntaxMapping::empty();
++    map2.insert_ignored_suffix(".example");
++    assert_eq!(
++        map2.get_syntax_for_with_stripped_suffix("foo.demo.example"),
++        None
++    );
++}
++
++
+2026-02-03 09:52:36,045 - INFO - Eval script for sharkdp__bat-2260 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/sharkdp__bat-2260/eval.sh; copying to container...
+2026-02-03 09:53:37,364 - INFO - Test runtime: 61.27 seconds
+2026-02-03 09:53:37,365 - INFO - Test output for sharkdp__bat-2260 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/sharkdp__bat-2260/test_output.txt
+2026-02-03 09:53:37,412 - INFO - Git diff after:
+diff --git a/src/assets.rs b/src/assets.rs
+index f87d3934..066db1e3 100644
+--- a/src/assets.rs
++++ b/src/assets.rs
+@@ -205,7 +205,7 @@ impl HighlightingAssets {
+     ) -> Result<SyntaxReferenceInSet> {
+         let path = path.as_ref();
+ 
+-        let syntax_match = mapping.get_syntax_for(path);
++        let syntax_match = mapping.get_syntax_for_with_stripped_suffix(path);
+ 
+         if let Some(MappingTarget::MapToUnknown) = syntax_match {
+             return Err(Error::UndetectedSyntax(path.to_string_lossy().into()));
+diff --git a/src/syntax_mapping.rs b/src/syntax_mapping.rs
+index dc5df832..95c4c40d 100644
+--- a/src/syntax_mapping.rs
++++ b/src/syntax_mapping.rs
+@@ -205,6 +205,26 @@ impl<'a> SyntaxMapping<'a> {
+         None
+     }
+ 
++    pub(crate) fn get_syntax_for_with_stripped_suffix(
++        &self,
++        path: impl AsRef<Path>,
++    ) -> Option<MappingTarget<'a>> {
++        // First, try to match the full path
++        if let Some(syntax) = self.get_syntax_for(&path) {
++            return Some(syntax);
++        }
++
++        // If no match found, try with ignored suffixes stripped (recursively)
++        if let Some(file_name) = path.as_ref().file_name().and_then(|name| name.to_str()) {
++            if let Some(stripped_file_name) = self.ignored_suffixes.strip_suffix(file_name) {
++                // Recursively try with further stripped suffixes
++                return self.get_syntax_for_with_stripped_suffix(stripped_file_name);
++            }
++        }
++
++        None
++    }
++
+     pub fn insert_ignored_suffix(&mut self, suffix: &'a str) {
+         self.ignored_suffixes.add_suffix(suffix);
+     }
+@@ -255,3 +275,38 @@ fn builtin_mappings() {
+         Some(MappingTarget::MapToUnknown)
+     );
+ }
++
++#[test]
++fn get_syntax_for_with_stripped_suffix() {
++    let mut map = SyntaxMapping::empty();
++    map.insert("*.demo", MappingTarget::MapTo("YAML")).unwrap();
++    map.insert_ignored_suffix(".example");
++
++    // Test that it matches the full filename without suffix
++    assert_eq!(
++        map.get_syntax_for("foo.demo"),
++        Some(MappingTarget::MapTo("YAML"))
++    );
++
++    // Test that it matches with the ignored suffix stripped
++    assert_eq!(
++        map.get_syntax_for_with_stripped_suffix("foo.demo.example"),
++        Some(MappingTarget::MapTo("YAML"))
++    );
++
++    // Test that the full path without suffix also works
++    assert_eq!(
++        map.get_syntax_for_with_stripped_suffix("foo.demo"),
++        Some(MappingTarget::MapTo("YAML"))
++    );
++
++    // Test that without the mapping, even with stripped suffix, it doesn't match
++    let mut map2 = SyntaxMapping::empty();
++    map2.insert_ignored_suffix(".example");
++    assert_eq!(
++        map2.get_syntax_for_with_stripped_suffix("foo.demo.example"),
++        None
++    );
++}
++
++
+2026-02-03 09:53:37,412 - INFO - Grading answer for sharkdp__bat-2260...
+2026-02-03 09:53:37,412 - INFO - report: {'sharkdp__bat-2260': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['map_syntax_and_ignored_suffix_work_together'], 'failure': []}, 'PASS_TO_PASS': {'success': ['no_first_line_fallback_when_mapping_to_invalid_syntax', 'do_not_detect_different_syntax_for_stdin_and_files', 'all_global_git_config_locations_syntax_mapping_work'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sharkdp__bat-2260: resolved: True
+2026-02-03 09:53:37,413 - INFO - Attempting to stop container sweb.eval.sharkdp__bat-2260.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:53:59,172 - INFO - Attempting to remove container sweb.eval.sharkdp__bat-2260.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:54:00,593 - INFO - Container sweb.eval.sharkdp__bat-2260.mini-v2-final-claude-4-5-haiku removed.

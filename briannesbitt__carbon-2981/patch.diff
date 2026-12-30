@@ -1,0 +1,28 @@
+diff --git a/src/Carbon/CarbonInterval.php b/src/Carbon/CarbonInterval.php
+index bbff99fc..9d953ee2 100644
+--- a/src/Carbon/CarbonInterval.php
++++ b/src/Carbon/CarbonInterval.php
+@@ -1408,6 +1408,11 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+             }
+         }
+ 
++        // Clear the cached start/end dates since the interval has been modified
++        // and is no longer a simple diff between two dates
++        $this->startDate = null;
++        $this->endDate = null;
++
+         return $this;
+     }
+ 
+@@ -2190,6 +2195,11 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+ 
+         $this->solveNegativeInterval();
+ 
++        // Clear the cached start/end dates since the interval has been modified
++        // and is no longer a simple diff between two dates
++        $this->startDate = null;
++        $this->endDate = null;
++
+         return $this;
+     }
+ 

@@ -1,0 +1,24 @@
+diff --git a/src/Illuminate/Routing/UrlGenerator.php b/src/Illuminate/Routing/UrlGenerator.php
+index 105d17b658..83cf7df6cf 100755
+--- a/src/Illuminate/Routing/UrlGenerator.php
++++ b/src/Illuminate/Routing/UrlGenerator.php
+@@ -159,8 +159,17 @@ public function previous($fallback = false)
+         $url = $referrer ? $this->to($referrer) : $this->getPreviousUrlFromSession();
+ 
+         if ($url) {
+-            return $url;
+-        } elseif ($fallback) {
++            // Compare the previous URL with the current URL (without query strings)
++            // If they match, don't return the previous URL, use the fallback instead
++            $currentUrl = rtrim(preg_replace('/\?.*/', '', $this->current()), '/');
++            $previousUrl = rtrim(preg_replace('/\?.*/', '', $url), '/');
++
++            if ($previousUrl !== $currentUrl) {
++                return $url;
++            }
++        }
++
++        if ($fallback) {
+             return $this->to($fallback);
+         }
+ 

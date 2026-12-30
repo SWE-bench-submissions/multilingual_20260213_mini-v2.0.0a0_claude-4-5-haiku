@@ -1,0 +1,199 @@
+2026-02-03 05:30:23,359 - INFO - Creating container for apache__druid-14092...
+2026-02-03 05:30:25,395 - INFO - Container for apache__druid-14092 created: 34a6def3ed4428dec2da25f054e1c9948c7619bdb7b8e5a6a34b941da4f8fff6
+2026-02-03 05:30:26,397 - INFO - Container for apache__druid-14092 started: 34a6def3ed4428dec2da25f054e1c9948c7619bdb7b8e5a6a34b941da4f8fff6
+2026-02-03 05:30:26,398 - INFO - Intermediate patch for apache__druid-14092 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/apache__druid-14092/patch.diff, now applying to container...
+2026-02-03 05:30:26,706 - INFO - >>>>> Applied Patch:
+Checking patch server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java...
+Applied patch server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java cleanly.
+
+2026-02-03 05:30:28,071 - INFO - Git diff before:
+diff --git a/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java b/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
+index 0679ac39e4..b118cc1ab2 100644
+--- a/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
++++ b/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
+@@ -45,6 +45,7 @@ import java.net.MalformedURLException;
+ import java.net.URL;
+ import java.nio.charset.StandardCharsets;
+ import java.util.Iterator;
++import java.util.Set;
+ import java.util.concurrent.ExecutionException;
+ import java.util.concurrent.TimeUnit;
+ import java.util.concurrent.atomic.AtomicReference;
+@@ -127,11 +128,27 @@ public class DruidLeaderClient
+     return go(request, new StringFullResponseHandler(StandardCharsets.UTF_8));
+   }
+ 
++  public <T, H extends FullResponseHolder<T>> H go(Request request, HttpResponseHandler<H, H> responseHandler)
++      throws IOException, InterruptedException
++  {
++    return go(request, responseHandler, null);
++  }
++
+   /**
+    * Executes a Request object aimed at the leader. Throws IOException if the leader cannot be located.
++   *
++   * @param request The request to execute
++   * @param responseHandler The response handler
++   * @param acceptableResponseCodes Set of HTTP response codes that should be returned to the caller without retry.
++   *                                If null, all responses are returned immediately (backward compatible behavior).
++   *                                If a response code is NOT in this set, the cache will be cleared and the request
++   *                                will be retried (similar to IOException behavior).
+    */
+-  public <T, H extends FullResponseHolder<T>> H go(Request request, HttpResponseHandler<H, H> responseHandler)
+-      throws IOException, InterruptedException
++  public <T, H extends FullResponseHolder<T>> H go(
++      Request request,
++      HttpResponseHandler<H, H> responseHandler,
++      @Nullable Set<Integer> acceptableResponseCodes
++  ) throws IOException, InterruptedException
+   {
+     Preconditions.checkState(lifecycleLock.awaitStarted(1, TimeUnit.MILLISECONDS));
+     for (int counter = 0; counter < MAX_RETRIES; counter++) {
+@@ -214,7 +231,47 @@ public class DruidLeaderClient
+ 
+         request = withUrl(request, redirectUrl);
+       } else {
+-        return fullResponseHolder;
++        // Check if response code is acceptable
++        if (acceptableResponseCodes == null || acceptableResponseCodes.contains(fullResponseHolder.getStatus().getCode())) {
++          // Response is acceptable, return it
++          return fullResponseHolder;
++        } else {
++          // Response is not acceptable, retry with a fresh leader
++          log.warn(
++              "Request[%s] returned response code[%s] which is not acceptable, retrying with fresh leader.",
++              request.getUrl(),
++              fullResponseHolder.getStatus().getCode()
++          );
++
++          try {
++            if (request.getUrl().getQuery() == null) {
++              request = withUrl(
++                  request,
++                  new URL(StringUtils.format("%s%s", getCurrentKnownLeader(false), request.getUrl().getPath()))
++              );
++            } else {
++              request = withUrl(
++                  request,
++                  new URL(StringUtils.format(
++                      "%s%s?%s",
++                      getCurrentKnownLeader(false),
++                      request.getUrl().getPath(),
++                      request.getUrl().getQuery()
++                  ))
++              );
++            }
++            continue;
++          }
++          catch (MalformedURLException e) {
++            // Not an IOException; this is our own fault.
++            throw new ISE(
++                e,
++                "failed to build url with path[%] and query string [%s].",
++                request.getUrl().getPath(),
++                request.getUrl().getQuery()
++            );
++          }
++        }
+       }
+     }
+2026-02-03 05:30:28,071 - INFO - Eval script for apache__druid-14092 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/apache__druid-14092/eval.sh; copying to container...
+2026-02-03 05:32:08,745 - INFO - Test runtime: 100.63 seconds
+2026-02-03 05:32:08,745 - INFO - Test output for apache__druid-14092 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/apache__druid-14092/test_output.txt
+2026-02-03 05:32:08,803 - INFO - Git diff after:
+diff --git a/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java b/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
+index 0679ac39e4..b118cc1ab2 100644
+--- a/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
++++ b/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
+@@ -45,6 +45,7 @@ import java.net.MalformedURLException;
+ import java.net.URL;
+ import java.nio.charset.StandardCharsets;
+ import java.util.Iterator;
++import java.util.Set;
+ import java.util.concurrent.ExecutionException;
+ import java.util.concurrent.TimeUnit;
+ import java.util.concurrent.atomic.AtomicReference;
+@@ -127,11 +128,27 @@ public class DruidLeaderClient
+     return go(request, new StringFullResponseHandler(StandardCharsets.UTF_8));
+   }
+ 
++  public <T, H extends FullResponseHolder<T>> H go(Request request, HttpResponseHandler<H, H> responseHandler)
++      throws IOException, InterruptedException
++  {
++    return go(request, responseHandler, null);
++  }
++
+   /**
+    * Executes a Request object aimed at the leader. Throws IOException if the leader cannot be located.
++   *
++   * @param request The request to execute
++   * @param responseHandler The response handler
++   * @param acceptableResponseCodes Set of HTTP response codes that should be returned to the caller without retry.
++   *                                If null, all responses are returned immediately (backward compatible behavior).
++   *                                If a response code is NOT in this set, the cache will be cleared and the request
++   *                                will be retried (similar to IOException behavior).
+    */
+-  public <T, H extends FullResponseHolder<T>> H go(Request request, HttpResponseHandler<H, H> responseHandler)
+-      throws IOException, InterruptedException
++  public <T, H extends FullResponseHolder<T>> H go(
++      Request request,
++      HttpResponseHandler<H, H> responseHandler,
++      @Nullable Set<Integer> acceptableResponseCodes
++  ) throws IOException, InterruptedException
+   {
+     Preconditions.checkState(lifecycleLock.awaitStarted(1, TimeUnit.MILLISECONDS));
+     for (int counter = 0; counter < MAX_RETRIES; counter++) {
+@@ -214,7 +231,47 @@ public class DruidLeaderClient
+ 
+         request = withUrl(request, redirectUrl);
+       } else {
+-        return fullResponseHolder;
++        // Check if response code is acceptable
++        if (acceptableResponseCodes == null || acceptableResponseCodes.contains(fullResponseHolder.getStatus().getCode())) {
++          // Response is acceptable, return it
++          return fullResponseHolder;
++        } else {
++          // Response is not acceptable, retry with a fresh leader
++          log.warn(
++              "Request[%s] returned response code[%s] which is not acceptable, retrying with fresh leader.",
++              request.getUrl(),
++              fullResponseHolder.getStatus().getCode()
++          );
++
++          try {
++            if (request.getUrl().getQuery() == null) {
++              request = withUrl(
++                  request,
++                  new URL(StringUtils.format("%s%s", getCurrentKnownLeader(false), request.getUrl().getPath()))
++              );
++            } else {
++              request = withUrl(
++                  request,
++                  new URL(StringUtils.format(
++                      "%s%s?%s",
++                      getCurrentKnownLeader(false),
++                      request.getUrl().getPath(),
++                      request.getUrl().getQuery()
++                  ))
++              );
++            }
++            continue;
++          }
++          catch (MalformedURLException e) {
++            // Not an IOException; this is our own fault.
++            throw new ISE(
++                e,
++                "failed to build url with path[%] and query string [%s].",
++                request.getUrl().getPath(),
++                request.getUrl().getQuery()
++            );
++          }
++        }
+       }
+     }
+2026-02-03 05:32:08,804 - INFO - Grading answer for apache__druid-14092...
+2026-02-03 05:32:08,805 - INFO - report: {'apache__druid-14092': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['org.apache.druid.discovery.DruidLeaderClientTest#test503ResponseFromServerAndCacheRefresh']}, 'PASS_TO_PASS': {'success': ['org.apache.druid.discovery.DruidLeaderClientTest#testServerFailureAndRedirect'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for apache__druid-14092: resolved: False
+2026-02-03 05:32:08,805 - INFO - Attempting to stop container sweb.eval.apache__druid-14092.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:32:54,384 - INFO - Attempting to remove container sweb.eval.apache__druid-14092.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:32:59,629 - INFO - Container sweb.eval.apache__druid-14092.mini-v2-final-claude-4-5-haiku removed.

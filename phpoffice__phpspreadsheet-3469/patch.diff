@@ -1,0 +1,21 @@
+diff --git a/src/PhpSpreadsheet/Style/Style.php b/src/PhpSpreadsheet/Style/Style.php
+index be70639eb..5bb95d2bc 100644
+--- a/src/PhpSpreadsheet/Style/Style.php
++++ b/src/PhpSpreadsheet/Style/Style.php
+@@ -4,6 +4,7 @@ namespace PhpOffice\PhpSpreadsheet\Style;
+ 
+ use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+ use PhpOffice\PhpSpreadsheet\Spreadsheet;
++use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+ 
+ class Style extends Supervisor
+ {
+@@ -202,6 +203,8 @@ class Style extends Supervisor
+     {
+         if ($this->isSupervisor) {
+             $pRange = $this->getSelectedCells();
++            // Strip worksheet name from the range if present
++            [$worksheet, $pRange] = Worksheet::extractSheetTitle($pRange, true);
+ 
+             // Uppercase coordinate
+             $pRange = strtoupper($pRange);

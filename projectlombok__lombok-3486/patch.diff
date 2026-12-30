@@ -1,0 +1,88 @@
+diff --git a/src/core/lombok/eclipse/handlers/HandleSuperBuilder.java b/src/core/lombok/eclipse/handlers/HandleSuperBuilder.java
+index e91478e0..b99358ad 100644
+--- a/src/core/lombok/eclipse/handlers/HandleSuperBuilder.java
++++ b/src/core/lombok/eclipse/handlers/HandleSuperBuilder.java
+@@ -1010,6 +1010,11 @@ public class HandleSuperBuilder extends EclipseAnnotationHandler<SuperBuilder> {
+ 		addCheckerFrameworkReturnsReceiver(returnType, job.source, job.checkerFramework);
+ 		MethodDeclaration setter = HandleSetter.createSetter(td, deprecate, fieldNode, setterName, paramName, nameOfSetFlag, returnType, returnStatement, ClassFileConstants.AccPublic,
+ 			job.sourceNode, methodAnnsList, annosOnParam != null ? Arrays.asList(copyAnnotations(job.source, annosOnParam)) : Collections.<Annotation>emptyList());
++		if (job.sourceNode.up().getKind() == Kind.METHOD) {
++			copyJavadocFromParam(originalFieldNode.up(), setter, td, new String(paramName));
++		} else {
++			copyJavadoc(originalFieldNode, setter, td, CopyJavadoc.SETTER, true);
++		}
+ 		injectMethod(job.builderType, setter);
+ 	}
+ 	
+@@ -1229,4 +1234,13 @@ public class HandleSuperBuilder extends EclipseAnnotationHandler<SuperBuilder> {
+ 		
+ 		return false;
+ 	}
++
++	private void copyJavadocFromParam(EclipseNode from, MethodDeclaration to, TypeDeclaration type, String param) {
++		try {
++			CompilationUnitDeclaration cud = (CompilationUnitDeclaration) from.top().get();
++			String methodComment = getDocComment(from);
++			String newJavadoc = addReturnsThisIfNeeded(getParamJavadoc(methodComment, param));
++			setDocComment(cud, type, to, newJavadoc);
++		} catch (Exception ignore) {}
++	}
+ }
+diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+index 1ebbccc8..ceb278f1 100644
+--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+@@ -47,6 +47,7 @@ import com.sun.tools.javac.tree.JCTree.JCMethodDecl;
+ import com.sun.tools.javac.tree.JCTree.JCMethodInvocation;
+ import com.sun.tools.javac.tree.JCTree.JCModifiers;
+ import com.sun.tools.javac.tree.JCTree.JCReturn;
++import com.sun.tools.javac.tree.JCTree.JCCompilationUnit;
+ import com.sun.tools.javac.tree.JCTree.JCStatement;
+ import com.sun.tools.javac.tree.JCTree.JCTypeApply;
+ import com.sun.tools.javac.tree.JCTree.JCTypeParameter;
+@@ -966,6 +967,13 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 		returnType = addCheckerFrameworkReturnsReceiver(returnType, maker, job.builderType, job.checkerFramework);
+ 
+ 		JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);
++		recursiveSetGeneratedBy(newMethod, job.sourceNode);
++		JavacNode constructorMethod = findConstructorMethod(job.parentType, paramName.toString());
++		if (constructorMethod != null) {
++			copyJavadocFromParam(constructorMethod, newMethod, paramName.toString());
++		} else {
++			copyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true);
++		}
+ 		injectMethod(job.builderType, newMethod);
+ 	}
+ 	
+@@ -1160,4 +1168,31 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 		}
+ 		return false;
+ 	}
++
++	private JavacNode findConstructorMethod(JavacNode parentType, String paramName) {
++		for (JavacNode child : parentType.down()) {
++			if (child.getKind() != Kind.METHOD) continue;
++			JCMethodDecl method = (JCMethodDecl) child.get();
++			// Check if this is a constructor (name is "<init>")
++			if (!method.name.toString().equals("<init>")) continue;
++			if (method.params == null) continue;
++			
++			for (JCVariableDecl param : method.params) {
++				if (param.name.toString().equals(paramName)) {
++					// Return the constructor method node
++					return child;
++				}
++			}
++		}
++		return null;
++	}
++	
++	private void copyJavadocFromParam(JavacNode from, JCMethodDecl to, String param) {
++		try {
++			JCCompilationUnit cu = ((JCCompilationUnit) from.top().get());
++			String methodComment = Javac.getDocComment(cu, from.get());
++			String newJavadoc = addReturnsThisIfNeeded(getParamJavadoc(methodComment, param));
++			Javac.setDocComment(cu, to, newJavadoc);
++		} catch (Exception ignore) {}
++	}
+ }

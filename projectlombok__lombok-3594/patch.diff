@@ -1,0 +1,18 @@
+diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+index 3a230437..158909dc 100644
+--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+@@ -1108,6 +1108,13 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 				typeParamsForBuilderParameter.append(copySelect(maker, (JCFieldAccess) typeParam));
+ 			} else if (typeParam instanceof JCTypeApply) {
+ 				typeParamsForBuilderParameter.append(cloneType(maker, (JCTypeApply)typeParam, source));
++			} else if (JCAnnotatedTypeReflect.is((JCTree) typeParam)) {
++				// Handle annotated types like @ValidDouble Double
++				JCExpression underlyingType = JCAnnotatedTypeReflect.getUnderlyingType((JCTree) typeParam);
++				if (underlyingType != null) {
++					// Recursively process the underlying type
++					typeParamsForBuilderParameter.appendList(getTypeParamExpressions(List.of(underlyingType), maker, source));
++				}
+ 			}
+ 		}
+ 		return typeParamsForBuilderParameter;

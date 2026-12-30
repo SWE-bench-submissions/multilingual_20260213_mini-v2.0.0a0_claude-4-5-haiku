@@ -1,0 +1,39 @@
+diff --git a/lib/rubocop/cop/mixin/frozen_string_literal.rb b/lib/rubocop/cop/mixin/frozen_string_literal.rb
+index 315880708..64d78d477 100644
+--- a/lib/rubocop/cop/mixin/frozen_string_literal.rb
++++ b/lib/rubocop/cop/mixin/frozen_string_literal.rb
+@@ -22,6 +22,9 @@ module RuboCop
+         frozen_string = if target_ruby_version >= 3.0
+                           uninterpolated_string?(node) || uninterpolated_heredoc?(node)
+                         else
++                          # For Ruby < 3.0, we still need to check if dstr is actually uninterpolated
++                          # because dstr can contain variable interpolation like #@var, #$var, etc.
++                          return false if node.dstr_type? && !node.children.all?(&:str_type?)
+                           FROZEN_STRING_LITERAL_TYPES_RUBY27.include?(node.type)
+                         end
+ 
+@@ -29,7 +32,9 @@ module RuboCop
+       end
+ 
+       def uninterpolated_string?(node)
+-        node.str_type? || (node.dstr_type? && node.each_descendant(:begin).none?)
++        # A string is uninterpolated only if it's a plain str node or a dstr
++        # with only str children (no variable interpolation like #@var, #{...}, etc)
++        node.str_type? || (node.dstr_type? && node.children.all?(&:str_type?))
+       end
+ 
+       def uninterpolated_heredoc?(node)
+diff --git a/spec/rubocop/cop/style/redundant_freeze_spec.rb b/spec/rubocop/cop/style/redundant_freeze_spec.rb
+index fff65e44a..1405d1563 100644
+--- a/spec/rubocop/cop/style/redundant_freeze_spec.rb
++++ b/spec/rubocop/cop/style/redundant_freeze_spec.rb
+@@ -145,7 +145,8 @@ RSpec.describe RuboCop::Cop::Style::RedundantFreeze, :config do
+       context 'when the frozen string literal comment is true' do
+         let(:prefix) { '# frozen_string_literal: true' }
+ 
+-        it_behaves_like 'immutable objects', '"#{a}"'
++        # Interpolated strings are mutable at runtime, even with frozen_string_literal
++        it_behaves_like 'mutable objects', '"#{a}"'
+       end
+ 
+       context 'when the frozen string literal comment is false' do

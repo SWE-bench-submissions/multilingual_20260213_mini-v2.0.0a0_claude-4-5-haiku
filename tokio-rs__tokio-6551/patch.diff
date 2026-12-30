@@ -1,0 +1,242 @@
+diff --git a/tokio/src/runtime/blocking/mod.rs b/tokio/src/runtime/blocking/mod.rs
+index c42924be..f6d797f2 100644
+--- a/tokio/src/runtime/blocking/mod.rs
++++ b/tokio/src/runtime/blocking/mod.rs
+@@ -4,7 +4,7 @@
+ //! compilation.
+ 
+ mod pool;
+-pub(crate) use pool::{spawn_blocking, BlockingPool, Spawner};
++pub(crate) use pool::{spawn_blocking, spawn_worker_thread, BlockingPool, Spawner, set_worker_thread};
+ 
+ cfg_fs! {
+     pub(crate) use pool::spawn_mandatory_blocking;
+diff --git a/tokio/src/runtime/blocking/pool.rs b/tokio/src/runtime/blocking/pool.rs
+index c74aea76..c46dca0b 100644
+--- a/tokio/src/runtime/blocking/pool.rs
++++ b/tokio/src/runtime/blocking/pool.rs
+@@ -13,6 +13,12 @@ use std::fmt;
+ use std::io;
+ use std::sync::atomic::{AtomicUsize, Ordering};
+ use std::time::Duration;
++use std::cell::Cell;
++
++
++thread_local! {
++    static IS_WORKER_THREAD: Cell<bool> = Cell::new(false);
++}
+ 
+ pub(crate) struct BlockingPool {
+     spawner: Spawner,
+@@ -21,7 +27,7 @@ pub(crate) struct BlockingPool {
+ 
+ #[derive(Clone)]
+ pub(crate) struct Spawner {
+-    inner: Arc<Inner>,
++    pub(crate) inner: Arc<Inner>,
+ }
+ 
+ #[derive(Default)]
+@@ -29,6 +35,7 @@ pub(crate) struct SpawnerMetrics {
+     num_threads: AtomicUsize,
+     num_idle_threads: AtomicUsize,
+     queue_depth: AtomicUsize,
++    num_worker_threads: AtomicUsize,
+ }
+ 
+ impl SpawnerMetrics {
+@@ -36,6 +43,10 @@ impl SpawnerMetrics {
+         self.num_threads.load(Ordering::Relaxed)
+     }
+ 
++    fn num_worker_threads(&self) -> usize {
++        self.num_worker_threads.load(Ordering::Relaxed)
++    }
++
+     fn num_idle_threads(&self) -> usize {
+         self.num_idle_threads.load(Ordering::Relaxed)
+     }
+@@ -54,6 +65,14 @@ impl SpawnerMetrics {
+         self.num_threads.fetch_sub(1, Ordering::Relaxed);
+     }
+ 
++    pub(crate) fn inc_num_worker_threads(&self) {
++        self.num_worker_threads.fetch_add(1, Ordering::Relaxed);
++    }
++
++    fn dec_num_worker_threads(&self) {
++        self.num_worker_threads.fetch_sub(1, Ordering::Relaxed);
++    }
++
+     fn inc_num_idle_threads(&self) {
+         self.num_idle_threads.fetch_add(1, Ordering::Relaxed);
+     }
+@@ -71,7 +90,7 @@ impl SpawnerMetrics {
+     }
+ }
+ 
+-struct Inner {
++pub(crate) struct Inner {
+     /// State shared between worker threads.
+     shared: Mutex<Shared>,
+ 
+@@ -97,7 +116,7 @@ struct Inner {
+     keep_alive: Duration,
+ 
+     // Metrics about the pool.
+-    metrics: SpawnerMetrics,
++    pub(crate) metrics: SpawnerMetrics,
+ }
+ 
+ struct Shared {
+@@ -183,6 +202,16 @@ where
+     rt.spawn_blocking(func)
+ }
+ 
++pub(crate) fn spawn_worker_thread<F>(func: F) -> Result<(), SpawnError>
++where
++    F: FnOnce() + Send + 'static,
++{
++    let rt = Handle::current();
++    let spawner = rt.inner.blocking_spawner();
++    spawner.spawn_worker_thread(&rt, func)
++}
++
++
+ cfg_fs! {
+     #[cfg_attr(any(
+         all(loom, not(test)), // the function is covered by loom tests
+@@ -311,6 +340,20 @@ impl Spawner {
+         }
+     }
+ 
++    pub(crate) fn spawn_worker_thread<F>(&self, rt: &Handle, func: F) -> Result<(), SpawnError>
++    where
++        F: FnOnce() + Send + 'static,
++    {
++        // Spawn the worker thread using the regular spawn_blocking
++        let _handle = self.spawn_blocking(rt, func);
++        
++        // Increment the worker thread counter
++        self.inner.metrics.inc_num_worker_threads();
++        
++        Ok(())
++    }
++
++
+     cfg_fs! {
+         #[track_caller]
+         #[cfg_attr(any(
+@@ -480,6 +523,12 @@ cfg_metrics! {
+             self.inner.metrics.num_threads()
+         }
+ 
++        pub(crate) fn num_blocking_threads(&self) -> usize {
++            let total = self.inner.metrics.num_threads();
++            let worker = self.inner.metrics.num_worker_threads();
++            total.saturating_sub(worker)
++        }
++
+         pub(crate) fn num_idle_threads(&self) -> usize {
+             self.inner.metrics.num_idle_threads()
+         }
+@@ -570,6 +619,9 @@ impl Inner {
+ 
+         // Thread exit
+         self.metrics.dec_num_threads();
++        if is_worker_thread() {
++            self.metrics.dec_num_worker_threads();
++        }
+ 
+         // num_idle should now be tracked exactly, panic
+         // with a descriptive message if it is not the
+@@ -601,3 +653,14 @@ impl fmt::Debug for Spawner {
+         fmt.debug_struct("blocking::Spawner").finish()
+     }
+ }
++
++pub(crate) fn set_worker_thread() {
++    IS_WORKER_THREAD.with(|is_worker| is_worker.set(true));
++}
++
++pub(crate) fn is_worker_thread() -> bool {
++    IS_WORKER_THREAD.with(|is_worker| is_worker.get())
++}
++
++
++
+diff --git a/tokio/src/runtime/scheduler/multi_thread/handle/metrics.rs b/tokio/src/runtime/scheduler/multi_thread/handle/metrics.rs
+index 838694fc..b26bd2bd 100644
+--- a/tokio/src/runtime/scheduler/multi_thread/handle/metrics.rs
++++ b/tokio/src/runtime/scheduler/multi_thread/handle/metrics.rs
+@@ -8,7 +8,7 @@ impl Handle {
+     }
+ 
+     pub(crate) fn num_blocking_threads(&self) -> usize {
+-        self.blocking_spawner.num_threads()
++        self.blocking_spawner.num_blocking_threads()
+     }
+ 
+     pub(crate) fn num_idle_blocking_threads(&self) -> usize {
+diff --git a/tokio/src/runtime/scheduler/multi_thread/worker.rs b/tokio/src/runtime/scheduler/multi_thread/worker.rs
+index 9f0dd98d..d3da3746 100644
+--- a/tokio/src/runtime/scheduler/multi_thread/worker.rs
++++ b/tokio/src/runtime/scheduler/multi_thread/worker.rs
+@@ -444,12 +444,15 @@ where
+ impl Launch {
+     pub(crate) fn launch(mut self) {
+         for worker in self.0.drain(..) {
+-            runtime::spawn_blocking(move || run(worker));
++            let _ = runtime::blocking::spawn_worker_thread(move || run(worker));
+         }
+     }
+ }
+ 
+ fn run(worker: Arc<Worker>) {
++    // Mark this thread as a worker thread
++    crate::runtime::blocking::set_worker_thread();
++
+     #[allow(dead_code)]
+     struct AbortOnPanic;
+ 
+diff --git a/tokio/src/runtime/scheduler/multi_thread_alt/handle/metrics.rs b/tokio/src/runtime/scheduler/multi_thread_alt/handle/metrics.rs
+index 838694fc..b26bd2bd 100644
+--- a/tokio/src/runtime/scheduler/multi_thread_alt/handle/metrics.rs
++++ b/tokio/src/runtime/scheduler/multi_thread_alt/handle/metrics.rs
+@@ -8,7 +8,7 @@ impl Handle {
+     }
+ 
+     pub(crate) fn num_blocking_threads(&self) -> usize {
+-        self.blocking_spawner.num_threads()
++        self.blocking_spawner.num_blocking_threads()
+     }
+ 
+     pub(crate) fn num_idle_blocking_threads(&self) -> usize {
+diff --git a/tokio/src/runtime/scheduler/multi_thread_alt/worker.rs b/tokio/src/runtime/scheduler/multi_thread_alt/worker.rs
+index 63ae0a49..16f54db4 100644
+--- a/tokio/src/runtime/scheduler/multi_thread_alt/worker.rs
++++ b/tokio/src/runtime/scheduler/multi_thread_alt/worker.rs
+@@ -338,9 +338,9 @@ pub(super) fn create(
+         let h2 = handle.clone();
+         let handoff_core = Arc::new(AtomicCell::new(None));
+ 
+-        handle
++        let _ = handle
+             .blocking_spawner
+-            .spawn_blocking(&rt_handle, move || run(index, h2, handoff_core, false));
++            .spawn_worker_thread(&rt_handle, move || run(index, h2, handoff_core, false));
+     }
+ 
+     rt_handle
+@@ -462,6 +462,11 @@ fn run(
+     handoff_core: Arc<AtomicCell<Core>>,
+     blocking_in_place: bool,
+ ) {
++    // Mark this thread as a worker thread if it's not a blocking_in_place call
++    if !blocking_in_place {
++        crate::runtime::blocking::set_worker_thread();
++    }
++
+     struct AbortOnPanic;
+ 
+     impl Drop for AbortOnPanic {

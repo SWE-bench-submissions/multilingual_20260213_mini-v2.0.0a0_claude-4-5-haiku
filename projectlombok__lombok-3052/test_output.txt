@@ -1,0 +1,1689 @@
++ cd /testbed
++ git config --global --add safe.directory /testbed
++ cd /testbed
+No test files to reset
++ echo 'No test files to reset'
++ git apply --verbose --reject -
+<stdin>:397: trailing whitespace.
+	@Builder.Default 
+<stdin>:399: trailing whitespace.
+	
+<stdin>:418: trailing whitespace.
+	
+<stdin>:423: trailing whitespace.
+	
+Checking patch test/transform/resource/after-delombok/BuilderDefaultsTargetTyping.java...
+Checking patch test/transform/resource/after-delombok/SuperBuilderWithDefaultsAndTargetTyping.java...
+Checking patch test/transform/resource/after-ecj/BuilderDefaultsTargetTyping.java...
+Checking patch test/transform/resource/after-ecj/SuperBuilderWithDefaultsAndTargetTyping.java...
+Checking patch test/transform/resource/before/BuilderDefaultsTargetTyping.java...
+Checking patch test/transform/resource/before/SuperBuilderWithDefaultsAndTargetTyping.java...
+Applied patch test/transform/resource/after-delombok/BuilderDefaultsTargetTyping.java cleanly.
+Applied patch test/transform/resource/after-delombok/SuperBuilderWithDefaultsAndTargetTyping.java cleanly.
+Applied patch test/transform/resource/after-ecj/BuilderDefaultsTargetTyping.java cleanly.
+Applied patch test/transform/resource/after-ecj/SuperBuilderWithDefaultsAndTargetTyping.java cleanly.
+Applied patch test/transform/resource/before/BuilderDefaultsTargetTyping.java cleanly.
+Applied patch test/transform/resource/before/SuperBuilderWithDefaultsAndTargetTyping.java cleanly.
+warning: 4 lines add whitespace errors.
++ ant test.compile
+Buildfile: /testbed/build.xml
+
+-ipp.download:
+
+-ipp.load:
+
+-ipp.redownload:
+
+ipp.setup:
+
+ivy.config:
+[ivy:configure] :: Apache Ivy 2.5.0 - 20191020104435 :: https://ant.apache.org/ivy/ ::
+[ivy:configure] :: loading settings :: file = /testbed/buildScripts/ivysettings.xml
+
+deps.jdk6-runtime:
+
+deps.jdk8-runtime:
+
+deps.jdk-runtime:
+
+deps:
+[ivy:resolve] :: resolving dependencies :: projectlombok.org#lombok;working@b4468f747a17
+[ivy:resolve] 	confs: [javac6, javac8, ecj8, build, eclipse-oxygen, mapstruct, sources, stripe, buildtools, test]
+[ivy:resolve] 	found net.java.openjdk.custom#javac6;1.6.0.18 in projectLocalRepo
+[ivy:resolve] 	found net.java.openjdk.custom#javac8;1.8.0 in projectLocalRepo
+[ivy:resolve] 	found org.eclipse.jdt.core.compiler#ecj;4.4.2 in maven-repo2
+[ivy:resolve] 	found org.projectlombok#lombok.patcher;0.42 in projectLocalRepo
+[ivy:resolve] 	found zwitserloot.com#cmdreader;1.2 in projectLocalRepo
+[ivy:resolve] 	found org.apache.ant#ant;1.10.5 in maven-repo2
+[ivy:resolve] 	found org.apache.ant#ant-launcher;1.10.5 in maven-repo2
+[ivy:resolve] 	found org.apache.ant#ant-junit;1.10.5 in maven-repo2
+[ivy:resolve] 	found junit#junit;4.12 in maven-repo2
+[ivy:resolve] 	found org.hamcrest#hamcrest-core;1.3 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.core.runtime;3.13.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jdt#org.eclipse.jdt.core;3.13.102 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jdt#org.eclipse.jdt.ui;3.13.100 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.equinox.common;3.9.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.equinox.registry;3.7.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.equinox.app;1.3.400 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.core.resources;3.12.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.core.contenttype;3.6.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.core.jobs;3.9.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.osgi;3.12.100 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.text;3.6.100 in maven-repo2
+[ivy:resolve] 	found org.mapstruct#mapstruct-processor;1.3.1.Final in maven-repo2
+[ivy:resolve] 	found junit#junit;4.8.2 in maven-repo2
+[ivy:resolve] 	found log4j#log4j;1.2.17 in maven-repo2
+[ivy:resolve] 	found org.apache.logging.log4j#log4j-api;2.15.0 in maven-repo2
+[ivy:resolve] 	found commons-logging#commons-logging;1.2 in maven-repo2
+[ivy:resolve] 	found org.slf4j#slf4j-api;1.8.0-beta2 in maven-repo2
+[ivy:resolve] 	found org.slf4j#slf4j-ext;1.8.0-beta2 in maven-repo2
+[ivy:resolve] 	found org.jboss.logging#jboss-logging;3.3.0.Final in maven-repo2
+[ivy:resolve] 	found com.google.flogger#flogger;0.2 in maven-repo2
+[ivy:resolve] 	found com.google.guava#guava;18.0 in maven-repo2
+[ivy:resolve] 	found com.hierynomus#sshj;0.26.0 in maven-repo2
+[ivy:resolve] 	found org.slf4j#slf4j-api;1.7.7 in maven-repo2
+[ivy:resolve] 	found org.bouncycastle#bcprov-jdk15on;1.60 in maven-repo2
+[ivy:resolve] 	found org.bouncycastle#bcpkix-jdk15on;1.60 in maven-repo2
+[ivy:resolve] 	found com.jcraft#jzlib;1.1.3 in maven-repo2
+[ivy:resolve] 	found net.i2p.crypto#eddsa;0.2.0 in maven-repo2
+[ivy:resolve] 	found projectlombok.org#markdownj;1.02b4 in projectLocalRepo
+[ivy:resolve] 	found de.java2html#java2html;5.0 in maven-repo2
+[ivy:resolve] 	found org.freemarker#freemarker;2.3.28 in maven-repo2
+[ivy:resolve] 	found com.sparkjava#spark-core;2.9.2 in maven-repo2
+[ivy:resolve] 	found org.slf4j#slf4j-api;1.7.25 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-server;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found javax.servlet#javax.servlet-api;3.1.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-http;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-util;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-io;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-webapp;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-xml;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-servlet;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-security;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty.websocket#websocket-server;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty.websocket#websocket-common;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty.websocket#websocket-api;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty.websocket#websocket-client;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-client;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty.websocket#websocket-servlet;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found com.google.code.findbugs#jsr305;3.0.1 in maven-repo2
+[ivy:resolve] 	found com.google.code.findbugs#findbugs;3.0.1 in maven-repo2
+[ivy:resolve] 	found org.springframework#spring-core;5.3.4 in maven-repo2
+[ivy:resolve] 	found com.fasterxml.jackson.core#jackson-databind;2.10.0 in maven-repo2
+[ivy:resolve] 	found com.fasterxml.jackson.core#jackson-annotations;2.10.0 in maven-repo2
+[ivy:resolve] :: resolution report :: resolve 10613ms :: artifacts dl 240ms
+[ivy:resolve] 	:: evicted modules:
+[ivy:resolve] 	org.slf4j#slf4j-api;1.7.7 by [org.slf4j#slf4j-api;1.7.25] in [buildtools]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      javac6      |   1   |   0   |   0   |   0   ||   1   |   0   |
+	|      javac8      |   1   |   0   |   0   |   0   ||   1   |   0   |
+	|       ecj8       |   1   |   0   |   0   |   0   ||   1   |   0   |
+	|       build      |   7   |   0   |   0   |   0   ||   7   |   0   |
+	|  eclipse-oxygen  |   11  |   0   |   0   |   0   ||   11  |   0   |
+	|     mapstruct    |   1   |   0   |   0   |   0   ||   1   |   0   |
+	|      sources     |   9   |   0   |   0   |   0   ||   9   |   0   |
+	|      stripe      |   2   |   0   |   0   |   0   ||   2   |   0   |
+	|    buildtools    |   26  |   0   |   0   |   1   ||   25  |   0   |
+	|       test       |   14  |   0   |   0   |   0   ||   14  |   0   |
+	---------------------------------------------------------------------
+[ivy:retrieve] :: retrieving :: projectlombok.org#lombok
+[ivy:retrieve] 	confs: [javac6, javac8, ecj8, build, eclipse-oxygen, mapstruct, sources, stripe, buildtools, test]
+[ivy:retrieve] 	0 artifacts copied, 72 already retrieved (0kB/16ms)
+
+-autoclean.check:
+
+autoclean:
+
+-setup.build:
+
+version:
+     [echo] Lombok version: 1.18.23 (v1.18.23 "Edgy Guinea Pig")
+
+create.spiProcessor:
+      [jar] Building jar: /testbed/dist/spiProcessor.jar
+
+compile:
+   [delete] Deleting: /testbed/build/lombok-main/META-INF/services/javax.annotation.processing.Processor
+[compile:javac] Compiling 4 source files to /testbed/build/lombok-main
+[compile:javac] Compiling 1 source file to /testbed/build/lombok-main8
+
+test.compile:
+
+BUILD SUCCESSFUL
+Total time: 17 seconds
+>>>>> Start Test Output
++ echo '>>>>> Start Test Output'
++ ant test.instance
+Buildfile: /testbed/build.xml
+
+-ipp.download:
+
+-ipp.load:
+
+-ipp.redownload:
+
+ipp.setup:
+
+ivy.config:
+[ivy:configure] :: Apache Ivy 2.5.0 - 20191020104435 :: https://ant.apache.org/ivy/ ::
+[ivy:configure] :: loading settings :: file = /testbed/buildScripts/ivysettings.xml
+
+deps.jdk6-runtime:
+
+deps.jdk8-runtime:
+
+deps.jdk-runtime:
+
+deps:
+[ivy:resolve] :: resolving dependencies :: projectlombok.org#lombok;working@b4468f747a17
+[ivy:resolve] 	confs: [javac6, javac8, ecj8, build, eclipse-oxygen, mapstruct, sources, stripe, buildtools, test]
+[ivy:resolve] 	found net.java.openjdk.custom#javac6;1.6.0.18 in projectLocalRepo
+[ivy:resolve] 	found net.java.openjdk.custom#javac8;1.8.0 in projectLocalRepo
+[ivy:resolve] 	found org.eclipse.jdt.core.compiler#ecj;4.4.2 in maven-repo2
+[ivy:resolve] 	found org.projectlombok#lombok.patcher;0.42 in projectLocalRepo
+[ivy:resolve] 	found zwitserloot.com#cmdreader;1.2 in projectLocalRepo
+[ivy:resolve] 	found org.apache.ant#ant;1.10.5 in maven-repo2
+[ivy:resolve] 	found org.apache.ant#ant-launcher;1.10.5 in maven-repo2
+[ivy:resolve] 	found org.apache.ant#ant-junit;1.10.5 in maven-repo2
+[ivy:resolve] 	found junit#junit;4.12 in maven-repo2
+[ivy:resolve] 	found org.hamcrest#hamcrest-core;1.3 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.core.runtime;3.13.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jdt#org.eclipse.jdt.core;3.13.102 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jdt#org.eclipse.jdt.ui;3.13.100 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.equinox.common;3.9.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.equinox.registry;3.7.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.equinox.app;1.3.400 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.core.resources;3.12.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.core.contenttype;3.6.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.core.jobs;3.9.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.osgi;3.12.100 in maven-repo2
+[ivy:resolve] 	found org.eclipse.platform#org.eclipse.text;3.6.100 in maven-repo2
+[ivy:resolve] 	found org.mapstruct#mapstruct-processor;1.3.1.Final in maven-repo2
+[ivy:resolve] 	found junit#junit;4.8.2 in maven-repo2
+[ivy:resolve] 	found log4j#log4j;1.2.17 in maven-repo2
+[ivy:resolve] 	found org.apache.logging.log4j#log4j-api;2.15.0 in maven-repo2
+[ivy:resolve] 	found commons-logging#commons-logging;1.2 in maven-repo2
+[ivy:resolve] 	found org.slf4j#slf4j-api;1.8.0-beta2 in maven-repo2
+[ivy:resolve] 	found org.slf4j#slf4j-ext;1.8.0-beta2 in maven-repo2
+[ivy:resolve] 	found org.jboss.logging#jboss-logging;3.3.0.Final in maven-repo2
+[ivy:resolve] 	found com.google.flogger#flogger;0.2 in maven-repo2
+[ivy:resolve] 	found com.google.guava#guava;18.0 in maven-repo2
+[ivy:resolve] 	found com.hierynomus#sshj;0.26.0 in maven-repo2
+[ivy:resolve] 	found org.slf4j#slf4j-api;1.7.7 in maven-repo2
+[ivy:resolve] 	found org.bouncycastle#bcprov-jdk15on;1.60 in maven-repo2
+[ivy:resolve] 	found org.bouncycastle#bcpkix-jdk15on;1.60 in maven-repo2
+[ivy:resolve] 	found com.jcraft#jzlib;1.1.3 in maven-repo2
+[ivy:resolve] 	found net.i2p.crypto#eddsa;0.2.0 in maven-repo2
+[ivy:resolve] 	found projectlombok.org#markdownj;1.02b4 in projectLocalRepo
+[ivy:resolve] 	found de.java2html#java2html;5.0 in maven-repo2
+[ivy:resolve] 	found org.freemarker#freemarker;2.3.28 in maven-repo2
+[ivy:resolve] 	found com.sparkjava#spark-core;2.9.2 in maven-repo2
+[ivy:resolve] 	found org.slf4j#slf4j-api;1.7.25 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-server;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found javax.servlet#javax.servlet-api;3.1.0 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-http;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-util;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-io;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-webapp;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-xml;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-servlet;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-security;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty.websocket#websocket-server;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty.websocket#websocket-common;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty.websocket#websocket-api;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty.websocket#websocket-client;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty#jetty-client;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found org.eclipse.jetty.websocket#websocket-servlet;9.4.30.v20200611 in maven-repo2
+[ivy:resolve] 	found com.google.code.findbugs#jsr305;3.0.1 in maven-repo2
+[ivy:resolve] 	found com.google.code.findbugs#findbugs;3.0.1 in maven-repo2
+[ivy:resolve] 	found org.springframework#spring-core;5.3.4 in maven-repo2
+[ivy:resolve] 	found com.fasterxml.jackson.core#jackson-databind;2.10.0 in maven-repo2
+[ivy:resolve] 	found com.fasterxml.jackson.core#jackson-annotations;2.10.0 in maven-repo2
+[ivy:resolve] :: resolution report :: resolve 1921ms :: artifacts dl 92ms
+[ivy:resolve] 	:: evicted modules:
+[ivy:resolve] 	org.slf4j#slf4j-api;1.7.7 by [org.slf4j#slf4j-api;1.7.25] in [buildtools]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      javac6      |   1   |   0   |   0   |   0   ||   1   |   0   |
+	|      javac8      |   1   |   0   |   0   |   0   ||   1   |   0   |
+	|       ecj8       |   1   |   0   |   0   |   0   ||   1   |   0   |
+	|       build      |   7   |   0   |   0   |   0   ||   7   |   0   |
+	|  eclipse-oxygen  |   11  |   0   |   0   |   0   ||   11  |   0   |
+	|     mapstruct    |   1   |   0   |   0   |   0   ||   1   |   0   |
+	|      sources     |   9   |   0   |   0   |   0   ||   9   |   0   |
+	|      stripe      |   2   |   0   |   0   |   0   ||   2   |   0   |
+	|    buildtools    |   26  |   0   |   0   |   1   ||   25  |   0   |
+	|       test       |   14  |   0   |   0   |   0   ||   14  |   0   |
+	---------------------------------------------------------------------
+[ivy:retrieve] :: retrieving :: projectlombok.org#lombok
+[ivy:retrieve] 	confs: [javac6, javac8, ecj8, build, eclipse-oxygen, mapstruct, sources, stripe, buildtools, test]
+[ivy:retrieve] 	0 artifacts copied, 72 already retrieved (0kB/18ms)
+
+-autoclean.check:
+
+autoclean:
+
+-setup.build:
+
+version:
+     [echo] Lombok version: 1.18.23 (v1.18.23 "Edgy Guinea Pig")
+
+create.spiProcessor:
+      [jar] Building jar: /testbed/dist/spiProcessor.jar
+
+compile:
+   [delete] Deleting: /testbed/build/lombok-main/META-INF/services/javax.annotation.processing.Processor
+[compile:javac] Compiling 2 source files to /testbed/build/lombok-main
+[compile:javac] Compiling 1 source file to /testbed/build/lombok-main8
+
+test.compile:
+
+test.formatter.compile:
+    [mkdir] Created dir: /testbed/build/ant
+[compile:javac] Compiling 1 source file to /testbed/build/ant
+
+test.instance:
+    [junit] Running lombok.transform.TestWithDelombok
+    [junit] [PASS] javac-Accessors.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-AccessorsConfiguration.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-AccessorsInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderAccessWithGetter.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderComplex.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderConstructorJavadoc.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderCustomName.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderDefaults.java(lombok.transform.TestWithDelombok)
+    [junit] [FAIL] javac-BuilderDefaultsGenerics.java(lombok.transform.TestWithDelombok)
+    [junit] Difference in BuilderDefaultsGenerics.java on line 7 expected:<	private static [<N extends Number, T, R extends List<T>> ]java.util.concurrent...> but was:<	private static []java.util.concurrent...>
+    [junit] [FAIL] javac-BuilderDefaultsTargetTyping.java(lombok.transform.TestWithDelombok)
+    [junit] [BuilderDefaultsTargetTyping.java] Unexpected message: 4 ERROR incompatible types: inference variable T has incompatible bounds
+    [junit]     equality constraints: java.lang.Character
+    [junit]     lower bounds: java.lang.Integer
+    [junit] [PASS] javac-BuilderDefaultsWarnings.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderGenericMethod.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderInstanceMethod.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderInvalidUse.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderJavadoc.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderNestedInEnum.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSimple.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSimpleWithSetterPrefix.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularAnnotatedTypes.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularAnnotatedTypesWithSetterPrefix.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularGuavaListsSets.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularGuavaMaps.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularLists.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularMaps.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularMapsWithSetterPrefix.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularNoAuto.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularNoAutoWithSetterPrefix.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularNullBehavior1.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularNullBehavior2.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularRedirectToGuava.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularSets.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularSetsWithSetterPrefix.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularToBuilderWithNull.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularToBuilderWithNullWithSetterPrefix.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularWildcardListsWithToBuilder.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularWithPrefixes.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderSingularWithPrefixesWithSetterPrefix.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderTypeAnnos.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderTypeAnnosWithSetterPrefix.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderValueData.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderValueDataWithSetterPrefix.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderWithAccessors.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderWithBadNames.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderWithDeprecated.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderWithDeprecatedAnnOnly.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderWithExistingBuilderClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderWithExistingBuilderClassWithSetterPrefix.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderWithJavaBeansSpecCapitalization.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderWithNoBuilderMethod.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderWithNonNull.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderWithNonNullWithSetterPrefix.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderWithRecursiveGenerics.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderWithToBuilder.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-BuilderWithTolerate.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-CheckerFrameworkBasic.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-CheckerFrameworkBuilder.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-CheckerFrameworkSuperBuilder.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ClassNamedAfterGetter.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-CleanupName.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-CleanupPlain.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-CommentsInterspersed.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ConflictingStaticConstructorNames.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ConstructorInner.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-Constructors.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ConstructorsConfiguration.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ConstructorsInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ConstructorsTypeAnnos.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ConstructorsWithAccessors.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ConstructorsWithBuilderDefaults.java(lombok.transform.TestWithDelombok)
+    [junit] [FAIL] javac-ConstructorsWithBuilderDefaults2.java(lombok.transform.TestWithDelombok)
+    [junit] Difference in ConstructorsWithBuilderDefaults2.java on line 7 expected:<	private static [<T> ]java.util.List<T> $d...> but was:<	private static []java.util.List<T> $d...>
+    [junit] [PASS] javac-DataConfiguration.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DataExtended.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DataIgnore.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DataInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DataOnEnum.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DataOnLocalClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DataPlain.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DataWithGetter.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DataWithGetterNone.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DataWithOverrideEqualsAndHashCode.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DelegateAlreadyImplemented.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DelegateFlagUsage.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DelegateGenerics.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DelegateOnGetter.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DelegateOnGetterNone.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DelegateOnMethods.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DelegateOnStatic.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DelegateRecursion.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DelegateTypesAndExcludes.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DelegateWithDeprecated.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DelegateWithVarargs.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-DelegateWithVarargs2.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EncodingUsAscii.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EncodingUtf8.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCode.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeAnnotated.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeAutoExclude.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeCache.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeConfigKeys1.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeConfigKeys2.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeEmpty.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeExplicitInclude.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeNestedShadow.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeNewStyle.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeOfAndExclude.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeOfAndExcludeWarn.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeRank.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeWithExistingMethods.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeWithGenericsOnInners.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeWithGenericsOnInnersInInterfaces.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeWithOnParam.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-EqualsAndHashCodeWithSomeExistingMethods.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ExtensionMethodAutoboxing.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ExtensionMethodChain.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ExtensionMethodFunctional.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ExtensionMethodGeneric.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ExtensionMethodNames.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ExtensionMethodPlain.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ExtensionMethodSuppress.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ExtensionMethodVarargs.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-FieldDefaults.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-FieldDefaultsNoop.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-FieldDefaultsViaConfig.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-FieldDefaultsViaConfigAndRequiredArgsConstructor.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-FieldNameConstantsBasic.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-FieldNameConstantsConfigKeys.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-FieldNameConstantsEnum.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-FieldNameConstantsHandrolled.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-FieldNameConstantsInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-FieldNameConstantsUppercased.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-FlagUsages.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GenerateSuppressFBWarnings.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GeneratedJavaxOff.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GeneratedOff.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GeneratedOffLombokOn.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterAccessLevel.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterAlreadyExists.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterBoolean.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterDeprecated.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterEnum.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterLazy.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterLazyArguments.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterLazyBoolean.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterLazyEahcToString.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterLazyGenerics.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterLazyInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterLazyInvalid.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterLazyNative.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterLazyTransient.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterNone.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterOnClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterOnMethod.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterOnMethodErrors2.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterOnMethodOnType.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterOnStatic.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterPlain.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterSetterJavadoc.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterTypeAnnos.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterWithDollar.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-GetterWithJavaBeansSpecCapitalization.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-Helper.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-I2335_BuilderMultipleObtainVia.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-InjectField.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-InnerClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-JacksonBuilderSingular.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-JacksonJsonProperty.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-JacksonizedBuilderComplex.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-JacksonizedBuilderSimple.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-JacksonizedSuperBuilderSimple.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-JacksonizedSuperBuilderWithJsonDeserialize.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-JavadocGenerally.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-JavadocMultiline.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerCommons.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerConfig.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerCustom.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerCustomWithPackage.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerCustomWithTopicAndName.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerFlogger.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerJBossLog.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerJul.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerLog4j.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerLog4j2.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerSlf4j.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerSlf4jAlreadyExists.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerSlf4jInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerSlf4jOnNonType.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerSlf4jTypes.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerSlf4jWithPackage.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-LoggerXSlf4j.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-MultiFieldGetter.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NoArgsConstructorForce.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NoPrivateNoArgsConstructor.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NonNullOnParameter.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NonNullOnParameterAbstract.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NonNullOnParameterOfDefaultMethod.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NonNullPlain.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NonNullTypeUse.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NonNullWithAlternateException.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NonNullWithAssertion.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NonNullWithGuava.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NonNullWithJdk.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NonNullWithSneakyThrows.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NullAnnotatedCheckerFrameworkSuperBuilder.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NullLibrary1.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-NullLibrary2.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-OnXJava8Style.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-PrivateNoArgsConstructor.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SetterAccessLevel.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SetterAlreadyExists.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SetterAndWithMethodJavadoc.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SetterDeprecated.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SetterInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SetterOnClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SetterOnMethodOnParam.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SetterOnStatic.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SetterPlain.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SetterTypeAnnos.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SetterWithDollar.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SetterWithJavaBeansSpecCapitalization.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SimpleTypeResolution.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SkipSuppressWarnings.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SneakyThrowsMultiple.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SneakyThrowsPlain.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SneakyThrowsSingle.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-StandardExceptions.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-StaticConstructor.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderAbstract.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderAbstractToBuilder.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderBasic.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderBasicToBuilder.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderCustomized.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderCustomizedWithSetterPrefix.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderInitializer.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderNameClashes.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderNestedGenericTypes.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderSingularAnnotatedTypes.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderSingularCustomized.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderWithCustomBuilderClassName.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderWithCustomBuilderMethod.java(lombok.transform.TestWithDelombok)
+    [junit] [FAIL] javac-SuperBuilderWithDefaults.java(lombok.transform.TestWithDelombok)
+    [junit] Difference in SuperBuilderWithDefaults.java on line 7 expected:<		private static [<N extends Number> ]long $default$millis...> but was:<		private static []long $default$millis...>
+    [junit] [FAIL] javac-SuperBuilderWithDefaultsAndTargetTyping.java(lombok.transform.TestWithDelombok)
+    [junit] [SuperBuilderWithDefaultsAndTargetTyping.java] Unexpected message: 5 ERROR incompatible types: inference variable T has incompatible bounds
+    [junit]     equality constraints: java.lang.Character
+    [junit]     lower bounds: java.lang.Integer
+    [junit] [PASS] javac-SuperBuilderWithExistingConstructor.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderWithGenerics.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderWithGenerics2.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderWithGenerics3.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderWithGenericsAndToBuilder.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderWithNonNull.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderWithPrefixes.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SuperBuilderWithSetterPrefix.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SynchronizedInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SynchronizedName.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SynchronizedNameNoSuchField.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SynchronizedNameStaticToInstanceRef.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SynchronizedOnStatic.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-SynchronizedPlain.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-TestOperators.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ToStringAutoExclude.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ToStringAutoSuper.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ToStringConfiguration.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ToStringEnum.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ToStringExplicitInclude.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ToStringInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ToStringInner.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ToStringNewStyle.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ToStringPlain.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ToStringWithConstantRefInOf.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-Tolerate.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-TrickyTypeResolution2.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-TypeUseAnnotations.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-UtilityClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-UtilityClassErrors.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-UtilityClassInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-UtilityClassInner.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ValToNative.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ValueCallSuper.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ValueInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ValuePlain.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ValueStaticConstructorOf.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ValueStaticField.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-ValueWithJavaBeansSpecCapitalization.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithAlreadyExists.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithAndAllArgsConstructor.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithByInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithByNullAnnos.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithByTypes.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithInAnonymousClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithInnerAnnotation.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithMethodAbstract.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithMethodMarkedDeprecated.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithMethodMarkedDeprecatedAnnOnly.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithNested.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithOnClass.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithOnStatic.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithPlain.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithWithDollar.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithWithGenerics.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithWithJavaBeansSpecCapitalization.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WithWithTypeAnnos.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WitherAccessLevel.java(lombok.transform.TestWithDelombok)
+    [junit] [PASS] javac-WitherLegacyStar.java(lombok.transform.TestWithDelombok)
+    [junit] ***** BuilderDefaultsGenerics.java *****
+    [junit] Difference in BuilderDefaultsGenerics.java on line 7 expected:<	private static [<N extends Number, T, R extends List<T>> ]java.util.concurrent...> but was:<	private static []java.util.concurrent...>
+    [junit] **** Expected ******
+    [junit] import java.util.*;
+    [junit] public class BuilderDefaultsGenerics<N extends Number, T, R extends List<T>> {
+    [junit] 	private java.util.concurrent.Callable<N> callable;
+    [junit] 	private T tee;
+    [junit] 	private R arrr;
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	private static <N extends Number, T, R extends List<T>> java.util.concurrent.Callable<N> $default$callable() {
+    [junit] 		return null;
+    [junit] 	}
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	private static <N extends Number, T, R extends List<T>> T $default$tee() {
+    [junit] 		return null;
+    [junit] 	}
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	private static <N extends Number, T, R extends List<T>> R $default$arrr() {
+    [junit] 		return null;
+    [junit] 	}
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	BuilderDefaultsGenerics(final java.util.concurrent.Callable<N> callable, final T tee, final R arrr) {
+    [junit] 		this.callable = callable;
+    [junit] 		this.tee = tee;
+    [junit] 		this.arrr = arrr;
+    [junit] 	}
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public static class BuilderDefaultsGenericsBuilder<N extends Number, T, R extends List<T>> {
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private boolean callable$set;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private java.util.concurrent.Callable<N> callable$value;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private boolean tee$set;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private T tee$value;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private boolean arrr$set;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private R arrr$value;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		BuilderDefaultsGenericsBuilder() {
+    [junit] 		}
+    [junit] 		/**
+    [junit] 		 * @return {@code this}.
+    [junit] 		 */
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public BuilderDefaultsGenerics.BuilderDefaultsGenericsBuilder<N, T, R> callable(final java.util.concurrent.Callable<N> callable) {
+    [junit] 			this.callable$value = callable;
+    [junit] 			callable$set = true;
+    [junit] 			return this;
+    [junit] 		}
+    [junit] 		/**
+    [junit] 		 * @return {@code this}.
+    [junit] 		 */
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public BuilderDefaultsGenerics.BuilderDefaultsGenericsBuilder<N, T, R> tee(final T tee) {
+    [junit] 			this.tee$value = tee;
+    [junit] 			tee$set = true;
+    [junit] 			return this;
+    [junit] 		}
+    [junit] 		/**
+    [junit] 		 * @return {@code this}.
+    [junit] 		 */
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public BuilderDefaultsGenerics.BuilderDefaultsGenericsBuilder<N, T, R> arrr(final R arrr) {
+    [junit] 			this.arrr$value = arrr;
+    [junit] 			arrr$set = true;
+    [junit] 			return this;
+    [junit] 		}
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public BuilderDefaultsGenerics<N, T, R> build() {
+    [junit] 			java.util.concurrent.Callable<N> callable$value = this.callable$value;
+    [junit] 			if (!this.callable$set) callable$value = BuilderDefaultsGenerics.<N, T, R>$default$callable();
+    [junit] 			T tee$value = this.tee$value;
+    [junit] 			if (!this.tee$set) tee$value = BuilderDefaultsGenerics.<N, T, R>$default$tee();
+    [junit] 			R arrr$value = this.arrr$value;
+    [junit] 			if (!this.arrr$set) arrr$value = BuilderDefaultsGenerics.<N, T, R>$default$arrr();
+    [junit] 			return new BuilderDefaultsGenerics<N, T, R>(callable$value, tee$value, arrr$value);
+    [junit] 		}
+    [junit] 		@java.lang.Override
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public java.lang.String toString() {
+    [junit] 			return "BuilderDefaultsGenerics.BuilderDefaultsGenericsBuilder(callable$value=" + this.callable$value + ", tee$value=" + this.tee$value + ", arrr$value=" + this.arrr$value + ")";
+    [junit] 		}
+    [junit] 	}
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public static <N extends Number, T, R extends List<T>> BuilderDefaultsGenerics.BuilderDefaultsGenericsBuilder<N, T, R> builder() {
+    [junit] 		return new BuilderDefaultsGenerics.BuilderDefaultsGenericsBuilder<N, T, R>();
+    [junit] 	}
+    [junit] }
+    [junit] 
+    [junit] ****  Actual  ******
+    [junit] // Generated by delombok at Tue Feb 03 06:36:22 UTC 2026
+    [junit] 
+    [junit] import java.util.*;
+    [junit] 
+    [junit] public class BuilderDefaultsGenerics<N extends Number, T, R extends List<T>> {
+    [junit] 	private java.util.concurrent.Callable<N> callable;
+    [junit] 	private T tee;
+    [junit] 	private R arrr;
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	private static java.util.concurrent.Callable<N> $default$callable() {
+    [junit] 		return null;
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	private static T $default$tee() {
+    [junit] 		return null;
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	private static R $default$arrr() {
+    [junit] 		return null;
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	BuilderDefaultsGenerics(final java.util.concurrent.Callable<N> callable, final T tee, final R arrr) {
+    [junit] 		this.callable = callable;
+    [junit] 		this.tee = tee;
+    [junit] 		this.arrr = arrr;
+    [junit] 	}
+    [junit] 
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public static class BuilderDefaultsGenericsBuilder<N extends Number, T, R extends List<T>> {
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private boolean callable$set;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private java.util.concurrent.Callable<N> callable$value;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private boolean tee$set;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private T tee$value;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private boolean arrr$set;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private R arrr$value;
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		BuilderDefaultsGenericsBuilder() {
+    [junit] 		}
+    [junit] 
+    [junit] 		/**
+    [junit] 		 * @return {@code this}.
+    [junit] 		 */
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public BuilderDefaultsGenerics.BuilderDefaultsGenericsBuilder<N, T, R> callable(final java.util.concurrent.Callable<N> callable) {
+    [junit] 			this.callable$value = callable;
+    [junit] 			callable$set = true;
+    [junit] 			return this;
+    [junit] 		}
+    [junit] 
+    [junit] 		/**
+    [junit] 		 * @return {@code this}.
+    [junit] 		 */
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public BuilderDefaultsGenerics.BuilderDefaultsGenericsBuilder<N, T, R> tee(final T tee) {
+    [junit] 			this.tee$value = tee;
+    [junit] 			tee$set = true;
+    [junit] 			return this;
+    [junit] 		}
+    [junit] 
+    [junit] 		/**
+    [junit] 		 * @return {@code this}.
+    [junit] 		 */
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public BuilderDefaultsGenerics.BuilderDefaultsGenericsBuilder<N, T, R> arrr(final R arrr) {
+    [junit] 			this.arrr$value = arrr;
+    [junit] 			arrr$set = true;
+    [junit] 			return this;
+    [junit] 		}
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public BuilderDefaultsGenerics<N, T, R> build() {
+    [junit] 			java.util.concurrent.Callable<N> callable$value = this.callable$value;
+    [junit] 			if (!this.callable$set) callable$value = BuilderDefaultsGenerics.$default$callable();
+    [junit] 			T tee$value = this.tee$value;
+    [junit] 			if (!this.tee$set) tee$value = BuilderDefaultsGenerics.$default$tee();
+    [junit] 			R arrr$value = this.arrr$value;
+    [junit] 			if (!this.arrr$set) arrr$value = BuilderDefaultsGenerics.$default$arrr();
+    [junit] 			return new BuilderDefaultsGenerics<N, T, R>(callable$value, tee$value, arrr$value);
+    [junit] 		}
+    [junit] 
+    [junit] 		@java.lang.Override
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public java.lang.String toString() {
+    [junit] 			return "BuilderDefaultsGenerics.BuilderDefaultsGenericsBuilder(callable$value=" + this.callable$value + ", tee$value=" + this.tee$value + ", arrr$value=" + this.arrr$value + ")";
+    [junit] 		}
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public static <N extends Number, T, R extends List<T>> BuilderDefaultsGenerics.BuilderDefaultsGenericsBuilder<N, T, R> builder() {
+    [junit] 		return new BuilderDefaultsGenerics.BuilderDefaultsGenericsBuilder<N, T, R>();
+    [junit] 	}
+    [junit] }
+    [junit] 
+    [junit] **** Actual Errors *****
+    [junit] 4 ERROR non-static type variable N cannot be referenced from a static context
+    [junit] *******************
+    [junit] ***** BuilderDefaultsTargetTyping.java *****
+    [junit] [BuilderDefaultsTargetTyping.java] Unexpected message: 4 ERROR incompatible types: inference variable T has incompatible bounds
+    [junit]     equality constraints: java.lang.Character
+    [junit]     lower bounds: java.lang.Integer
+    [junit] **** Expected ******
+    [junit] ****  Actual  ******
+    [junit] 4 ERROR incompatible types: inference variable T has incompatible bounds
+    [junit]     equality constraints: java.lang.Character
+    [junit]     lower bounds: java.lang.Integer
+    [junit] ****  Actual File  ******
+    [junit]    1 // Generated by delombok at Tue Feb 03 06:36:22 UTC 2026
+    [junit]    2 
+    [junit]    3 import java.util.Arrays;
+    [junit]    4 
+    [junit]    5 public class BuilderDefaultsTargetTyping {
+    [junit]    6 	String foo;
+    [junit]    7 
+    [junit]    8 	static String doSth(java.util.List<Integer> i, java.util.List<Character> c) {
+    [junit]    9 		return null;
+    [junit]   10 	}
+    [junit]   11 
+    [junit]   12 	@java.lang.SuppressWarnings("all")
+    [junit]   13 	private static String $default$foo() {
+    [junit]   14 		return doSth(Arrays.asList(1), Arrays.asList('a'));
+    [junit]   15 	}
+    [junit]   16 
+    [junit]   17 	@java.lang.SuppressWarnings("all")
+    [junit]   18 	BuilderDefaultsTargetTyping(final String foo) {
+    [junit]   19 		this.foo = foo;
+    [junit]   20 	}
+    [junit]   21 
+    [junit]   22 
+    [junit]   23 	@java.lang.SuppressWarnings("all")
+    [junit]   24 	public static class BuilderDefaultsTargetTypingBuilder {
+    [junit]   25 		@java.lang.SuppressWarnings("all")
+    [junit]   26 		private boolean foo$set;
+    [junit]   27 		@java.lang.SuppressWarnings("all")
+    [junit]   28 		private String foo$value;
+    [junit]   29 
+    [junit]   30 		@java.lang.SuppressWarnings("all")
+    [junit]   31 		BuilderDefaultsTargetTypingBuilder() {
+    [junit]   32 		}
+    [junit]   33 
+    [junit]   34 		/**
+    [junit]   35 		 * @return {@code this}.
+    [junit]   36 		 */
+    [junit]   37 		@java.lang.SuppressWarnings("all")
+    [junit]   38 		public BuilderDefaultsTargetTyping.BuilderDefaultsTargetTypingBuilder foo(final String foo) {
+    [junit]   39 			this.foo$value = foo;
+    [junit]   40 			foo$set = true;
+    [junit]   41 			return this;
+    [junit]   42 		}
+    [junit]   43 
+    [junit]   44 		@java.lang.SuppressWarnings("all")
+    [junit]   45 		public BuilderDefaultsTargetTyping build() {
+    [junit]   46 			String foo$value = this.foo$value;
+    [junit]   47 			if (!this.foo$set) foo$value = BuilderDefaultsTargetTyping.$default$foo();
+    [junit]   48 			return new BuilderDefaultsTargetTyping(foo$value);
+    [junit]   49 		}
+    [junit]   50 
+    [junit]   51 		@java.lang.Override
+    [junit]   52 		@java.lang.SuppressWarnings("all")
+    [junit]   53 		public java.lang.String toString() {
+    [junit]   54 			return "BuilderDefaultsTargetTyping.BuilderDefaultsTargetTypingBuilder(foo$value=" + this.foo$value + ")";
+    [junit]   55 		}
+    [junit]   56 	}
+    [junit]   57 
+    [junit]   58 	@java.lang.SuppressWarnings("all")
+    [junit]   59 	public static BuilderDefaultsTargetTyping.BuilderDefaultsTargetTypingBuilder builder() {
+    [junit]   60 		return new BuilderDefaultsTargetTyping.BuilderDefaultsTargetTypingBuilder();
+    [junit]   61 	}
+    [junit]   62 }
+    [junit]   63 
+    [junit] *******************
+    [junit] ***** ConstructorsWithBuilderDefaults2.java *****
+    [junit] Difference in ConstructorsWithBuilderDefaults2.java on line 7 expected:<	private static [<T> ]java.util.List<T> $d...> but was:<	private static []java.util.List<T> $d...>
+    [junit] **** Expected ******
+    [junit] import lombok.NoArgsConstructor;
+    [junit] final class ConstructorsWithBuilderDefaults<T> {
+    [junit] 	private final java.util.List<T> z;
+    [junit] 	private final T x;
+    [junit] 	private final T q;
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	private static <T> java.util.List<T> $default$z() {
+    [junit] 		return new java.util.ArrayList<T>();
+    [junit] 	}
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	private static <T> T $default$x() {
+    [junit] 		return null;
+    [junit] 	}
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	ConstructorsWithBuilderDefaults(final java.util.List<T> z, final T x, final T q) {
+    [junit] 		this.z = z;
+    [junit] 		this.x = x;
+    [junit] 		this.q = q;
+    [junit] 	}
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public static class ConstructorsWithBuilderDefaultsBuilder<T> {
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private boolean z$set;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private java.util.List<T> z$value;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private boolean x$set;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private T x$value;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private T q;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		ConstructorsWithBuilderDefaultsBuilder() {
+    [junit] 		}
+    [junit] 		/**
+    [junit] 		 * @return {@code this}.
+    [junit] 		 */
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public ConstructorsWithBuilderDefaults.ConstructorsWithBuilderDefaultsBuilder<T> z(final java.util.List<T> z) {
+    [junit] 			this.z$value = z;
+    [junit] 			z$set = true;
+    [junit] 			return this;
+    [junit] 		}
+    [junit] 		/**
+    [junit] 		 * @return {@code this}.
+    [junit] 		 */
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public ConstructorsWithBuilderDefaults.ConstructorsWithBuilderDefaultsBuilder<T> x(final T x) {
+    [junit] 			this.x$value = x;
+    [junit] 			x$set = true;
+    [junit] 			return this;
+    [junit] 		}
+    [junit] 		/**
+    [junit] 		 * @return {@code this}.
+    [junit] 		 */
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public ConstructorsWithBuilderDefaults.ConstructorsWithBuilderDefaultsBuilder<T> q(final T q) {
+    [junit] 			this.q = q;
+    [junit] 			return this;
+    [junit] 		}
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public ConstructorsWithBuilderDefaults<T> build() {
+    [junit] 			java.util.List<T> z$value = this.z$value;
+    [junit] 			if (!this.z$set) z$value = ConstructorsWithBuilderDefaults.<T>$default$z();
+    [junit] 			T x$value = this.x$value;
+    [junit] 			if (!this.x$set) x$value = ConstructorsWithBuilderDefaults.<T>$default$x();
+    [junit] 			return new ConstructorsWithBuilderDefaults<T>(z$value, x$value, this.q);
+    [junit] 		}
+    [junit] 		@java.lang.Override
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public java.lang.String toString() {
+    [junit] 			return "ConstructorsWithBuilderDefaults.ConstructorsWithBuilderDefaultsBuilder(z$value=" + this.z$value + ", x$value=" + this.x$value + ", q=" + this.q + ")";
+    [junit] 		}
+    [junit] 	}
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public static <T> ConstructorsWithBuilderDefaults.ConstructorsWithBuilderDefaultsBuilder<T> builder() {
+    [junit] 		return new ConstructorsWithBuilderDefaults.ConstructorsWithBuilderDefaultsBuilder<T>();
+    [junit] 	}
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	private ConstructorsWithBuilderDefaults() {
+    [junit] 		this.q = null;
+    [junit] 		this.z = ConstructorsWithBuilderDefaults.$default$z();
+    [junit] 		this.x = ConstructorsWithBuilderDefaults.$default$x();
+    [junit] 	}
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public java.util.List<T> getZ() {
+    [junit] 		return this.z;
+    [junit] 	}
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public T getX() {
+    [junit] 		return this.x;
+    [junit] 	}
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public T getQ() {
+    [junit] 		return this.q;
+    [junit] 	}
+    [junit] 	@java.lang.Override
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public boolean equals(final java.lang.Object o) {
+    [junit] 		if (o == this) return true;
+    [junit] 		if (!(o instanceof ConstructorsWithBuilderDefaults)) return false;
+    [junit] 		final ConstructorsWithBuilderDefaults<?> other = (ConstructorsWithBuilderDefaults<?>) o;
+    [junit] 		final java.lang.Object this$z = this.getZ();
+    [junit] 		final java.lang.Object other$z = other.getZ();
+    [junit] 		if (this$z == null ? other$z != null : !this$z.equals(other$z)) return false;
+    [junit] 		final java.lang.Object this$x = this.getX();
+    [junit] 		final java.lang.Object other$x = other.getX();
+    [junit] 		if (this$x == null ? other$x != null : !this$x.equals(other$x)) return false;
+    [junit] 		final java.lang.Object this$q = this.getQ();
+    [junit] 		final java.lang.Object other$q = other.getQ();
+    [junit] 		if (this$q == null ? other$q != null : !this$q.equals(other$q)) return false;
+    [junit] 		return true;
+    [junit] 	}
+    [junit] 	@java.lang.Override
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public int hashCode() {
+    [junit] 		final int PRIME = 59;
+    [junit] 		int result = 1;
+    [junit] 		final java.lang.Object $z = this.getZ();
+    [junit] 		result = result * PRIME + ($z == null ? 43 : $z.hashCode());
+    [junit] 		final java.lang.Object $x = this.getX();
+    [junit] 		result = result * PRIME + ($x == null ? 43 : $x.hashCode());
+    [junit] 		final java.lang.Object $q = this.getQ();
+    [junit] 		result = result * PRIME + ($q == null ? 43 : $q.hashCode());
+    [junit] 		return result;
+    [junit] 	}
+    [junit] 	@java.lang.Override
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public java.lang.String toString() {
+    [junit] 		return "ConstructorsWithBuilderDefaults(z=" + this.getZ() + ", x=" + this.getX() + ", q=" + this.getQ() + ")";
+    [junit] 	}
+    [junit] }
+    [junit] 
+    [junit] ****  Actual  ******
+    [junit] // Generated by delombok at Tue Feb 03 06:36:31 UTC 2026
+    [junit] 
+    [junit] //CONF: lombok.noArgsConstructor.extraPrivate = true
+    [junit] import lombok.NoArgsConstructor;
+    [junit] 
+    [junit] final class ConstructorsWithBuilderDefaults<T> {
+    [junit] 	private final java.util.List<T> z;
+    [junit] 	private final T x;
+    [junit] 	private final T q;
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	private static java.util.List<T> $default$z() {
+    [junit] 		return new java.util.ArrayList<T>();
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	private static T $default$x() {
+    [junit] 		return null;
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	ConstructorsWithBuilderDefaults(final java.util.List<T> z, final T x, final T q) {
+    [junit] 		this.z = z;
+    [junit] 		this.x = x;
+    [junit] 		this.q = q;
+    [junit] 	}
+    [junit] 
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public static class ConstructorsWithBuilderDefaultsBuilder<T> {
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private boolean z$set;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private java.util.List<T> z$value;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private boolean x$set;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private T x$value;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private T q;
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		ConstructorsWithBuilderDefaultsBuilder() {
+    [junit] 		}
+    [junit] 
+    [junit] 		/**
+    [junit] 		 * @return {@code this}.
+    [junit] 		 */
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public ConstructorsWithBuilderDefaults.ConstructorsWithBuilderDefaultsBuilder<T> z(final java.util.List<T> z) {
+    [junit] 			this.z$value = z;
+    [junit] 			z$set = true;
+    [junit] 			return this;
+    [junit] 		}
+    [junit] 
+    [junit] 		/**
+    [junit] 		 * @return {@code this}.
+    [junit] 		 */
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public ConstructorsWithBuilderDefaults.ConstructorsWithBuilderDefaultsBuilder<T> x(final T x) {
+    [junit] 			this.x$value = x;
+    [junit] 			x$set = true;
+    [junit] 			return this;
+    [junit] 		}
+    [junit] 
+    [junit] 		/**
+    [junit] 		 * @return {@code this}.
+    [junit] 		 */
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public ConstructorsWithBuilderDefaults.ConstructorsWithBuilderDefaultsBuilder<T> q(final T q) {
+    [junit] 			this.q = q;
+    [junit] 			return this;
+    [junit] 		}
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public ConstructorsWithBuilderDefaults<T> build() {
+    [junit] 			java.util.List<T> z$value = this.z$value;
+    [junit] 			if (!this.z$set) z$value = ConstructorsWithBuilderDefaults.$default$z();
+    [junit] 			T x$value = this.x$value;
+    [junit] 			if (!this.x$set) x$value = ConstructorsWithBuilderDefaults.$default$x();
+    [junit] 			return new ConstructorsWithBuilderDefaults<T>(z$value, x$value, this.q);
+    [junit] 		}
+    [junit] 
+    [junit] 		@java.lang.Override
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public java.lang.String toString() {
+    [junit] 			return "ConstructorsWithBuilderDefaults.ConstructorsWithBuilderDefaultsBuilder(z$value=" + this.z$value + ", x$value=" + this.x$value + ", q=" + this.q + ")";
+    [junit] 		}
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public static <T> ConstructorsWithBuilderDefaults.ConstructorsWithBuilderDefaultsBuilder<T> builder() {
+    [junit] 		return new ConstructorsWithBuilderDefaults.ConstructorsWithBuilderDefaultsBuilder<T>();
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	private ConstructorsWithBuilderDefaults() {
+    [junit] 		this.q = null;
+    [junit] 		this.z = ConstructorsWithBuilderDefaults.$default$z();
+    [junit] 		this.x = ConstructorsWithBuilderDefaults.$default$x();
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public java.util.List<T> getZ() {
+    [junit] 		return this.z;
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public T getX() {
+    [junit] 		return this.x;
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public T getQ() {
+    [junit] 		return this.q;
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.Override
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public boolean equals(final java.lang.Object o) {
+    [junit] 		if (o == this) return true;
+    [junit] 		if (!(o instanceof ConstructorsWithBuilderDefaults)) return false;
+    [junit] 		final ConstructorsWithBuilderDefaults<?> other = (ConstructorsWithBuilderDefaults<?>) o;
+    [junit] 		final java.lang.Object this$z = this.getZ();
+    [junit] 		final java.lang.Object other$z = other.getZ();
+    [junit] 		if (this$z == null ? other$z != null : !this$z.equals(other$z)) return false;
+    [junit] 		final java.lang.Object this$x = this.getX();
+    [junit] 		final java.lang.Object other$x = other.getX();
+    [junit] 		if (this$x == null ? other$x != null : !this$x.equals(other$x)) return false;
+    [junit] 		final java.lang.Object this$q = this.getQ();
+    [junit] 		final java.lang.Object other$q = other.getQ();
+    [junit] 		if (this$q == null ? other$q != null : !this$q.equals(other$q)) return false;
+    [junit] 		return true;
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.Override
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public int hashCode() {
+    [junit] 		final int PRIME = 59;
+    [junit] 		int result = 1;
+    [junit] 		final java.lang.Object $z = this.getZ();
+    [junit] 		result = result * PRIME + ($z == null ? 43 : $z.hashCode());
+    [junit] 		final java.lang.Object $x = this.getX();
+    [junit] 		result = result * PRIME + ($x == null ? 43 : $x.hashCode());
+    [junit] 		final java.lang.Object $q = this.getQ();
+    [junit] 		result = result * PRIME + ($q == null ? 43 : $q.hashCode());
+    [junit] 		return result;
+    [junit] 	}
+    [junit] 
+    [junit] 	@java.lang.Override
+    [junit] 	@java.lang.SuppressWarnings("all")
+    [junit] 	public java.lang.String toString() {
+    [junit] 		return "ConstructorsWithBuilderDefaults(z=" + this.getZ() + ", x=" + this.getX() + ", q=" + this.getQ() + ")";
+    [junit] 	}
+    [junit] }
+    [junit] 
+    [junit] **** Actual Errors *****
+    [junit] 6 ERROR non-static type variable T cannot be referenced from a static context
+    [junit] *******************
+    [junit] ***** SuperBuilderWithDefaults.java *****
+    [junit] Difference in SuperBuilderWithDefaults.java on line 7 expected:<		private static [<N extends Number> ]long $default$millis...> but was:<		private static []long $default$millis...>
+    [junit] **** Expected ******
+    [junit] import java.util.List;
+    [junit] public class SuperBuilderWithDefaults {
+    [junit] 	public static class Parent<N extends Number> {
+    [junit] 		private long millis;
+    [junit] 		private N numberField;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private static <N extends Number> long $default$millis() {
+    [junit] 			return System.currentTimeMillis();
+    [junit] 		}
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private static <N extends Number> N $default$numberField() {
+    [junit] 			return null;
+    [junit] 		}
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public static abstract class ParentBuilder<N extends Number, C extends SuperBuilderWithDefaults.Parent<N>, B extends SuperBuilderWithDefaults.Parent.ParentBuilder<N, C, B>> {
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private boolean millis$set;
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private long millis$value;
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private boolean numberField$set;
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private N numberField$value;
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			protected abstract B self();
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public abstract C build();
+    [junit] 			/**
+    [junit] 			 * @return {@code this}.
+    [junit] 			 */
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public B millis(final long millis) {
+    [junit] 				this.millis$value = millis;
+    [junit] 				millis$set = true;
+    [junit] 				return self();
+    [junit] 			}
+    [junit] 			/**
+    [junit] 			 * @return {@code this}.
+    [junit] 			 */
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public B numberField(final N numberField) {
+    [junit] 				this.numberField$value = numberField;
+    [junit] 				numberField$set = true;
+    [junit] 				return self();
+    [junit] 			}
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public java.lang.String toString() {
+    [junit] 				return "SuperBuilderWithDefaults.Parent.ParentBuilder(millis$value=" + this.millis$value + ", numberField$value=" + this.numberField$value + ")";
+    [junit] 			}
+    [junit] 		}
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private static final class ParentBuilderImpl<N extends Number> extends SuperBuilderWithDefaults.Parent.ParentBuilder<N, SuperBuilderWithDefaults.Parent<N>, SuperBuilderWithDefaults.Parent.ParentBuilderImpl<N>> {
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private ParentBuilderImpl() {
+    [junit] 			}
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			protected SuperBuilderWithDefaults.Parent.ParentBuilderImpl<N> self() {
+    [junit] 				return this;
+    [junit] 			}
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public SuperBuilderWithDefaults.Parent<N> build() {
+    [junit] 				return new SuperBuilderWithDefaults.Parent<N>(this);
+    [junit] 			}
+    [junit] 		}
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		protected Parent(final SuperBuilderWithDefaults.Parent.ParentBuilder<N, ?, ?> b) {
+    [junit] 			if (b.millis$set) this.millis = b.millis$value;
+    [junit] 			 else this.millis = SuperBuilderWithDefaults.Parent.<N>$default$millis();
+    [junit] 			if (b.numberField$set) this.numberField = b.numberField$value;
+    [junit] 			 else this.numberField = SuperBuilderWithDefaults.Parent.<N>$default$numberField();
+    [junit] 		}
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public static <N extends Number> SuperBuilderWithDefaults.Parent.ParentBuilder<N, ?, ?> builder() {
+    [junit] 			return new SuperBuilderWithDefaults.Parent.ParentBuilderImpl<N>();
+    [junit] 		}
+    [junit] 	}
+    [junit] 	public static class Child extends Parent<Integer> {
+    [junit] 		private double doubleField;
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private static double $default$doubleField() {
+    [junit] 			return Math.PI;
+    [junit] 		}
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public static abstract class ChildBuilder<C extends SuperBuilderWithDefaults.Child, B extends SuperBuilderWithDefaults.Child.ChildBuilder<C, B>> extends Parent.ParentBuilder<Integer, C, B> {
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private boolean doubleField$set;
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private double doubleField$value;
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			protected abstract B self();
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public abstract C build();
+    [junit] 			/**
+    [junit] 			 * @return {@code this}.
+    [junit] 			 */
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public B doubleField(final double doubleField) {
+    [junit] 				this.doubleField$value = doubleField;
+    [junit] 				doubleField$set = true;
+    [junit] 				return self();
+    [junit] 			}
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public java.lang.String toString() {
+    [junit] 				return "SuperBuilderWithDefaults.Child.ChildBuilder(super=" + super.toString() + ", doubleField$value=" + this.doubleField$value + ")";
+    [junit] 			}
+    [junit] 		}
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private static final class ChildBuilderImpl extends SuperBuilderWithDefaults.Child.ChildBuilder<SuperBuilderWithDefaults.Child, SuperBuilderWithDefaults.Child.ChildBuilderImpl> {
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private ChildBuilderImpl() {
+    [junit] 			}
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			protected SuperBuilderWithDefaults.Child.ChildBuilderImpl self() {
+    [junit] 				return this;
+    [junit] 			}
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public SuperBuilderWithDefaults.Child build() {
+    [junit] 				return new SuperBuilderWithDefaults.Child(this);
+    [junit] 			}
+    [junit] 		}
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		protected Child(final SuperBuilderWithDefaults.Child.ChildBuilder<?, ?> b) {
+    [junit] 			super(b);
+    [junit] 			if (b.doubleField$set) this.doubleField = b.doubleField$value;
+    [junit] 			 else this.doubleField = SuperBuilderWithDefaults.Child.$default$doubleField();
+    [junit] 		}
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public static SuperBuilderWithDefaults.Child.ChildBuilder<?, ?> builder() {
+    [junit] 			return new SuperBuilderWithDefaults.Child.ChildBuilderImpl();
+    [junit] 		}
+    [junit] 	}
+    [junit] 	public static void test() {
+    [junit] 		Child x = Child.builder().doubleField(0.1).numberField(5).millis(1234567890L).build();
+    [junit] 	}
+    [junit] }
+    [junit] 
+    [junit] ****  Actual  ******
+    [junit] // Generated by delombok at Tue Feb 03 06:36:43 UTC 2026
+    [junit] 
+    [junit] import java.util.List;
+    [junit] 
+    [junit] public class SuperBuilderWithDefaults {
+    [junit] 
+    [junit] 	public static class Parent<N extends Number> {
+    [junit] 		private long millis;
+    [junit] 		private N numberField;
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private static long $default$millis() {
+    [junit] 			return System.currentTimeMillis();
+    [junit] 		}
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private static N $default$numberField() {
+    [junit] 			return null;
+    [junit] 		}
+    [junit] 
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public static abstract class ParentBuilder<N extends Number, C extends SuperBuilderWithDefaults.Parent<N>, B extends SuperBuilderWithDefaults.Parent.ParentBuilder<N, C, B>> {
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private boolean millis$set;
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private long millis$value;
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private boolean numberField$set;
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private N numberField$value;
+    [junit] 
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			protected abstract B self();
+    [junit] 
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public abstract C build();
+    [junit] 
+    [junit] 			/**
+    [junit] 			 * @return {@code this}.
+    [junit] 			 */
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public B millis(final long millis) {
+    [junit] 				this.millis$value = millis;
+    [junit] 				millis$set = true;
+    [junit] 				return self();
+    [junit] 			}
+    [junit] 
+    [junit] 			/**
+    [junit] 			 * @return {@code this}.
+    [junit] 			 */
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public B numberField(final N numberField) {
+    [junit] 				this.numberField$value = numberField;
+    [junit] 				numberField$set = true;
+    [junit] 				return self();
+    [junit] 			}
+    [junit] 
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public java.lang.String toString() {
+    [junit] 				return "SuperBuilderWithDefaults.Parent.ParentBuilder(millis$value=" + this.millis$value + ", numberField$value=" + this.numberField$value + ")";
+    [junit] 			}
+    [junit] 		}
+    [junit] 
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private static final class ParentBuilderImpl<N extends Number> extends SuperBuilderWithDefaults.Parent.ParentBuilder<N, SuperBuilderWithDefaults.Parent<N>, SuperBuilderWithDefaults.Parent.ParentBuilderImpl<N>> {
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private ParentBuilderImpl() {
+    [junit] 			}
+    [junit] 
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			protected SuperBuilderWithDefaults.Parent.ParentBuilderImpl<N> self() {
+    [junit] 				return this;
+    [junit] 			}
+    [junit] 
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public SuperBuilderWithDefaults.Parent<N> build() {
+    [junit] 				return new SuperBuilderWithDefaults.Parent<N>(this);
+    [junit] 			}
+    [junit] 		}
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		protected Parent(final SuperBuilderWithDefaults.Parent.ParentBuilder<N, ?, ?> b) {
+    [junit] 			if (b.millis$set) this.millis = b.millis$value;
+    [junit] 			 else this.millis = SuperBuilderWithDefaults.Parent.$default$millis();
+    [junit] 			if (b.numberField$set) this.numberField = b.numberField$value;
+    [junit] 			 else this.numberField = SuperBuilderWithDefaults.Parent.$default$numberField();
+    [junit] 		}
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public static <N extends Number> SuperBuilderWithDefaults.Parent.ParentBuilder<N, ?, ?> builder() {
+    [junit] 			return new SuperBuilderWithDefaults.Parent.ParentBuilderImpl<N>();
+    [junit] 		}
+    [junit] 	}
+    [junit] 
+    [junit] 
+    [junit] 	public static class Child extends Parent<Integer> {
+    [junit] 		private double doubleField;
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private static double $default$doubleField() {
+    [junit] 			return Math.PI;
+    [junit] 		}
+    [junit] 
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public static abstract class ChildBuilder<C extends SuperBuilderWithDefaults.Child, B extends SuperBuilderWithDefaults.Child.ChildBuilder<C, B>> extends Parent.ParentBuilder<Integer, C, B> {
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private boolean doubleField$set;
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private double doubleField$value;
+    [junit] 
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			protected abstract B self();
+    [junit] 
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public abstract C build();
+    [junit] 
+    [junit] 			/**
+    [junit] 			 * @return {@code this}.
+    [junit] 			 */
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public B doubleField(final double doubleField) {
+    [junit] 				this.doubleField$value = doubleField;
+    [junit] 				doubleField$set = true;
+    [junit] 				return self();
+    [junit] 			}
+    [junit] 
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public java.lang.String toString() {
+    [junit] 				return "SuperBuilderWithDefaults.Child.ChildBuilder(super=" + super.toString() + ", doubleField$value=" + this.doubleField$value + ")";
+    [junit] 			}
+    [junit] 		}
+    [junit] 
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		private static final class ChildBuilderImpl extends SuperBuilderWithDefaults.Child.ChildBuilder<SuperBuilderWithDefaults.Child, SuperBuilderWithDefaults.Child.ChildBuilderImpl> {
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			private ChildBuilderImpl() {
+    [junit] 			}
+    [junit] 
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			protected SuperBuilderWithDefaults.Child.ChildBuilderImpl self() {
+    [junit] 				return this;
+    [junit] 			}
+    [junit] 
+    [junit] 			@java.lang.Override
+    [junit] 			@java.lang.SuppressWarnings("all")
+    [junit] 			public SuperBuilderWithDefaults.Child build() {
+    [junit] 				return new SuperBuilderWithDefaults.Child(this);
+    [junit] 			}
+    [junit] 		}
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		protected Child(final SuperBuilderWithDefaults.Child.ChildBuilder<?, ?> b) {
+    [junit] 			super(b);
+    [junit] 			if (b.doubleField$set) this.doubleField = b.doubleField$value;
+    [junit] 			 else this.doubleField = SuperBuilderWithDefaults.Child.$default$doubleField();
+    [junit] 		}
+    [junit] 
+    [junit] 		@java.lang.SuppressWarnings("all")
+    [junit] 		public static SuperBuilderWithDefaults.Child.ChildBuilder<?, ?> builder() {
+    [junit] 			return new SuperBuilderWithDefaults.Child.ChildBuilderImpl();
+    [junit] 		}
+    [junit] 	}
+    [junit] 
+    [junit] 	public static void test() {
+    [junit] 		Child x = Child.builder().doubleField(0.1).numberField(5).millis(1234567890L).build();
+    [junit] 	}
+    [junit] }
+    [junit] 
+    [junit] **** Actual Errors *****
+    [junit] 4 ERROR non-static type variable N cannot be referenced from a static context
+    [junit] *******************
+    [junit] ***** SuperBuilderWithDefaultsAndTargetTyping.java *****
+    [junit] [SuperBuilderWithDefaultsAndTargetTyping.java] Unexpected message: 5 ERROR incompatible types: inference variable T has incompatible bounds
+    [junit]     equality constraints: java.lang.Character
+    [junit]     lower bounds: java.lang.Integer
+    [junit] **** Expected ******
+    [junit] ****  Actual  ******
+    [junit] 5 ERROR incompatible types: inference variable T has incompatible bounds
+    [junit]     equality constraints: java.lang.Character
+    [junit]     lower bounds: java.lang.Integer
+    [junit] 10 ERROR incompatible types: inference variable T has incompatible bounds
+    [junit]     equality constraints: java.lang.Character
+    [junit]     lower bounds: java.lang.Integer
+    [junit] ****  Actual File  ******
+    [junit]    1 // Generated by delombok at Tue Feb 03 06:36:44 UTC 2026
+    [junit]    2 
+    [junit]    3 import java.util.Arrays;
+    [junit]    4 import lombok.Builder;
+    [junit]    5 
+    [junit]    6 public class SuperBuilderWithDefaultsAndTargetTyping {
+    [junit]    7 
+    [junit]    8 	public static class Parent {
+    [junit]    9 		private String foo;
+    [junit]   10 
+    [junit]   11 		@java.lang.SuppressWarnings("all")
+    [junit]   12 		private static String $default$foo() {
+    [junit]   13 			return doSth(Arrays.asList(1), Arrays.asList('a'));
+    [junit]   14 		}
+    [junit]   15 
+    [junit]   16 
+    [junit]   17 		@java.lang.SuppressWarnings("all")
+    [junit]   18 		public static abstract class ParentBuilder<C extends SuperBuilderWithDefaultsAndTargetTyping.Parent, B extends SuperBuilderWithDefaultsAndTargetTyping.Parent.ParentBuilder<C, B>> {
+    [junit]   19 			@java.lang.SuppressWarnings("all")
+    [junit]   20 			private boolean foo$set;
+    [junit]   21 			@java.lang.SuppressWarnings("all")
+    [junit]   22 			private String foo$value;
+    [junit]   23 
+    [junit]   24 			@java.lang.SuppressWarnings("all")
+    [junit]   25 			protected abstract B self();
+    [junit]   26 
+    [junit]   27 			@java.lang.SuppressWarnings("all")
+    [junit]   28 			public abstract C build();
+    [junit]   29 
+    [junit]   30 			/**
+    [junit]   31 			 * @return {@code this}.
+    [junit]   32 			 */
+    [junit]   33 			@java.lang.SuppressWarnings("all")
+    [junit]   34 			public B foo(final String foo) {
+    [junit]   35 				this.foo$value = foo;
+    [junit]   36 				foo$set = true;
+    [junit]   37 				return self();
+    [junit]   38 			}
+    [junit]   39 
+    [junit]   40 			@java.lang.Override
+    [junit]   41 			@java.lang.SuppressWarnings("all")
+    [junit]   42 			public java.lang.String toString() {
+    [junit]   43 				return "SuperBuilderWithDefaultsAndTargetTyping.Parent.ParentBuilder(foo$value=" + this.foo$value + ")";
+    [junit]   44 			}
+    [junit]   45 		}
+    [junit]   46 
+    [junit]   47 
+    [junit]   48 		@java.lang.SuppressWarnings("all")
+    [junit]   49 		private static final class ParentBuilderImpl extends SuperBuilderWithDefaultsAndTargetTyping.Parent.ParentBuilder<SuperBuilderWithDefaultsAndTargetTyping.Parent, SuperBuilderWithDefaultsAndTargetTyping.Parent.ParentBuilderImpl> {
+    [junit]   50 			@java.lang.SuppressWarnings("all")
+    [junit]   51 			private ParentBuilderImpl() {
+    [junit]   52 			}
+    [junit]   53 
+    [junit]   54 			@java.lang.Override
+    [junit]   55 			@java.lang.SuppressWarnings("all")
+    [junit]   56 			protected SuperBuilderWithDefaultsAndTargetTyping.Parent.ParentBuilderImpl self() {
+    [junit]   57 				return this;
+    [junit]   58 			}
+    [junit]   59 
+    [junit]   60 			@java.lang.Override
+    [junit]   61 			@java.lang.SuppressWarnings("all")
+    [junit]   62 			public SuperBuilderWithDefaultsAndTargetTyping.Parent build() {
+    [junit]   63 				return new SuperBuilderWithDefaultsAndTargetTyping.Parent(this);
+    [junit]   64 			}
+    [junit]   65 		}
+    [junit]   66 
+    [junit]   67 		@java.lang.SuppressWarnings("all")
+    [junit]   68 		protected Parent(final SuperBuilderWithDefaultsAndTargetTyping.Parent.ParentBuilder<?, ?> b) {
+    [junit]   69 			if (b.foo$set) this.foo = b.foo$value;
+    [junit]   70 			 else this.foo = SuperBuilderWithDefaultsAndTargetTyping.Parent.$default$foo();
+    [junit]   71 		}
+    [junit]   72 
+    [junit]   73 		@java.lang.SuppressWarnings("all")
+    [junit]   74 		public static SuperBuilderWithDefaultsAndTargetTyping.Parent.ParentBuilder<?, ?> builder() {
+    [junit]   75 			return new SuperBuilderWithDefaultsAndTargetTyping.Parent.ParentBuilderImpl();
+    [junit]   76 		}
+    [junit]   77 	}
+    [junit]   78 
+    [junit]   79 
+    [junit]   80 	public static class Child extends Parent {
+    [junit]   81 		private String foo;
+    [junit]   82 
+    [junit]   83 		@java.lang.SuppressWarnings("all")
+    [junit]   84 		private static String $default$foo() {
+    [junit]   85 			return doSth(Arrays.asList(1), Arrays.asList('a'));
+    [junit]   86 		}
+    [junit]   87 
+    [junit]   88 
+    [junit]   89 		@java.lang.SuppressWarnings("all")
+    [junit]   90 		public static abstract class ChildBuilder<C extends SuperBuilderWithDefaultsAndTargetTyping.Child, B extends SuperBuilderWithDefaultsAndTargetTyping.Child.ChildBuilder<C, B>> extends Parent.ParentBuilder<C, B> {
+    [junit]   91 			@java.lang.SuppressWarnings("all")
+    [junit]   92 			private boolean foo$set;
+    [junit]   93 			@java.lang.SuppressWarnings("all")
+    [junit]   94 			private String foo$value;
+    [junit]   95 
+    [junit]   96 			@java.lang.Override
+    [junit]   97 			@java.lang.SuppressWarnings("all")
+    [junit]   98 			protected abstract B self();
+    [junit]   99 
+    [junit]  100 			@java.lang.Override
+    [junit]  101 			@java.lang.SuppressWarnings("all")
+    [junit]  102 			public abstract C build();
+    [junit]  103 
+    [junit]  104 			/**
+    [junit]  105 			 * @return {@code this}.
+    [junit]  106 			 */
+    [junit]  107 			@java.lang.SuppressWarnings("all")
+    [junit]  108 			public B foo(final String foo) {
+    [junit]  109 				this.foo$value = foo;
+    [junit]  110 				foo$set = true;
+    [junit]  111 				return self();
+    [junit]  112 			}
+    [junit]  113 
+    [junit]  114 			@java.lang.Override
+    [junit]  115 			@java.lang.SuppressWarnings("all")
+    [junit]  116 			public java.lang.String toString() {
+    [junit]  117 				return "SuperBuilderWithDefaultsAndTargetTyping.Child.ChildBuilder(super=" + super.toString() + ", foo$value=" + this.foo$value + ")";
+    [junit]  118 			}
+    [junit]  119 		}
+    [junit]  120 
+    [junit]  121 
+    [junit]  122 		@java.lang.SuppressWarnings("all")
+    [junit]  123 		private static final class ChildBuilderImpl extends SuperBuilderWithDefaultsAndTargetTyping.Child.ChildBuilder<SuperBuilderWithDefaultsAndTargetTyping.Child, SuperBuilderWithDefaultsAndTargetTyping.Child.ChildBuilderImpl> {
+    [junit]  124 			@java.lang.SuppressWarnings("all")
+    [junit]  125 			private ChildBuilderImpl() {
+    [junit]  126 			}
+    [junit]  127 
+    [junit]  128 			@java.lang.Override
+    [junit]  129 			@java.lang.SuppressWarnings("all")
+    [junit]  130 			protected SuperBuilderWithDefaultsAndTargetTyping.Child.ChildBuilderImpl self() {
+    [junit]  131 				return this;
+    [junit]  132 			}
+    [junit]  133 
+    [junit]  134 			@java.lang.Override
+    [junit]  135 			@java.lang.SuppressWarnings("all")
+    [junit]  136 			public SuperBuilderWithDefaultsAndTargetTyping.Child build() {
+    [junit]  137 				return new SuperBuilderWithDefaultsAndTargetTyping.Child(this);
+    [junit]  138 			}
+    [junit]  139 		}
+    [junit]  140 
+    [junit]  141 		@java.lang.SuppressWarnings("all")
+    [junit]  142 		protected Child(final SuperBuilderWithDefaultsAndTargetTyping.Child.ChildBuilder<?, ?> b) {
+    [junit]  143 			super(b);
+    [junit]  144 			if (b.foo$set) this.foo = b.foo$value;
+    [junit]  145 			 else this.foo = SuperBuilderWithDefaultsAndTargetTyping.Child.$default$foo();
+    [junit]  146 		}
+    [junit]  147 
+    [junit]  148 		@java.lang.SuppressWarnings("all")
+    [junit]  149 		public static SuperBuilderWithDefaultsAndTargetTyping.Child.ChildBuilder<?, ?> builder() {
+    [junit]  150 			return new SuperBuilderWithDefaultsAndTargetTyping.Child.ChildBuilderImpl();
+    [junit]  151 		}
+    [junit]  152 	}
+    [junit]  153 
+    [junit]  154 	static String doSth(java.util.List<Integer> i, java.util.List<Character> c) {
+    [junit]  155 		return null;
+    [junit]  156 	}
+    [junit]  157 }
+    [junit]  158 
+    [junit] *******************
+    [junit] 
+    [junit] Tests run: 370, Failures: 5, Errors: 0, Skipped: 66, Time elapsed: 28.133 sec
+    [junit] Test lombok.transform.TestWithDelombok FAILED
+
+BUILD SUCCESSFUL
+Total time: 36 seconds
++ sync
++ echo '>>>>> End Test Output'
++ echo 'No test files to reset'
+>>>>> End Test Output
+No test files to reset

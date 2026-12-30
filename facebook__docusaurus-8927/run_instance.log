@@ -1,0 +1,100 @@
+2026-02-03 06:05:41,403 - INFO - Creating container for facebook__docusaurus-8927...
+2026-02-03 06:06:16,197 - INFO - Container for facebook__docusaurus-8927 created: c24f41c540eb5233462b3fc460bb4a24fe54b3d2fc610582a2fc56f273610bee
+2026-02-03 06:06:16,948 - INFO - Container for facebook__docusaurus-8927 started: c24f41c540eb5233462b3fc460bb4a24fe54b3d2fc610582a2fc56f273610bee
+2026-02-03 06:06:16,948 - INFO - Intermediate patch for facebook__docusaurus-8927 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/facebook__docusaurus-8927/patch.diff, now applying to container...
+2026-02-03 06:06:21,540 - INFO - >>>>> Applied Patch:
+Checking patch packages/docusaurus-utils/src/__tests__/markdownLinks.test.ts...
+Checking patch packages/docusaurus-utils/src/markdownLinks.ts...
+Applied patch packages/docusaurus-utils/src/__tests__/markdownLinks.test.ts cleanly.
+Applied patch packages/docusaurus-utils/src/markdownLinks.ts cleanly.
+
+2026-02-03 06:06:23,664 - INFO - Git diff before:
+diff --git a/package.json b/package.json
+index eca4027a48..beaeb97435 100644
+--- a/package.json
++++ b/package.json
+@@ -114,5 +114,6 @@
+     "stylelint-config-prettier": "^9.0.5",
+     "stylelint-config-standard": "^29.0.0",
+     "typescript": "~5.0.4"
+-  }
++  },
++  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
+ }
+diff --git a/packages/docusaurus-utils/src/__tests__/markdownLinks.test.ts b/packages/docusaurus-utils/src/__tests__/markdownLinks.test.ts
+index eb311c481f..aefc631ccb 100644
+--- a/packages/docusaurus-utils/src/__tests__/markdownLinks.test.ts
++++ b/packages/docusaurus-utils/src/__tests__/markdownLinks.test.ts
+@@ -285,4 +285,21 @@ The following operations are defined for [URI]s:
+       }),
+     ).toMatchSnapshot();
+   });
++
++  it('does not replace image paths with .md in directory name', () => {
++    const {newContent, brokenMarkdownLinks} = replaceMarkdownLinks({
++      siteDir: '.',
++      filePath: 'docs/file.md',
++      contentPaths: {
++        contentPath: 'docs',
++        contentPathLocalized: 'i18n/docs-localized',
++      },
++      sourceToPermalink: {
++        '@site/docs/file.md': '/docs/file',
++      },
++      fileString: `![my image](./file.md__static_image_assets__/image.png)`,
++    });
++    expect(newContent).toBe('![my image](./file.md__static_image_assets__/image.png)');
++    expect(brokenMarkdownLinks).toEqual([]);
++  });
+ });
+diff --git a/packages/docusaurus-utils/src/markdownLinks.ts b/packages/docusaurus-utils/src/markdownLinks.ts
+index 1cb3cf5d85..cab507b8c3 100644
+--- a/packages/docusaurus-utils/src/markdownLinks.ts
++++ b/packages/docusaurus-utils/src/markdownLinks.ts
+@@ -102,8 +102,7 @@ export function replaceMarkdownLinks<T extends ContentPaths>({
+     // Replace inline-style links or reference-style links e.g:
+     // This is [Document 1](doc1.md)
+     // [doc1]: doc1.md
+-    const mdRegex =
+-      /(?:\]\(|\]:\s*)(?!https?:\/\/|@site\/)<?(?<filename>[^'"\]\s>]+(?:\s[^'"\]\s>]+)*\.mdx?)>?/g;
++    const mdRegex = /(?:\]\(|\]:\s*)(?!https?:\/\/|@site\/)<?(?<filename>[^'"\]\s>]+(?:\s[^'"\]\s>]+)*\.mdx?(?=[)\]>#?"'\s]|$))>?/g;
+     let mdMatch = mdRegex.exec(modifiedLine);
+     while (mdMatch !== null) {
+       // Replace it to correct html link.
+2026-02-03 06:06:23,664 - INFO - Eval script for facebook__docusaurus-8927 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/facebook__docusaurus-8927/eval.sh; copying to container...
+2026-02-03 06:06:44,199 - INFO - Test runtime: 20.48 seconds
+2026-02-03 06:06:44,199 - INFO - Test output for facebook__docusaurus-8927 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/facebook__docusaurus-8927/test_output.txt
+2026-02-03 06:06:44,239 - INFO - Git diff after:
+diff --git a/package.json b/package.json
+index eca4027a48..beaeb97435 100644
+--- a/package.json
++++ b/package.json
+@@ -114,5 +114,6 @@
+     "stylelint-config-prettier": "^9.0.5",
+     "stylelint-config-standard": "^29.0.0",
+     "typescript": "~5.0.4"
+-  }
++  },
++  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
+ }
+diff --git a/packages/docusaurus-utils/src/markdownLinks.ts b/packages/docusaurus-utils/src/markdownLinks.ts
+index 1cb3cf5d85..cab507b8c3 100644
+--- a/packages/docusaurus-utils/src/markdownLinks.ts
++++ b/packages/docusaurus-utils/src/markdownLinks.ts
+@@ -102,8 +102,7 @@ export function replaceMarkdownLinks<T extends ContentPaths>({
+     // Replace inline-style links or reference-style links e.g:
+     // This is [Document 1](doc1.md)
+     // [doc1]: doc1.md
+-    const mdRegex =
+-      /(?:\]\(|\]:\s*)(?!https?:\/\/|@site\/)<?(?<filename>[^'"\]\s>]+(?:\s[^'"\]\s>]+)*\.mdx?)>?/g;
++    const mdRegex = /(?:\]\(|\]:\s*)(?!https?:\/\/|@site\/)<?(?<filename>[^'"\]\s>]+(?:\s[^'"\]\s>]+)*\.mdx?(?=[)\]>#?"'\s]|$))>?/g;
+     let mdMatch = mdRegex.exec(modifiedLine);
+     while (mdMatch !== null) {
+       // Replace it to correct html link.
+2026-02-03 06:06:44,240 - INFO - Git diff changed after running eval script
+2026-02-03 06:06:44,240 - INFO - Grading answer for facebook__docusaurus-8927...
+2026-02-03 06:06:44,240 - INFO - report: {'facebook__docusaurus-8927': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['does not replace non-Markdown links', 'handles stray spaces']}, 'PASS_TO_PASS': {'success': ['does basic replace', 'replaces two links on the same line', 'replaces reference style Markdown links', 'resolves absolute and relative links differently', 'ignores links in HTML comments', 'ignores links in fenced blocks', 'ignores links in inline code', 'replaces links with same title as URL', 'replaces multiple links on same line', 'replaces Markdown links with spaces', 'handles link titles', 'preserves query/hash'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for facebook__docusaurus-8927: resolved: False
+2026-02-03 06:06:44,240 - INFO - Attempting to stop container sweb.eval.facebook__docusaurus-8927.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:07:02,597 - INFO - Attempting to remove container sweb.eval.facebook__docusaurus-8927.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:07:03,361 - INFO - Container sweb.eval.facebook__docusaurus-8927.mini-v2-final-claude-4-5-haiku removed.

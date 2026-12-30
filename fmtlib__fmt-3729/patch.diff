@@ -1,0 +1,81 @@
+diff --git a/include/fmt/std.h b/include/fmt/std.h
+index 4799df1a..3d272191 100644
+--- a/include/fmt/std.h
++++ b/include/fmt/std.h
+@@ -89,6 +89,14 @@ template <typename Char, typename PathChar> auto get_path_string(
+     return p.string<Char>();
+ }
+ 
++template <typename Char> auto get_generic_path_string(
++  const std::filesystem::path& p) {
++  if constexpr (std::is_same_v<Char, wchar_t>)
++    return p.generic_wstring();
++  else
++    return p.generic_string();
++}
++
+ template <typename Char, typename PathChar>
+ void write_escaped_path(basic_memory_buffer<Char>& quoted,
+                         const std::filesystem::path& p,
+@@ -106,6 +114,17 @@ void write_escaped_path(basic_memory_buffer<Char>& quoted,
+   }
+ }
+ 
++template <typename Char>
++void write_escaped_generic_path(basic_memory_buffer<Char>& quoted,
++                                 const std::filesystem::path& p) {
++  auto generic = get_generic_path_string<Char>(p);
++  if constexpr (std::is_same_v<Char, char>) {
++    write_escaped_string<char>(std::back_inserter(quoted), generic);
++  } else {
++    write_escaped_string<wchar_t>(std::back_inserter(quoted), generic);
++  }
++}
++
+ }  // namespace detail
+ 
+ FMT_EXPORT
+@@ -114,6 +133,7 @@ template <typename Char> struct formatter<std::filesystem::path, Char> {
+   format_specs<Char> specs_;
+   detail::arg_ref<Char> width_ref_;
+   bool debug_ = false;
++  char type_ = '\0';
+ 
+  public:
+   FMT_CONSTEXPR void set_debug_format(bool set = true) { debug_ = set; }
+@@ -126,6 +146,12 @@ template <typename Char> struct formatter<std::filesystem::path, Char> {
+     if (it == end) return it;
+ 
+     it = detail::parse_dynamic_spec(it, end, specs_.width, width_ref_, ctx);
++    if (it == end) return it;
++
++    if (*it == 'n' || *it == 'g') {
++      type_ = *it;
++      ++it;
++    }
+     if (it != end && *it == '?') {
+       debug_ = true;
+       ++it;
+@@ -139,11 +165,20 @@ template <typename Char> struct formatter<std::filesystem::path, Char> {
+     detail::handle_dynamic_spec<detail::width_checker>(specs.width, width_ref_,
+                                                        ctx);
+     if (!debug_) {
+-      auto s = detail::get_path_string<Char>(p, p.native());
++      std::basic_string<Char> s;
++      if (type_ == 'g') {
++        s = detail::get_generic_path_string<Char>(p);
++      } else {
++        s = detail::get_path_string<Char>(p, p.native());
++      }
+       return detail::write(ctx.out(), basic_string_view<Char>(s), specs);
+     }
+     auto quoted = basic_memory_buffer<Char>();
+-    detail::write_escaped_path(quoted, p, p.native());
++    if (type_ == 'g') {
++      detail::write_escaped_generic_path(quoted, p);
++    } else {
++      detail::write_escaped_path(quoted, p, p.native());
++    }
+     return detail::write(ctx.out(),
+                          basic_string_view<Char>(quoted.data(), quoted.size()),
+                          specs);

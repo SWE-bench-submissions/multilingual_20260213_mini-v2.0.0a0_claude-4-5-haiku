@@ -1,0 +1,51 @@
+diff --git a/src/db.c b/src/db.c
+index 8a90d3215..747b03a17 100644
+--- a/src/db.c
++++ b/src/db.c
+@@ -1682,10 +1682,10 @@ int genericGetKeys(int storeKeyOfs, int keyCountOfs, int firstKeyOfs, int keySte
+ 
+     num = atoi(argv[keyCountOfs]->ptr);
+     /* Sanity check. Don't return any key if the command is going to
+-     * reply with syntax error. (no input keys). */
+-    if (num < 1 || num > (argc - firstKeyOfs)/keyStep) {
++     * reply with syntax error. Allow 0 as a valid number of keys. */
++    if (num < 0 || num > (argc - firstKeyOfs)/keyStep) {
+         result->numkeys = 0;
+-        return 0;
++        return -1;
+     }
+ 
+     int numkeys = storeKeyOfs ? num + 1 : num;
+diff --git a/src/server.c b/src/server.c
+index fc6606b69..00f400c29 100644
+--- a/src/server.c
++++ b/src/server.c
+@@ -5905,11 +5905,12 @@ void getKeysSubcommand(client *c) {
+         return;
+     }
+ 
+-    if (!getKeysFromCommand(cmd,c->argv+2,c->argc-2,&result)) {
++    int numkeys = getKeysFromCommand(cmd,c->argv+2,c->argc-2,&result);
++    if (numkeys < 0) {
+         addReplyError(c,"Invalid arguments specified for command");
+     } else {
+-        addReplyArrayLen(c,result.numkeys);
+-        for (j = 0; j < result.numkeys; j++) addReplyBulk(c,c->argv[result.keys[j]+2]);
++        addReplyArrayLen(c,numkeys);
++        for (j = 0; j < numkeys; j++) addReplyBulk(c,c->argv[result.keys[j]+2]);
+     }
+     getKeysFreeResult(&result);
+ }
+diff --git a/src/tracking.c b/src/tracking.c
+index 11e2587e2..8c91a858e 100644
+--- a/src/tracking.c
++++ b/src/tracking.c
+@@ -224,7 +224,7 @@ void trackingRememberKeys(client *c) {
+ 
+     getKeysResult result = GETKEYS_RESULT_INIT;
+     int numkeys = getKeysFromCommand(c->cmd,c->argv,c->argc,&result);
+-    if (!numkeys) {
++    if (numkeys < 0) {
+         getKeysFreeResult(&result);
+         return;
+     }

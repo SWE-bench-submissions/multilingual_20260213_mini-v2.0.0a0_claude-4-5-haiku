@@ -1,0 +1,23 @@
+diff --git a/lib/rubocop/cop/style/guard_clause.rb b/lib/rubocop/cop/style/guard_clause.rb
+index 85e1d8223..97302cce0 100644
+--- a/lib/rubocop/cop/style/guard_clause.rb
++++ b/lib/rubocop/cop/style/guard_clause.rb
+@@ -155,6 +155,10 @@ module RuboCop
+         end
+ 
+         private
++        def condition_contains_assignment?(condition)
++          condition.each_descendant.any?(&:assignment?)
++        end
++
+ 
+         def check_ending_body(body)
+           return if body.nil?
+@@ -201,6 +205,7 @@ module RuboCop
+ 
+           add_offense(node.loc.keyword, message: format(MSG, example: example)) do |corrector|
+             next if node.else? && guard.nil?
++            next if condition_contains_assignment?(condition)
+ 
+             autocorrect(corrector, node, condition, replacement || example, guard)
+           end

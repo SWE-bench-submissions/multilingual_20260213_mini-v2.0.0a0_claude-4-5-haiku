@@ -1,0 +1,137 @@
+2026-02-03 06:23:06,079 - INFO - Creating container for jqlang__jq-2839...
+2026-02-03 06:23:16,112 - INFO - Container for jqlang__jq-2839 created: 635bf7655eb90b5ccd33a685e1c04b2c7ce904cc54c1911e9f0cc3f3376311a4
+2026-02-03 06:23:18,458 - INFO - Container for jqlang__jq-2839 started: 635bf7655eb90b5ccd33a685e1c04b2c7ce904cc54c1911e9f0cc3f3376311a4
+2026-02-03 06:23:18,458 - INFO - Intermediate patch for jqlang__jq-2839 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/jqlang__jq-2839/patch.diff, now applying to container...
+2026-02-03 06:23:19,601 - INFO - >>>>> Applied Patch:
+Checking patch src/jv.c...
+Applied patch src/jv.c cleanly.
+
+2026-02-03 06:23:20,702 - INFO - Git diff before:
+diff --git a/modules/oniguruma b/modules/oniguruma
+--- a/modules/oniguruma
++++ b/modules/oniguruma
+@@ -1 +1 @@
+-Subproject commit d2f1a14ced5d5d461acac0da0d477ab240a7ab5f
++Subproject commit d2f1a14ced5d5d461acac0da0d477ab240a7ab5f-dirty
+diff --git a/src/jv.c b/src/jv.c
+index ddc2948..b5fb65a 100644
+--- a/src/jv.c
++++ b/src/jv.c
+@@ -747,10 +747,46 @@ int jvp_number_cmp(jv a, jv b) {
+ 
+ #ifdef USE_DECNUM
+   if (JVP_HAS_FLAGS(a, JVP_FLAGS_NUMBER_LITERAL) && JVP_HAS_FLAGS(b, JVP_FLAGS_NUMBER_LITERAL)) {
++    decNumber *a_dec = jvp_dec_number_ptr(a);
++    decNumber *b_dec = jvp_dec_number_ptr(b);
++
++    // Check if the exponent difference would overflow when passed to decUnitCompare.
++    // If so, we can determine the result directly without calling decNumberCompare.
++    int32_t exp_a = a_dec->exponent;
++    int32_t exp_b = b_dec->exponent;
++
++    // Detect overflow in the subtraction exp_b - exp_a using safe arithmetic (long).
++    // This is necessary because the decNumber library's comparison function uses
++    // int for exponent differences, which can overflow with very large exponents.
++    long exp_b_long = exp_b;
++    long exp_a_long = exp_a;
++    if ((exp_b_long - exp_a_long > INT_MAX) || (exp_b_long - exp_a_long < INT_MIN)) {
++      // Exponent difference would overflow. Determine result based on exponents and signs.
++      int a_neg = decNumberIsNegative(a_dec);
++      int b_neg = decNumberIsNegative(b_dec);
++
++      if (a_neg != b_neg) {
++        // Different signs: positive > negative
++        return a_neg ? -1 : 1;
++      }
++      // Same sign. For positive numbers, larger exponent means larger number.
++      // For negative numbers, larger exponent means smaller (less negative) number.
++      if (exp_a < exp_b) {
++        return a_neg ? 1 : -1;
++      } else if (exp_a > exp_b) {
++        return a_neg ? -1 : 1;
++      } else {
++        // Same exponent, so no overflow is possible - this case shouldn't happen
++        // but include it for safety
++        return 0;
++      }
++    }
++
++    // No overflow. Proceed with normal decNumberCompare.
+     decNumber res;
+     decNumberCompare(&res,
+-                     jvp_dec_number_ptr(a),
+-                     jvp_dec_number_ptr(b),
++                     a_dec,
++                     b_dec,
+                      DEC_CONTEXT()
+                      );
+     if (decNumberIsZero(&res)) {
+2026-02-03 06:23:20,702 - INFO - Eval script for jqlang__jq-2839 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/jqlang__jq-2839/eval.sh; copying to container...
+2026-02-03 06:24:44,595 - INFO - Test runtime: 83.84 seconds
+2026-02-03 06:24:44,595 - INFO - Test output for jqlang__jq-2839 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/jqlang__jq-2839/test_output.txt
+2026-02-03 06:24:44,653 - INFO - Git diff after:
+diff --git a/modules/oniguruma b/modules/oniguruma
+--- a/modules/oniguruma
++++ b/modules/oniguruma
+@@ -1 +1 @@
+-Subproject commit d2f1a14ced5d5d461acac0da0d477ab240a7ab5f
++Subproject commit d2f1a14ced5d5d461acac0da0d477ab240a7ab5f-dirty
+diff --git a/src/jv.c b/src/jv.c
+index ddc2948..b5fb65a 100644
+--- a/src/jv.c
++++ b/src/jv.c
+@@ -747,10 +747,46 @@ int jvp_number_cmp(jv a, jv b) {
+ 
+ #ifdef USE_DECNUM
+   if (JVP_HAS_FLAGS(a, JVP_FLAGS_NUMBER_LITERAL) && JVP_HAS_FLAGS(b, JVP_FLAGS_NUMBER_LITERAL)) {
++    decNumber *a_dec = jvp_dec_number_ptr(a);
++    decNumber *b_dec = jvp_dec_number_ptr(b);
++
++    // Check if the exponent difference would overflow when passed to decUnitCompare.
++    // If so, we can determine the result directly without calling decNumberCompare.
++    int32_t exp_a = a_dec->exponent;
++    int32_t exp_b = b_dec->exponent;
++
++    // Detect overflow in the subtraction exp_b - exp_a using safe arithmetic (long).
++    // This is necessary because the decNumber library's comparison function uses
++    // int for exponent differences, which can overflow with very large exponents.
++    long exp_b_long = exp_b;
++    long exp_a_long = exp_a;
++    if ((exp_b_long - exp_a_long > INT_MAX) || (exp_b_long - exp_a_long < INT_MIN)) {
++      // Exponent difference would overflow. Determine result based on exponents and signs.
++      int a_neg = decNumberIsNegative(a_dec);
++      int b_neg = decNumberIsNegative(b_dec);
++
++      if (a_neg != b_neg) {
++        // Different signs: positive > negative
++        return a_neg ? -1 : 1;
++      }
++      // Same sign. For positive numbers, larger exponent means larger number.
++      // For negative numbers, larger exponent means smaller (less negative) number.
++      if (exp_a < exp_b) {
++        return a_neg ? 1 : -1;
++      } else if (exp_a > exp_b) {
++        return a_neg ? -1 : 1;
++      } else {
++        // Same exponent, so no overflow is possible - this case shouldn't happen
++        // but include it for safety
++        return 0;
++      }
++    }
++
++    // No overflow. Proceed with normal decNumberCompare.
+     decNumber res;
+     decNumberCompare(&res,
+-                     jvp_dec_number_ptr(a),
+-                     jvp_dec_number_ptr(b),
++                     a_dec,
++                     b_dec,
+                      DEC_CONTEXT()
+                      );
+     if (decNumberIsZero(&res)) {
+2026-02-03 06:24:44,653 - INFO - Grading answer for jqlang__jq-2839...
+2026-02-03 06:24:44,654 - INFO - report: {'jqlang__jq-2839': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['tests/jqtest']}, 'PASS_TO_PASS': {'success': ['test_utf8', 'test_syntax', 'test_options', 'testc', 'testcu', 'test_regset', 'test_back', 'encode', 'listcap', 'names', 'simple', 'sql', 'syntax', 'user_property', 'callout', 'echo', 'count', 'bug_fix', 'regset', 'scan', 'callback_each_match', 'tests/optionaltest', 'tests/mantest', 'tests/onigtest', 'tests/shtest', 'tests/utf8test', 'tests/base64test'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for jqlang__jq-2839: resolved: False
+2026-02-03 06:24:44,654 - INFO - Attempting to stop container sweb.eval.jqlang__jq-2839.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:25:03,053 - INFO - Attempting to remove container sweb.eval.jqlang__jq-2839.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:25:05,481 - INFO - Container sweb.eval.jqlang__jq-2839.mini-v2-final-claude-4-5-haiku removed.

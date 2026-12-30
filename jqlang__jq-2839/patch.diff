@@ -1,0 +1,53 @@
+diff --git a/src/jv.c b/src/jv.c
+index ddc2948..b5fb65a 100644
+--- a/src/jv.c
++++ b/src/jv.c
+@@ -747,10 +747,46 @@ int jvp_number_cmp(jv a, jv b) {
+ 
+ #ifdef USE_DECNUM
+   if (JVP_HAS_FLAGS(a, JVP_FLAGS_NUMBER_LITERAL) && JVP_HAS_FLAGS(b, JVP_FLAGS_NUMBER_LITERAL)) {
++    decNumber *a_dec = jvp_dec_number_ptr(a);
++    decNumber *b_dec = jvp_dec_number_ptr(b);
++
++    // Check if the exponent difference would overflow when passed to decUnitCompare.
++    // If so, we can determine the result directly without calling decNumberCompare.
++    int32_t exp_a = a_dec->exponent;
++    int32_t exp_b = b_dec->exponent;
++
++    // Detect overflow in the subtraction exp_b - exp_a using safe arithmetic (long).
++    // This is necessary because the decNumber library's comparison function uses
++    // int for exponent differences, which can overflow with very large exponents.
++    long exp_b_long = exp_b;
++    long exp_a_long = exp_a;
++    if ((exp_b_long - exp_a_long > INT_MAX) || (exp_b_long - exp_a_long < INT_MIN)) {
++      // Exponent difference would overflow. Determine result based on exponents and signs.
++      int a_neg = decNumberIsNegative(a_dec);
++      int b_neg = decNumberIsNegative(b_dec);
++
++      if (a_neg != b_neg) {
++        // Different signs: positive > negative
++        return a_neg ? -1 : 1;
++      }
++      // Same sign. For positive numbers, larger exponent means larger number.
++      // For negative numbers, larger exponent means smaller (less negative) number.
++      if (exp_a < exp_b) {
++        return a_neg ? 1 : -1;
++      } else if (exp_a > exp_b) {
++        return a_neg ? -1 : 1;
++      } else {
++        // Same exponent, so no overflow is possible - this case shouldn't happen
++        // but include it for safety
++        return 0;
++      }
++    }
++
++    // No overflow. Proceed with normal decNumberCompare.
+     decNumber res;
+     decNumberCompare(&res,
+-                     jvp_dec_number_ptr(a),
+-                     jvp_dec_number_ptr(b),
++                     a_dec,
++                     b_dec,
+                      DEC_CONTEXT()
+                      );
+     if (decNumberIsZero(&res)) {

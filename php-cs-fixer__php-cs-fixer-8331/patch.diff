@@ -1,0 +1,14 @@
+diff --git a/src/Fixer/LanguageConstruct/NullableTypeDeclarationFixer.php b/src/Fixer/LanguageConstruct/NullableTypeDeclarationFixer.php
+index fd1037205..e43fbecae 100644
+--- a/src/Fixer/LanguageConstruct/NullableTypeDeclarationFixer.php
++++ b/src/Fixer/LanguageConstruct/NullableTypeDeclarationFixer.php
+@@ -274,7 +274,8 @@ private function normalizeNullableType(Tokens $tokens, TypeAnalysis $typeAnalysi
+             $this->createTypeDeclarationTokens($normalizedType, $isQuestionMarkSyntax)
+         );
+ 
+-        if (!$tokens[$typeAnalysis->getStartIndex() - 1]->equals('(')) {
++        $tokenBefore = $tokens[$typeAnalysis->getStartIndex() - 1];
++        if (!$tokenBefore->isWhitespace() && !$tokenBefore->equals('(')) {
+             $tokens->ensureWhitespaceAtIndex($typeAnalysis->getStartIndex() - 1, 1, ' ');
+         }
+     }

@@ -1,0 +1,59 @@
+2026-02-03 09:46:50,950 - INFO - Creating container for astral-sh__ruff-15330...
+2026-02-03 09:46:52,723 - INFO - Container for astral-sh__ruff-15330 created: 6e22c5e807ac69347e818bd6b86c1cab6c5133bd6a5a6ae989f56b70adaa8ac0
+2026-02-03 09:46:54,095 - INFO - Container for astral-sh__ruff-15330 started: 6e22c5e807ac69347e818bd6b86c1cab6c5133bd6a5a6ae989f56b70adaa8ac0
+2026-02-03 09:46:54,102 - INFO - Intermediate patch for astral-sh__ruff-15330 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/astral-sh__ruff-15330/patch.diff, now applying to container...
+2026-02-03 09:46:54,289 - INFO - >>>>> Applied Patch:
+Checking patch crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs...
+Applied patch crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs cleanly.
+
+2026-02-03 09:46:55,121 - INFO - Git diff before:
+diff --git a/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs b/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs
+index ff59462eb..082b84a11 100644
+--- a/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs
++++ b/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs
+@@ -112,7 +112,14 @@ where
+             // > # """
+             // > # ///
+             // ````
+-            if lines.next().is_some_and(|line| is_valid_script_line(&line)) {
++            let is_continuation = lines.next().is_some_and(|line| {
++                // Only treat the /// as non-final if the next line is a valid script line
++                // with non-empty content. An empty comment line signals the end of the block.
++                let content = script_line_content(&line);
++                content.is_some() && !content.unwrap().is_empty()
++            });
++
++            if is_continuation {
+                 continue;
+             }
+             end_offset = Some(line.full_end());
+2026-02-03 09:46:55,121 - INFO - Eval script for astral-sh__ruff-15330 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/astral-sh__ruff-15330/eval.sh; copying to container...
+2026-02-03 09:51:57,129 - INFO - Test runtime: 301.95 seconds
+2026-02-03 09:51:57,129 - INFO - Test output for astral-sh__ruff-15330 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/astral-sh__ruff-15330/test_output.txt
+2026-02-03 09:51:57,192 - INFO - Git diff after:
+diff --git a/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs b/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs
+index ff59462eb..082b84a11 100644
+--- a/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs
++++ b/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs
+@@ -112,7 +112,14 @@ where
+             // > # """
+             // > # ///
+             // ````
+-            if lines.next().is_some_and(|line| is_valid_script_line(&line)) {
++            let is_continuation = lines.next().is_some_and(|line| {
++                // Only treat the /// as non-final if the next line is a valid script line
++                // with non-empty content. An empty comment line signals the end of the block.
++                let content = script_line_content(&line);
++                content.is_some() && !content.unwrap().is_empty()
++            });
++
++            if is_continuation {
+                 continue;
+             }
+             end_offset = Some(line.full_end());
+2026-02-03 09:51:57,194 - INFO - Grading answer for astral-sh__ruff-15330...
+2026-02-03 09:51:57,194 - INFO - report: {'astral-sh__ruff-15330': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['rules::eradicate::tests::rules::rule_commentedoutcode_path_new_era001_py_expects'], 'failure': []}, 'PASS_TO_PASS': {'success': ['rules::eradicate::detection::tests::comment_contains_code_with_sentences', 'rules::eradicate::detection::tests::comment_contains_code_with_default_allowlist', 'rules::eradicate::detection::tests::comment_contains_todo', 'rules::eradicate::rules::commented_out_code::tests::script_comment', 'rules::eradicate::rules::commented_out_code::tests::script_comment_end_precedence', 'rules::eradicate::detection::tests::comment_contains_code_with_print', 'rules::eradicate::detection::tests::comment_contains_code_with_return', 'rules::eradicate::detection::tests::comment_contains_code_with_encoding', 'rules::eradicate::detection::tests::comment_contains_code_with_multiline', 'rules::eradicate::detection::tests::comment_contains_language_injection', 'rules::eradicate::detection::tests::comment_contains_code_basic', 'rules::eradicate::detection::tests::comment_contains_code_single_line'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for astral-sh__ruff-15330: resolved: True
+2026-02-03 09:51:57,197 - INFO - Attempting to stop container sweb.eval.astral-sh__ruff-15330.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:52:24,125 - INFO - Attempting to remove container sweb.eval.astral-sh__ruff-15330.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:52:29,977 - INFO - Container sweb.eval.astral-sh__ruff-15330.mini-v2-final-claude-4-5-haiku removed.

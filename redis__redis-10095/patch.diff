@@ -1,0 +1,27 @@
+diff --git a/src/t_list.c b/src/t_list.c
+index 460437853..3d006bb37 100644
+--- a/src/t_list.c
++++ b/src/t_list.c
+@@ -501,16 +501,17 @@ void popGenericCommand(client *c, int where) {
+             return;
+     }
+ 
+-    robj *o = lookupKeyWriteOrReply(c, c->argv[1], shared.null[c->resp]);
+-    if (o == NULL || checkType(c, o, OBJ_LIST))
+-        return;
+-
+     if (hascount && !count) {
+-        /* Fast exit path. */
++        /* Fast exit path. Return empty array. */
+         addReply(c,shared.emptyarray);
+         return;
+     }
+ 
++    robj *o = lookupKeyWriteOrReply(c, c->argv[1],
++                                        hascount ? shared.nullarray[c->resp] : shared.null[c->resp]);
++    if (o == NULL || checkType(c, o, OBJ_LIST))
++        return;
++
+     if (!count) {
+         /* Pop a single element. This is POP's original behavior that replies
+          * with a bulk string. */

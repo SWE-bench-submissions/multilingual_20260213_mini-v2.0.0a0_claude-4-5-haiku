@@ -1,0 +1,47 @@
+2026-02-03 06:44:59,018 - INFO - Creating container for redis__redis-12472...
+2026-02-03 06:45:07,012 - INFO - Container for redis__redis-12472 created: b740fb7f6d2d16bfcfd2dbd71223754bf16bc7d8de0e3a662141bcb12ff44ad5
+2026-02-03 06:45:08,728 - INFO - Container for redis__redis-12472 started: b740fb7f6d2d16bfcfd2dbd71223754bf16bc7d8de0e3a662141bcb12ff44ad5
+2026-02-03 06:45:08,728 - INFO - Intermediate patch for redis__redis-12472 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/redis__redis-12472/patch.diff, now applying to container...
+2026-02-03 06:45:09,287 - INFO - >>>>> Applied Patch:
+Checking patch src/acl.c...
+Applied patch src/acl.c cleanly.
+
+2026-02-03 06:45:09,825 - INFO - Git diff before:
+diff --git a/src/acl.c b/src/acl.c
+index 0bffbe970..cd8b95fad 100644
+--- a/src/acl.c
++++ b/src/acl.c
+@@ -580,6 +580,9 @@ void ACLSelectorRemoveCommandRule(aclSelector *selector, sds new_rule) {
+                 /* Copy the remaining rules starting at the next rule to replace the rule to be
+                  * deleted, including the terminating NULL character. */
+                 memmove(copy_position, copy_end, strlen(copy_end) + 1);
++                /* After memmove, restart from the beginning to avoid pointer invalidation */
++                existing_rule = selector->command_rules;
++                continue;
+             }
+         }
+         existing_rule = copy_end;
+2026-02-03 06:45:09,825 - INFO - Eval script for redis__redis-12472 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/redis__redis-12472/eval.sh; copying to container...
+2026-02-03 06:47:43,211 - INFO - Test runtime: 153.34 seconds
+2026-02-03 06:47:43,211 - INFO - Test output for redis__redis-12472 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/redis__redis-12472/test_output.txt
+2026-02-03 06:47:43,257 - INFO - Git diff after:
+diff --git a/src/acl.c b/src/acl.c
+index 0bffbe970..cd8b95fad 100644
+--- a/src/acl.c
++++ b/src/acl.c
+@@ -580,6 +580,9 @@ void ACLSelectorRemoveCommandRule(aclSelector *selector, sds new_rule) {
+                 /* Copy the remaining rules starting at the next rule to replace the rule to be
+                  * deleted, including the terminating NULL character. */
+                 memmove(copy_position, copy_end, strlen(copy_end) + 1);
++                /* After memmove, restart from the beginning to avoid pointer invalidation */
++                existing_rule = selector->command_rules;
++                continue;
+             }
+         }
+         existing_rule = copy_end;
+2026-02-03 06:47:43,257 - INFO - Grading answer for redis__redis-12472...
+2026-02-03 06:47:43,259 - INFO - report: {'redis__redis-12472': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['ACL GETUSER provides correct results'], 'failure': []}, 'PASS_TO_PASS': {'success': ['ACL GETUSER is able to translate back command permissions', 'ACL GETUSER provides reasonable results'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for redis__redis-12472: resolved: True
+2026-02-03 06:47:43,259 - INFO - Attempting to stop container sweb.eval.redis__redis-12472.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:48:00,503 - INFO - Attempting to remove container sweb.eval.redis__redis-12472.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:48:02,935 - INFO - Container sweb.eval.redis__redis-12472.mini-v2-final-claude-4-5-haiku removed.

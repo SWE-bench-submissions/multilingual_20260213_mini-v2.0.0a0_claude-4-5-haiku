@@ -1,0 +1,30 @@
+diff --git a/lib/fpm/package/deb.rb b/lib/fpm/package/deb.rb
+index 93d9e4d..ae9cfe5 100644
+--- a/lib/fpm/package/deb.rb
++++ b/lib/fpm/package/deb.rb
+@@ -775,6 +775,25 @@ class FPM::Package::Deb < FPM::Package
+   end # def fix_dependency
+ 
+   def fix_provides(provides)
++    # Validate that provides only uses '=' for version constraints
++    # According to Debian policy, Provides field only supports '=' for versions
++    # See: https://www.debian.org/doc/debian-policy/ch-relationships.html#id9
++    if provides =~ /\s*\(\s*(?:<<|>>|<=|>=|~|~>)/
++      raise FPM::InvalidPackageConfiguration,
++        "Invalid version operator in provides '#{provides}'. Debian policy only " \
++        "allows '=' for version constraints in Provides. Valid syntax is: " \
++        "package-name (= version) or just package-name"
++    end
++
++    # Also check for the old syntax "name = version" (without parentheses)
++    # and reject it if it contains invalid operators
++    if provides =~ /\s*<<|>>|<=|>=|~|~>/ && provides !~ /^\s*[^ ]+ \s*= \s*[^ ]/
++      raise FPM::InvalidPackageConfiguration,
++        "Invalid version operator in provides '#{provides}'. Debian policy only " \
++        "allows '=' for version constraints in Provides. Valid syntax is: " \
++        "package-name (= version) or just package-name"
++    end
++
+     name_re = /^[^ \(]+/
+     name = provides[name_re]
+     if name =~ /[A-Z]/

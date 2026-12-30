@@ -1,0 +1,30 @@
++ cd /testbed
++ git config --global --add safe.directory /testbed
++ cd /testbed
++ git checkout d2867c02472185f610a49cff1cf39c491df1039b test/plugin/test_in_tail.rb
+Updated 0 paths from c97970cc
++ git apply --verbose --reject -
+Checking patch test/plugin/test_in_tail.rb...
+Applied patch test/plugin/test_in_tail.rb cleanly.
+>>>>> Start Test Output
++ echo '>>>>> Start Test Output'
++ bundle exec ruby test/plugin/test_in_tail.rb -v -n /test_should_replace_target_info/
+/testbed/lib/fluent/compat/parser.rb:28: warning: csv was loaded from the standard library, but will no longer be part of the default gems starting from Ruby 3.4.0.
+You can add csv to your Gemfile or gemspec to silence this warning.
+Loaded suite test/plugin/test_in_tail
+Started
+TailInputTest: 
+  inode_processing: 
+    test_should_replace_target_info:			.: (1.105484)
+
+Finished in 1.10623001 seconds.
+-------------------------------------------------------------------------------
+1 tests, 3 assertions, 0 failures, 0 errors, 0 pendings, 0 omissions, 0 notifications
+100% passed
+-------------------------------------------------------------------------------
+0.90 tests/s, 2.71 assertions/s
++ sync
++ echo '>>>>> End Test Output'
++ git checkout d2867c02472185f610a49cff1cf39c491df1039b test/plugin/test_in_tail.rb
+>>>>> End Test Output
+Updated 1 path from c97970cc

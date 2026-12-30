@@ -1,0 +1,14 @@
+diff --git a/src/PhpSpreadsheet/Writer/Xlsx/FunctionPrefix.php b/src/PhpSpreadsheet/Writer/Xlsx/FunctionPrefix.php
+index 9ac7893dd..36aea8563 100644
+--- a/src/PhpSpreadsheet/Writer/Xlsx/FunctionPrefix.php
++++ b/src/PhpSpreadsheet/Writer/Xlsx/FunctionPrefix.php
+@@ -128,9 +128,6 @@ class FunctionPrefix
+         // functions added with Excel 2019
+         . '|concat'
+         . '|ifs'
+-        . '|maxifs'
+-        . '|minifs'
+-        . '|sumifs'
+         . '|textjoin'
+         // functions added with Excel 365
+         . '|anchorarray'

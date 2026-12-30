@@ -1,0 +1,35 @@
+diff --git a/axum/src/routing/route.rs b/axum/src/routing/route.rs
+index f3b4a168..21ed7131 100644
+--- a/axum/src/routing/route.rs
++++ b/axum/src/routing/route.rs
+@@ -4,6 +4,7 @@ use crate::{
+ };
+ use bytes::Bytes;
+ use http::{header, HeaderValue, Request};
++use http_body::Body as _;
+ use pin_project_lite::pin_project;
+ use std::{
+     convert::Infallible,
+@@ -108,7 +109,21 @@ impl<B, E> Future for RouteFuture<B, E> {
+         match self.project().future.poll(cx) {
+             Poll::Ready(Ok(res)) => {
+                 let mut res = if strip_body {
+-                    res.map(|_| boxed(Empty::new()))
++                    // Get the size hint of the original body before stripping it
++                    let (mut parts, body) = res.into_parts();
++                    
++                    // Get the body's size hint to set the Content-Length header
++                    let size_hint = body.size_hint();
++                    if let Some(size) = size_hint.exact() {
++                        // Set the Content-Length header to match what the body would have been
++                        parts.headers.insert(
++                            header::CONTENT_LENGTH,
++                            HeaderValue::from(size),
++                        );
++                    }
++                    
++                    // Reconstruct the response with an empty body
++                    Response::from_parts(parts, boxed(Empty::new()))
+                 } else {
+                     res
+                 };

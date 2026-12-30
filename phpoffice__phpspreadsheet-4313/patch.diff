@@ -1,0 +1,59 @@
+diff --git a/src/PhpSpreadsheet/Reader/Ods/FormulaTranslator.php b/src/PhpSpreadsheet/Reader/Ods/FormulaTranslator.php
+index 27862d7a5..126b9f46c 100644
+--- a/src/PhpSpreadsheet/Reader/Ods/FormulaTranslator.php
++++ b/src/PhpSpreadsheet/Reader/Ods/FormulaTranslator.php
+@@ -10,16 +10,21 @@ class FormulaTranslator
+     {
+         $excelAddress = $openOfficeAddress;
+ 
++        // Pattern to match a cell reference (e.g., A1, $A$1, A1:B2)
++        $cellRefPattern = '\$?[A-Z]+\$?\d+(?::[A-Z]+\$?\d+)?';
++        // Pattern to match a sheet name (either quoted with single quotes or unquoted)
++        $sheetNamePattern = '(?:\'[^\']*\'|[^\.!\']+)';
++
+         // Cell range 3-d reference
+         // As we don't support 3-d ranges, we're just going to take a quick and dirty approach
+         //  and assume that the second worksheet reference is the same as the first
+         $excelAddress = (string) preg_replace(
+             [
+-                '/\$?([^\.]+)\.([^\.]+):\$?([^\.]+)\.([^\.]+)/miu',
+-                '/\$?([^\.]+)\.([^\.]+):\.([^\.]+)/miu', // Cell range reference in another sheet
+-                '/\$?([^\.]+)\.([^\.]+)/miu', // Cell reference in another sheet
+-                '/\.([^\.]+):\.([^\.]+)/miu', // Cell range reference
+-                '/\.([^\.]+)/miu', // Simple cell reference
++                '/\$?(' . $sheetNamePattern . ')\.(' . $cellRefPattern . '):\$?(' . $sheetNamePattern . ')\.(' . $cellRefPattern . ')/miu',
++                '/\$?(' . $sheetNamePattern . ')\.(' . $cellRefPattern . '):\.(' . $cellRefPattern . ')/miu', // Cell range reference in another sheet
++                '/\$?(' . $sheetNamePattern . ')\.(' . $cellRefPattern . ')/miu', // Cell reference in another sheet
++                '/\.([A-Z]+\$?\d+):\.([A-Z]+\$?\d+)/miu', // Cell range reference
++                '/\.(' . $cellRefPattern . ')/miu', // Simple cell reference
+             ],
+             [
+                 '$1!$2:$4',
+@@ -40,6 +45,12 @@ class FormulaTranslator
+         $tKey = false;
+         $inMatrixBracesLevel = 0;
+         $inFunctionBracesLevel = 0;
++
++        // Pattern to match a cell reference (e.g., A1, $A$1, A1:B2)
++        $cellRefPattern = '\$?[A-Z]+\$?\d+(?::[A-Z]+\$?\d+)?';
++        // Pattern to match a sheet name (either quoted with single quotes or unquoted)
++        $sheetNamePattern = '(?:\'[^\']*\'|[^\.!\']+)';
++
+         foreach ($temp as &$value) {
+             // @var string $value
+             // Only replace in alternate array entries (i.e. non-quoted blocks)
+@@ -48,10 +59,10 @@ class FormulaTranslator
+             if ($tKey) {
+                 $value = (string) preg_replace(
+                     [
+-                        '/\[\$?([^\.]+)\.([^\.]+):\.([^\.]+)\]/miu', // Cell range reference in another sheet
+-                        '/\[\$?([^\.]+)\.([^\.]+)\]/miu', // Cell reference in another sheet
+-                        '/\[\.([^\.]+):\.([^\.]+)\]/miu', // Cell range reference
+-                        '/\[\.([^\.]+)\]/miu', // Simple cell reference
++                        '/\[\$?(' . $sheetNamePattern . ')\.(' . $cellRefPattern . '):\.(' . $cellRefPattern . ')\]/miu', // Cell range reference in another sheet
++                        '/\[\$?(' . $sheetNamePattern . ')\.(' . $cellRefPattern . ')\]/miu', // Cell reference in another sheet
++                        '/\[\.([A-Z]+\$?\d+):\.([A-Z]+\$?\d+)\]/miu', // Cell range reference
++                        '/\[\.(' . $cellRefPattern . ')\]/miu', // Simple cell reference
+                     ],
+                     [
+                         '$1!$2:$3',

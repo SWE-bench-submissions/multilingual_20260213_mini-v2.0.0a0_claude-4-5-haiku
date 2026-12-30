@@ -1,0 +1,71 @@
+2026-02-03 06:26:33,327 - INFO - Creating container for nlohmann__json-4237...
+2026-02-03 06:26:44,241 - INFO - Container for nlohmann__json-4237 created: d6e290189f708768533f82a6a33969ca74bebb85fc940905b7b670d91c98126b
+2026-02-03 06:26:47,047 - INFO - Container for nlohmann__json-4237 started: d6e290189f708768533f82a6a33969ca74bebb85fc940905b7b670d91c98126b
+2026-02-03 06:26:47,047 - INFO - Intermediate patch for nlohmann__json-4237 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/nlohmann__json-4237/patch.diff, now applying to container...
+2026-02-03 06:26:47,761 - INFO - >>>>> Applied Patch:
+Checking patch include/nlohmann/detail/conversions/to_json.hpp...
+Applied patch include/nlohmann/detail/conversions/to_json.hpp cleanly.
+
+2026-02-03 06:26:48,010 - INFO - Git diff before:
+diff --git a/include/nlohmann/detail/conversions/to_json.hpp b/include/nlohmann/detail/conversions/to_json.hpp
+index e39b7797..0a9145e7 100644
+--- a/include/nlohmann/detail/conversions/to_json.hpp
++++ b/include/nlohmann/detail/conversions/to_json.hpp
+@@ -315,8 +315,20 @@ inline void to_json(BasicJsonType& j, CompatibleNumberIntegerType val) noexcept
+ }
+ 
+ #if !JSON_DISABLE_ENUM_SERIALIZATION
++// Specialization for enums with unsigned underlying type
+ template<typename BasicJsonType, typename EnumType,
+-         enable_if_t<std::is_enum<EnumType>::value, int> = 0>
++         enable_if_t<std::is_enum<EnumType>::value &&
++                     std::is_unsigned<typename std::underlying_type<EnumType>::type>::value, int> = 0>
++inline void to_json(BasicJsonType& j, EnumType e) noexcept
++{
++    using underlying_type = typename std::underlying_type<EnumType>::type;
++    external_constructor<value_t::number_unsigned>::construct(j, static_cast<underlying_type>(e));
++}
++
++// Specialization for enums with signed underlying type
++template<typename BasicJsonType, typename EnumType,
++         enable_if_t<std::is_enum<EnumType>::value &&
++                     std::is_signed<typename std::underlying_type<EnumType>::type>::value, int> = 0>
+ inline void to_json(BasicJsonType& j, EnumType e) noexcept
+ {
+     using underlying_type = typename std::underlying_type<EnumType>::type;
+2026-02-03 06:26:48,010 - INFO - Eval script for nlohmann__json-4237 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/nlohmann__json-4237/eval.sh; copying to container...
+2026-02-03 06:27:36,202 - INFO - Test runtime: 48.14 seconds
+2026-02-03 06:27:36,202 - INFO - Test output for nlohmann__json-4237 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/nlohmann__json-4237/test_output.txt
+2026-02-03 06:27:36,243 - INFO - Git diff after:
+diff --git a/include/nlohmann/detail/conversions/to_json.hpp b/include/nlohmann/detail/conversions/to_json.hpp
+index e39b7797..0a9145e7 100644
+--- a/include/nlohmann/detail/conversions/to_json.hpp
++++ b/include/nlohmann/detail/conversions/to_json.hpp
+@@ -315,8 +315,20 @@ inline void to_json(BasicJsonType& j, CompatibleNumberIntegerType val) noexcept
+ }
+ 
+ #if !JSON_DISABLE_ENUM_SERIALIZATION
++// Specialization for enums with unsigned underlying type
+ template<typename BasicJsonType, typename EnumType,
+-         enable_if_t<std::is_enum<EnumType>::value, int> = 0>
++         enable_if_t<std::is_enum<EnumType>::value &&
++                     std::is_unsigned<typename std::underlying_type<EnumType>::type>::value, int> = 0>
++inline void to_json(BasicJsonType& j, EnumType e) noexcept
++{
++    using underlying_type = typename std::underlying_type<EnumType>::type;
++    external_constructor<value_t::number_unsigned>::construct(j, static_cast<underlying_type>(e));
++}
++
++// Specialization for enums with signed underlying type
++template<typename BasicJsonType, typename EnumType,
++         enable_if_t<std::is_enum<EnumType>::value &&
++                     std::is_signed<typename std::underlying_type<EnumType>::type>::value, int> = 0>
+ inline void to_json(BasicJsonType& j, EnumType e) noexcept
+ {
+     using underlying_type = typename std::underlying_type<EnumType>::type;
+2026-02-03 06:27:36,243 - INFO - Grading answer for nlohmann__json-4237...
+2026-02-03 06:27:36,245 - INFO - report: {'nlohmann__json-4237': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['basic usage > conversion to json via free-functions'], 'failure': []}, 'PASS_TO_PASS': {'success': ['basic usage > conversion from json via free-functions', 'basic usage > via explicit calls to get', 'basic usage > via explicit calls to get_to', 'basic usage > implicit conversions', 'adl_serializer specialization > partial specialization', 'adl_serializer specialization > to_json', 'adl_serializer specialization > from_json', 'adl_serializer specialization > total specialization', 'Non-copyable types > to_json', 'Non-copyable types > from_json', 'different basic_json types conversions > null', 'different basic_json types conversions > boolean', 'different basic_json types conversions > discarded', 'different basic_json types conversions > array', 'different basic_json types conversions > integer', 'different basic_json types conversions > float', 'different basic_json types conversions > unsigned', 'different basic_json types conversions > string', 'different basic_json types conversions > binary', 'different basic_json types conversions > object', 'different basic_json types conversions > get<custom_json>'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for nlohmann__json-4237: resolved: True
+2026-02-03 06:27:36,245 - INFO - Attempting to stop container sweb.eval.nlohmann__json-4237.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:27:53,648 - INFO - Attempting to remove container sweb.eval.nlohmann__json-4237.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:27:55,016 - INFO - Container sweb.eval.nlohmann__json-4237.mini-v2-final-claude-4-5-haiku removed.

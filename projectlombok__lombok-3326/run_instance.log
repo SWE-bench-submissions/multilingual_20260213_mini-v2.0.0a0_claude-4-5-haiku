@@ -1,0 +1,109 @@
+2026-02-03 06:35:50,330 - INFO - Creating container for projectlombok__lombok-3326...
+2026-02-03 06:35:54,814 - INFO - Container for projectlombok__lombok-3326 created: f9390941fc44843473cc5a1e7fbe7633e7e518d32b2af8b736cda194cb5a858c
+2026-02-03 06:35:55,719 - INFO - Container for projectlombok__lombok-3326 started: f9390941fc44843473cc5a1e7fbe7633e7e518d32b2af8b736cda194cb5a858c
+2026-02-03 06:35:55,719 - INFO - Intermediate patch for projectlombok__lombok-3326 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3326/patch.diff, now applying to container...
+2026-02-03 06:35:56,248 - INFO - >>>>> Applied Patch:
+Checking patch src/core/lombok/javac/handlers/HandleUtilityClass.java...
+Applied patch src/core/lombok/javac/handlers/HandleUtilityClass.java cleanly.
+
+2026-02-03 06:35:56,486 - INFO - Git diff before:
+diff --git a/buildScripts/tests.ant.xml b/buildScripts/tests.ant.xml
+index d34e1f82..0bda3b96 100644
+--- a/buildScripts/tests.ant.xml
++++ b/buildScripts/tests.ant.xml
+@@ -294,4 +294,16 @@ This buildfile is part of projectlombok.org. It takes care of compiling and runn
+ 	
+ 	<target name="test" depends="test.javacCurrent, test.eclipse-202212" description="runs the tests against the default JVM, javac, and eclipse" />
+ 	<target name="test.broad" depends="test.javac8, test.javac17, test.javac19, test.eclipse-oxygen, test.eclipse-202212, test.eclipse-202006-jdk8" description="runs the tests against the default JVM, javac, and eclipse" />
++<target name="test.instance" depends="test.compile, test.formatter.compile" description="Runs test cases for the swe-bench instance">
++      <junit printsummary="yes" fork="true" forkmode="once" haltonfailure="no">
++        <formatter classname="lombok.ant.SimpleTestFormatter" usefile="false" unless="tests.quiet" />
++        <classpath location="build/ant" />
++        <classpath refid="cp.test" />
++        <classpath refid="cp.stripe" />
++        <classpath refid="packing.basedirs.path" />
++        <classpath location="build/tests" />
++        <classpath location="build/teststubs" />
++        <test name="lombok.transform.TestWithDelombok" />
++      </junit>
++    </target>
+ </project>
+diff --git a/src/core/lombok/javac/handlers/HandleUtilityClass.java b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+index 716d6d63..6fa630e2 100644
+--- a/src/core/lombok/javac/handlers/HandleUtilityClass.java
++++ b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+@@ -25,9 +25,6 @@ import static lombok.core.handlers.HandlerUtil.handleExperimentalFlagUsage;
+ import static lombok.javac.handlers.JavacHandlerUtil.*;
+ 
+ import com.sun.tools.javac.code.Flags;
+-import com.sun.tools.javac.code.Symbol.ClassSymbol;
+-import com.sun.tools.javac.code.Type;
+-import com.sun.tools.javac.code.Type.ClassType;
+ import com.sun.tools.javac.tree.JCTree.JCAnnotation;
+ import com.sun.tools.javac.tree.JCTree.JCBlock;
+ import com.sun.tools.javac.tree.JCTree.JCClassDecl;
+@@ -127,10 +124,6 @@ public class HandleUtilityClass extends JavacAnnotationHandler<UtilityClass> {
+ 			} else if (element.getKind() == Kind.TYPE) {
+ 				JCClassDecl innerClassDecl = (JCClassDecl) element.get();
+ 				innerClassDecl.mods.flags |= Flags.STATIC;
+-				ClassSymbol innerClassSymbol = innerClassDecl.sym;
+-				if (innerClassSymbol != null && innerClassSymbol.type instanceof ClassType) {
+-					((ClassType) innerClassSymbol.type).setEnclosingType(Type.noType);
+-				}
+ 			}
+ 		}
+2026-02-03 06:35:56,486 - INFO - Eval script for projectlombok__lombok-3326 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3326/eval.sh; copying to container...
+2026-02-03 06:36:51,213 - INFO - Test runtime: 54.68 seconds
+2026-02-03 06:36:51,214 - INFO - Test output for projectlombok__lombok-3326 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3326/test_output.txt
+2026-02-03 06:36:51,260 - INFO - Git diff after:
+diff --git a/buildScripts/tests.ant.xml b/buildScripts/tests.ant.xml
+index d34e1f82..0bda3b96 100644
+--- a/buildScripts/tests.ant.xml
++++ b/buildScripts/tests.ant.xml
+@@ -294,4 +294,16 @@ This buildfile is part of projectlombok.org. It takes care of compiling and runn
+ 	
+ 	<target name="test" depends="test.javacCurrent, test.eclipse-202212" description="runs the tests against the default JVM, javac, and eclipse" />
+ 	<target name="test.broad" depends="test.javac8, test.javac17, test.javac19, test.eclipse-oxygen, test.eclipse-202212, test.eclipse-202006-jdk8" description="runs the tests against the default JVM, javac, and eclipse" />
++<target name="test.instance" depends="test.compile, test.formatter.compile" description="Runs test cases for the swe-bench instance">
++      <junit printsummary="yes" fork="true" forkmode="once" haltonfailure="no">
++        <formatter classname="lombok.ant.SimpleTestFormatter" usefile="false" unless="tests.quiet" />
++        <classpath location="build/ant" />
++        <classpath refid="cp.test" />
++        <classpath refid="cp.stripe" />
++        <classpath refid="packing.basedirs.path" />
++        <classpath location="build/tests" />
++        <classpath location="build/teststubs" />
++        <test name="lombok.transform.TestWithDelombok" />
++      </junit>
++    </target>
+ </project>
+diff --git a/src/core/lombok/javac/handlers/HandleUtilityClass.java b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+index 716d6d63..6fa630e2 100644
+--- a/src/core/lombok/javac/handlers/HandleUtilityClass.java
++++ b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+@@ -25,9 +25,6 @@ import static lombok.core.handlers.HandlerUtil.handleExperimentalFlagUsage;
+ import static lombok.javac.handlers.JavacHandlerUtil.*;
+ 
+ import com.sun.tools.javac.code.Flags;
+-import com.sun.tools.javac.code.Symbol.ClassSymbol;
+-import com.sun.tools.javac.code.Type;
+-import com.sun.tools.javac.code.Type.ClassType;
+ import com.sun.tools.javac.tree.JCTree.JCAnnotation;
+ import com.sun.tools.javac.tree.JCTree.JCBlock;
+ import com.sun.tools.javac.tree.JCTree.JCClassDecl;
+@@ -127,10 +124,6 @@ public class HandleUtilityClass extends JavacAnnotationHandler<UtilityClass> {
+ 			} else if (element.getKind() == Kind.TYPE) {
+ 				JCClassDecl innerClassDecl = (JCClassDecl) element.get();
+ 				innerClassDecl.mods.flags |= Flags.STATIC;
+-				ClassSymbol innerClassSymbol = innerClassDecl.sym;
+-				if (innerClassSymbol != null && innerClassSymbol.type instanceof ClassType) {
+-					((ClassType) innerClassSymbol.type).setEnclosingType(Type.noType);
+-				}
+ 			}
+ 		}
+2026-02-03 06:36:51,260 - INFO - Grading answer for projectlombok__lombok-3326...
+2026-02-03 06:36:51,261 - INFO - report: {'projectlombok__lombok-3326': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': ['javac-UtilityClassGeneric.java(lombok.transform.TestWithDelombok)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['javac-UtilityClassErrors.java(lombok.transform.TestWithDelombok)', 'javac-UtilityClassInAnonymousClass.java(lombok.transform.TestWithDelombok)', 'javac-UtilityClassInner.java(lombok.transform.TestWithDelombok)'], 'failure': ['javac-UtilityClass.java(lombok.transform.TestWithDelombok)']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for projectlombok__lombok-3326: resolved: False
+2026-02-03 06:36:51,261 - INFO - Attempting to stop container sweb.eval.projectlombok__lombok-3326.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:37:11,682 - INFO - Attempting to remove container sweb.eval.projectlombok__lombok-3326.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:37:14,982 - INFO - Container sweb.eval.projectlombok__lombok-3326.mini-v2-final-claude-4-5-haiku removed.

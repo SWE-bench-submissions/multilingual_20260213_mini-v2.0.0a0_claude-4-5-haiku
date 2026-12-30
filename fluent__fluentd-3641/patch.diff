@@ -1,0 +1,51 @@
+diff --git a/lib/fluent/rpc.rb b/lib/fluent/rpc.rb
+index 53b899ad..2f7ac760 100644
+--- a/lib/fluent/rpc.rb
++++ b/lib/fluent/rpc.rb
+@@ -20,9 +20,9 @@ module Fluent
+   module RPC
+     class Server
+       def initialize(endpoint, log)
+-        bind, port = endpoint.split(':')
++        bind, port = parse_endpoint(endpoint)
+         @bind = bind
+-        @port = port
++        @port = port.to_i
+         @log = log
+ 
+         @server = WEBrick::HTTPServer.new(
+@@ -89,6 +89,34 @@ module Fluent
+           @thread = nil
+         end
+       end
++
++      private
++
++      def parse_endpoint(endpoint)
++        if endpoint.start_with?('[')
++          # IPv6 format: [::]:port or [::1]:port or [2001:db8::1]:port
++          bracket_end = endpoint.index(']')
++          raise "Invalid IPv6 address format: #{endpoint}" unless bracket_end
++
++          bind = endpoint[1...bracket_end]  # Extract content between [ and ]
++
++          # Extract port after ]:
++          port_part = endpoint[(bracket_end + 1)..-1]
++          raise "Invalid IPv6 address format: #{endpoint}" unless port_part.start_with?(':')
++
++          port = port_part[1..-1]
++          [bind, port]
++        else
++          # IPv4 or hostname format
++          # Split by the last colon to separate address and port
++          last_colon = endpoint.rindex(':')
++          raise "Invalid endpoint format: #{endpoint}" unless last_colon
++
++          bind = endpoint[0...last_colon]
++          port = endpoint[(last_colon + 1)..-1]
++          [bind, port]
++        end
++      end
+     end
+   end
+ end

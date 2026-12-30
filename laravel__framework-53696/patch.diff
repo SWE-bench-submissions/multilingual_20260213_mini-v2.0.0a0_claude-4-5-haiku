@@ -1,0 +1,13 @@
+diff --git a/src/Illuminate/Database/Schema/Blueprint.php b/src/Illuminate/Database/Schema/Blueprint.php
+index a0311db8d7..af85e8553c 100755
+--- a/src/Illuminate/Database/Schema/Blueprint.php
++++ b/src/Illuminate/Database/Schema/Blueprint.php
+@@ -1038,7 +1038,7 @@ public function foreignIdFor($model, $column = null)
+ 
+         $column = $column ?: $model->getForeignKey();
+ 
+-        if ($model->getKeyType() === 'int' && $model->getIncrementing()) {
++        if (in_array($model->getKeyType(), ['int', 'bigint'])) {
+             return $this->foreignId($column)
+                 ->table($model->getTable())
+                 ->referencesModelColumn($model->getKeyName());

@@ -1,0 +1,33 @@
+diff --git a/src/PhpSpreadsheet/Style/NumberFormat/BaseFormatter.php b/src/PhpSpreadsheet/Style/NumberFormat/BaseFormatter.php
+index d6f373d07..9a4192058 100644
+--- a/src/PhpSpreadsheet/Style/NumberFormat/BaseFormatter.php
++++ b/src/PhpSpreadsheet/Style/NumberFormat/BaseFormatter.php
+@@ -16,8 +16,26 @@ abstract class BaseFormatter
+     {
+         $thousandsSeparator = StringHelper::getThousandsSeparator();
+         $decimalSeparator = StringHelper::getDecimalSeparator();
+-        if ($thousandsSeparator !== ',' || $decimalSeparator !== '.') {
+-            $value = str_replace(['.', ',', "\u{fffd}"], ["\u{fffd}", '.', ','], $value);
++
++        // The input from sprintf and PHP's string representation always uses '.' as decimal separator
++        // and potentially ',' as thousands separator. We need to convert these to the configured separators.
++        
++        // Use a placeholder to safely perform replacements without interference
++        $placeholder = "\u{fffd}";
++        
++        // Replace the decimal separator first (always '.' in the input)
++        if ($decimalSeparator !== '.') {
++            $value = str_replace('.', $placeholder, $value);
++        }
++        
++        // Replace the thousands separator (might be ',' in the input from number_format)
++        if ($thousandsSeparator !== ',') {
++            $value = str_replace(',', $thousandsSeparator, $value);
++        }
++        
++        // Finally, replace the placeholder with the decimal separator
++        if ($decimalSeparator !== '.') {
++            $value = str_replace($placeholder, $decimalSeparator, $value);
+         }
+ 
+         return $value;

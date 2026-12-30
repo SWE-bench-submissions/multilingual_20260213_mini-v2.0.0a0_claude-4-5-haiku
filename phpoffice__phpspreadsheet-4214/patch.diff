@@ -1,0 +1,96 @@
+diff --git a/src/PhpSpreadsheet/Calculation/MathTrig/Round.php b/src/PhpSpreadsheet/Calculation/MathTrig/Round.php
+index d2aa1c0b1..8e946068e 100644
+--- a/src/PhpSpreadsheet/Calculation/MathTrig/Round.php
++++ b/src/PhpSpreadsheet/Calculation/MathTrig/Round.php
+@@ -67,22 +67,35 @@ class Round
+             return 0.0;
+         }
+ 
+-        $digitsPlus1 = $digits + 1;
+-        if ($number < 0.0) {
+-            if ($digitsPlus1 < 0) {
+-                return round($number - 0.5 * 0.1 ** $digits, $digits, PHP_ROUND_HALF_DOWN);
++        $digits = (int) $digits;
++        if ($digits >= 0) {
++            $multiplier = 10 ** $digits;
++            if ($number >= 0) {
++                // Truncate down first to check if rounding is needed
++                $truncated = floor($number * $multiplier) / $multiplier;
++                // If the difference is very small, the number already matches the precision
++                if (abs($number - $truncated) < 1e-14 * max(abs($number), 1)) {
++                    return $truncated;
++                }
++                // Need to round up
++                return ceil($number * $multiplier) / $multiplier;
++            } else {
++                // For negative numbers: ceil towards zero truncates down
++                $truncated = ceil($number * $multiplier) / $multiplier;
++                if (abs($number - $truncated) < 1e-14 * max(abs($number), 1)) {
++                    return $truncated;
++                }
++                return floor($number * $multiplier) / $multiplier;
++            }
++        } else {
++            // digits < 0: round to nearest 10, 100, etc.
++            $divisor = 10 ** (-$digits);
++            if ($number >= 0) {
++                return ceil($number / $divisor) * $divisor;
++            } else {
++                return floor($number / $divisor) * $divisor;
+             }
+-            $result = sprintf("%.{$digitsPlus1}F", $number - 0.5 * 0.1 ** $digits);
+-
+-            return round((float) $result, $digits, PHP_ROUND_HALF_DOWN);
+-        }
+-
+-        if ($digitsPlus1 < 0) {
+-            return round($number + 0.5 * 0.1 ** $digits, $digits, PHP_ROUND_HALF_DOWN);
+         }
+-        $result = sprintf("%.{$digitsPlus1}F", $number + 0.5 * 0.1 ** $digits);
+-
+-        return round((float) $result, $digits, PHP_ROUND_HALF_DOWN);
+     }
+ 
+     /**
+@@ -114,23 +127,26 @@ class Round
+             return 0.0;
+         }
+ 
+-        $digitsPlus1 = $digits + 1;
+-        if ($number < 0.0) {
+-            if ($digitsPlus1 < 0) {
+-                return round($number + 0.5 * 0.1 ** $digits, $digits, PHP_ROUND_HALF_UP);
++        $digits = (int) $digits;
++        if ($digits >= 0) {
++            $multiplier = 10 ** $digits;
++            if ($number >= 0) {
++                // Use sprintf to normalize floating point representation
++                $normalized = (float) sprintf("%.14F", $number);
++                return floor($normalized * $multiplier) / $multiplier;
++            } else {
++                $normalized = (float) sprintf("%.14F", $number);
++                return ceil($normalized * $multiplier) / $multiplier;
++            }
++        } else {
++            // digits < 0: round to nearest 10, 100, etc.
++            $divisor = 10 ** (-$digits);
++            if ($number >= 0) {
++                return floor($number / $divisor) * $divisor;
++            } else {
++                return ceil($number / $divisor) * $divisor;
+             }
+-            $result = sprintf("%.{$digitsPlus1}F", $number + 0.5 * 0.1 ** $digits);
+-
+-            return round((float) $result, $digits, PHP_ROUND_HALF_UP);
+-        }
+-
+-        if ($digitsPlus1 < 0) {
+-            return round($number - 0.5 * 0.1 ** $digits, $digits, PHP_ROUND_HALF_UP);
+         }
+-
+-        $result = sprintf("%.{$digitsPlus1}F", $number - 0.5 * 0.1 ** $digits);
+-
+-        return round((float) $result, $digits, PHP_ROUND_HALF_UP);
+     }
+ 
+     /**

@@ -1,0 +1,75 @@
+2026-02-03 09:55:48,873 - INFO - Creating container for tokio-rs__tokio-4867...
+2026-02-03 09:55:52,357 - INFO - Container for tokio-rs__tokio-4867 created: 781cbc4996ed7b6f8667ec54a83e8fa9a84761decf6d37d697d6c9b583d63d32
+2026-02-03 09:55:53,014 - INFO - Container for tokio-rs__tokio-4867 started: 781cbc4996ed7b6f8667ec54a83e8fa9a84761decf6d37d697d6c9b583d63d32
+2026-02-03 09:55:53,014 - INFO - Intermediate patch for tokio-rs__tokio-4867 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__tokio-4867/patch.diff, now applying to container...
+2026-02-03 09:55:54,920 - INFO - >>>>> Applied Patch:
+Checking patch tokio/src/sync/broadcast.rs...
+Applied patch tokio/src/sync/broadcast.rs cleanly.
+
+2026-02-03 09:55:56,911 - INFO - Git diff before:
+diff --git a/tokio/src/sync/broadcast.rs b/tokio/src/sync/broadcast.rs
+index 69ede8f8..acd57b6e 100644
+--- a/tokio/src/sync/broadcast.rs
++++ b/tokio/src/sync/broadcast.rs
+@@ -786,12 +786,6 @@ impl<T> Receiver<T> {
+         if slot.pos != self.next {
+             let next_pos = slot.pos.wrapping_add(self.shared.buffer.len() as u64);
+ 
+-            // The receiver has read all current values in the channel and there
+-            // is no waiter to register
+-            if waiter.is_none() && next_pos == self.next {
+-                return Err(TryRecvError::Empty);
+-            }
+-
+             // Release the `slot` lock before attempting to acquire the `tail`
+             // lock. This is required because `send2` acquires the tail lock
+             // first followed by the slot lock. Acquiring the locks in reverse
+@@ -838,6 +832,11 @@ impl<T> Receiver<T> {
+                         }
+                     }
+ 
++                    // If the channel is closed and we're at the tail, return Closed
++                    // instead of Empty
++                    if tail.closed {
++                        return Err(TryRecvError::Closed);
++                    }
+                     return Err(TryRecvError::Empty);
+                 }
+2026-02-03 09:55:56,912 - INFO - Eval script for tokio-rs__tokio-4867 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__tokio-4867/eval.sh; copying to container...
+2026-02-03 09:56:35,352 - INFO - Test runtime: 38.40 seconds
+2026-02-03 09:56:35,353 - INFO - Test output for tokio-rs__tokio-4867 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__tokio-4867/test_output.txt
+2026-02-03 09:56:35,457 - INFO - Git diff after:
+diff --git a/tokio/src/sync/broadcast.rs b/tokio/src/sync/broadcast.rs
+index 69ede8f8..acd57b6e 100644
+--- a/tokio/src/sync/broadcast.rs
++++ b/tokio/src/sync/broadcast.rs
+@@ -786,12 +786,6 @@ impl<T> Receiver<T> {
+         if slot.pos != self.next {
+             let next_pos = slot.pos.wrapping_add(self.shared.buffer.len() as u64);
+ 
+-            // The receiver has read all current values in the channel and there
+-            // is no waiter to register
+-            if waiter.is_none() && next_pos == self.next {
+-                return Err(TryRecvError::Empty);
+-            }
+-
+             // Release the `slot` lock before attempting to acquire the `tail`
+             // lock. This is required because `send2` acquires the tail lock
+             // first followed by the slot lock. Acquiring the locks in reverse
+@@ -838,6 +832,11 @@ impl<T> Receiver<T> {
+                         }
+                     }
+ 
++                    // If the channel is closed and we're at the tail, return Closed
++                    // instead of Empty
++                    if tail.closed {
++                        return Err(TryRecvError::Closed);
++                    }
+                     return Err(TryRecvError::Empty);
+                 }
+2026-02-03 09:56:35,457 - INFO - Grading answer for tokio-rs__tokio-4867...
+2026-02-03 09:56:35,461 - INFO - report: {'tokio-rs__tokio-4867': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['resubscribe_to_closed_channel'], 'failure': []}, 'PASS_TO_PASS': {'success': ['drop_rx_while_values_remain', 'dropping_sender_does_not_overwrite', 'change_tasks', 'lagging_receiver_recovers_after_wrap_closed_1', 'lagging_receiver_recovers_after_wrap_closed_2', 'dropping_tx_notifies_rx', 'lagging_receiver_recovers_after_wrap_open', 'receiver_len_with_lagged', 'resubscribe_lagged', 'panic_in_clone', 'resubscribe_points_to_tail', 'lagging_rx', 'send_recv_bounded', 'send_slow_rx', 'send_two_recv', 'send_try_recv_bounded', 'single_capacity_recvs', 'send_two_recv_bounded', 'single_capacity_recvs_after_drop_1', 'single_capacity_recvs_after_drop_2', 'unconsumed_messages_are_dropped', 'send_no_rx'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for tokio-rs__tokio-4867: resolved: True
+2026-02-03 09:56:35,461 - INFO - Attempting to stop container sweb.eval.tokio-rs__tokio-4867.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:56:55,059 - INFO - Attempting to remove container sweb.eval.tokio-rs__tokio-4867.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:56:56,133 - INFO - Container sweb.eval.tokio-rs__tokio-4867.mini-v2-final-claude-4-5-haiku removed.

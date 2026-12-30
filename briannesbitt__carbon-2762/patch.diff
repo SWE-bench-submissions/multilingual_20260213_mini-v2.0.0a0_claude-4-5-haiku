@@ -1,0 +1,30 @@
+diff --git a/src/Carbon/CarbonInterval.php b/src/Carbon/CarbonInterval.php
+index e3ee01d1..f6503f3b 100644
+--- a/src/Carbon/CarbonInterval.php
++++ b/src/Carbon/CarbonInterval.php
+@@ -2729,11 +2729,20 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+             $next = $base->sub($this);
+         }
+ 
+-        $this->copyProperties(
+-            $next
+-                ->roundUnit($unit, $precision, $function)
+-                ->diffAsCarbonInterval($base)
+-        );
++        $diffResult = $next
++            ->roundUnit($unit, $precision, $function)
++            ->diffAsCarbonInterval($base);
++        
++        // If custom cascade factors don't include dayz but have hours, 
++        // we need to cascade days to hours manually after diff
++        $cascadeFactors = self::getCascadeFactors();
++        if (($diffResult->d || $diffResult->days) && !isset($cascadeFactors['dayz']) && isset($cascadeFactors['hour'])) {
++            $days = $diffResult->d ?: $diffResult->days;
++            $diffResult->h += $days * static::getHoursPerDay();
++            $diffResult->d = 0;
++        }
++        
++        $this->copyProperties($diffResult);
+ 
+         return $this->invert($inverted);
+     }

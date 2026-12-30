@@ -1,0 +1,110 @@
+diff --git a/crates/ruff_linter/src/rules/pycodestyle/rules/logical_lines/mod.rs b/crates/ruff_linter/src/rules/pycodestyle/rules/logical_lines/mod.rs
+index 9c4e1c0e5..f5a4488d5 100644
+--- a/crates/ruff_linter/src/rules/pycodestyle/rules/logical_lines/mod.rs
++++ b/crates/ruff_linter/src/rules/pycodestyle/rules/logical_lines/mod.rs
+@@ -524,40 +524,76 @@ impl DefinitionState {
+     }
+ 
+     fn visit_token_kind(&mut self, token_kind: TokenKind) {
+-        let type_params_state_mut = match self {
++        match self {
+             Self::InClass(type_params_state)
+-            | Self::InFunction(type_params_state)
+-            | Self::InTypeAlias(type_params_state) => type_params_state,
+-            Self::NotInDefinition => return,
+-        };
+-        match token_kind {
+-            TokenKind::Lpar if type_params_state_mut.before_type_params() => {
+-                *type_params_state_mut = TypeParamsState::TypeParamsEnded;
+-            }
+-            TokenKind::Lsqb => match type_params_state_mut {
+-                TypeParamsState::TypeParamsEnded => {}
+-                TypeParamsState::BeforeTypeParams => {
+-                    *type_params_state_mut = TypeParamsState::InTypeParams {
+-                        inner_square_brackets: 0,
+-                    };
++            | Self::InFunction(type_params_state) => {
++                match token_kind {
++                    TokenKind::Lpar if type_params_state.before_type_params() => {
++                        *type_params_state = TypeParamsState::TypeParamsEnded;
++                    }
++                    TokenKind::Lsqb => match type_params_state {
++                        TypeParamsState::TypeParamsEnded => {}
++                        TypeParamsState::BeforeTypeParams => {
++                            *type_params_state = TypeParamsState::InTypeParams {
++                                inner_square_brackets: 0,
++                            };
++                        }
++                        TypeParamsState::InTypeParams {
++                            inner_square_brackets,
++                        } => *inner_square_brackets += 1,
++                    },
++                    TokenKind::Rsqb => {
++                        if let TypeParamsState::InTypeParams {
++                            inner_square_brackets,
++                        } = type_params_state
++                        {
++                            if *inner_square_brackets == 0 {
++                                *type_params_state = TypeParamsState::TypeParamsEnded;
++                            } else {
++                                *inner_square_brackets -= 1;
++                            }
++                        }
++                    }
++                    _ => {}
+                 }
+-                TypeParamsState::InTypeParams {
+-                    inner_square_brackets,
+-                } => *inner_square_brackets += 1,
+-            },
+-            TokenKind::Rsqb => {
+-                if let TypeParamsState::InTypeParams {
+-                    inner_square_brackets,
+-                } = type_params_state_mut
+-                {
+-                    if *inner_square_brackets == 0 {
+-                        *type_params_state_mut = TypeParamsState::TypeParamsEnded;
+-                    } else {
+-                        *inner_square_brackets -= 1;
++            }
++            Self::InTypeAlias(type_params_state) => {
++                match token_kind {
++                    TokenKind::Equal if type_params_state.before_type_params() => {
++                        // For type aliases, the `=` marks the end of type parameters
++                        // e.g., `type T = ...` means no type parameters follow
++                        *type_params_state = TypeParamsState::TypeParamsEnded;
++                    }
++                    TokenKind::Lpar if type_params_state.before_type_params() => {
++                        *type_params_state = TypeParamsState::TypeParamsEnded;
+                     }
++                    TokenKind::Lsqb => match type_params_state {
++                        TypeParamsState::TypeParamsEnded => {}
++                        TypeParamsState::BeforeTypeParams => {
++                            *type_params_state = TypeParamsState::InTypeParams {
++                                inner_square_brackets: 0,
++                            };
++                        }
++                        TypeParamsState::InTypeParams {
++                            inner_square_brackets,
++                        } => *inner_square_brackets += 1,
++                    },
++                    TokenKind::Rsqb => {
++                        if let TypeParamsState::InTypeParams {
++                            inner_square_brackets,
++                        } = type_params_state
++                        {
++                            if *inner_square_brackets == 0 {
++                                *type_params_state = TypeParamsState::TypeParamsEnded;
++                            } else {
++                                *inner_square_brackets -= 1;
++                            }
++                        }
++                    }
++                    _ => {}
+                 }
+             }
+-            _ => {}
++            Self::NotInDefinition => return,
+         }
+     }
+ }

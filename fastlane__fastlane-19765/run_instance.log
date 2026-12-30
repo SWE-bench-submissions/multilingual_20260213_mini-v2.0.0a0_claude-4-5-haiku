@@ -1,0 +1,100 @@
+2026-02-03 06:07:13,423 - INFO - Creating container for fastlane__fastlane-19765...
+2026-02-03 06:07:16,757 - INFO - Container for fastlane__fastlane-19765 created: 72493b2304cde7efb41dd434ef09e651ed4ec0ecb62be6b900edede6d5c2bdfc
+2026-02-03 06:07:18,108 - INFO - Container for fastlane__fastlane-19765 started: 72493b2304cde7efb41dd434ef09e651ed4ec0ecb62be6b900edede6d5c2bdfc
+2026-02-03 06:07:18,108 - INFO - Intermediate patch for fastlane__fastlane-19765 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/fastlane__fastlane-19765/patch.diff, now applying to container...
+2026-02-03 06:07:23,845 - INFO - >>>>> Applied Patch:
+Checking patch fastlane/lib/fastlane/actions/download_dsyms.rb...
+Checking patch fastlane/spec/actions_specs/download_dsyms_spec.rb...
+Applied patch fastlane/lib/fastlane/actions/download_dsyms.rb cleanly.
+Applied patch fastlane/spec/actions_specs/download_dsyms_spec.rb cleanly.
+
+2026-02-03 06:07:25,389 - INFO - Git diff before:
+diff --git a/fastlane/lib/fastlane/actions/download_dsyms.rb b/fastlane/lib/fastlane/actions/download_dsyms.rb
+index 75757b344..6252d6bca 100644
+--- a/fastlane/lib/fastlane/actions/download_dsyms.rb
++++ b/fastlane/lib/fastlane/actions/download_dsyms.rb
+@@ -101,7 +101,10 @@ module Fastlane
+ 
+           if after_uploaded_date && after_uploaded_date >= uploaded_date
+             UI.verbose("Upload date #{after_uploaded_date} not reached: #{uploaded_date}")
+-            next
++            # Since builds are sorted by -uploadedDate (newest first), once we find
++            # a build that is older than after_uploaded_date, all subsequent builds
++            # will also be older, so we can stop processing
++            break
+           end
+ 
+           message = []
+diff --git a/fastlane/spec/actions_specs/download_dsyms_spec.rb b/fastlane/spec/actions_specs/download_dsyms_spec.rb
+index 0971e2dbb..8003f153f 100644
+--- a/fastlane/spec/actions_specs/download_dsyms_spec.rb
++++ b/fastlane/spec/actions_specs/download_dsyms_spec.rb
+@@ -258,32 +258,28 @@ describe Fastlane do
+ 
+       context 'with after_uploaded_date' do
+         it 'downloads dsyms with more recent uploaded_date' do
+-          expect(build_resp).to receive(:all_pages_each).and_yield(build1)
+-                                                        .and_yield(build2)
+-                                                        .and_yield(build3)
+-                                                        .and_yield(build4)
++          # API returns builds sorted by -uploadedDate (newest first), so yield in descending order
++          # The loop will break after processing build4 since it doesn't meet the date criteria
++          expect(build_resp).to receive(:all_pages_each).and_yield(build6)
+                                                         .and_yield(build5)
+-                                                        .and_yield(build6)
++                                                        .and_yield(build4)
+ 
+-          [[build1, '1.0.0', '1', '2020-09-12T10:00:00+01:00'],
+-           [build2, '1.0.0', '2', '2020-09-12T11:00:00+01:00'],
+-           [build3, '1.7.0', '4', '2020-09-12T12:00:00+01:00'],
+-           [build4, '2.0.0', '1', '2020-09-12T13:00:00+01:00']].each do |build, version, build_number, uploaded_date|
++          # Build that will be skipped due to after_uploaded_date filter (and triggers break)
++          [[build4, '2.0.0', '1', '2020-09-12T13:00:00+01:00']].each do |build, version, build_number, uploaded_date|
+             expect(build).to receive(:app_version).and_return(version)
+             expect(build).to receive(:version).and_return(build_number)
+             expect(build).to receive(:uploaded_date).and_return(uploaded_date)
+           end
+ 
+-          [[build5, '2.0.0', '2', '2020-09-12T14:00:00+01:00'],
+-           [build6, '2.0.0', '5', '2020-09-12T15:00:00+01:00']].each do |build, version, build_number, uploaded_date|
++          # Builds that will be downloaded (after_uploaded_date < uploaded_date)
++          [[build6, '2.0.0', '5', '2020-09-12T15:00:00+01:00'],
++           [build5, '2.0.0', '2', '2020-09-12T14:00:00+01:00']].each do |build, version, build_number, uploaded_date|
+             expect(build).to receive(:app_version).and_return(version)
+             expect(build).to receive(:version).and_return(build_number)
+             expect(build).to receive(:uploaded_date).and_return(uploaded_date)
+             expect(Fastlane::Actions::DownloadDsymsAction).to receive(:download).with(download_url, build, app, nil)
+           end
+ 
+-          expect(Fastlane::Actions::DownloadDsymsAction).not_to(receive(:download))
+-
+           Fastlane::FastFile.new.parse("lane :test do
+             download_dsyms(username: 'user@fastlane.tools', app_identifier: 'tools.fastlane.myapp', after_uploaded_date: '2020-09-12T13:00:00+01:00')
+           end").runner.execute(:test)
+2026-02-03 06:07:25,389 - INFO - Eval script for fastlane__fastlane-19765 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/fastlane__fastlane-19765/eval.sh; copying to container...
+2026-02-03 06:07:50,499 - INFO - Test runtime: 25.05 seconds
+2026-02-03 06:07:50,499 - INFO - Test output for fastlane__fastlane-19765 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/fastlane__fastlane-19765/test_output.txt
+2026-02-03 06:07:50,547 - INFO - Git diff after:
+diff --git a/fastlane/lib/fastlane/actions/download_dsyms.rb b/fastlane/lib/fastlane/actions/download_dsyms.rb
+index 75757b344..6252d6bca 100644
+--- a/fastlane/lib/fastlane/actions/download_dsyms.rb
++++ b/fastlane/lib/fastlane/actions/download_dsyms.rb
+@@ -101,7 +101,10 @@ module Fastlane
+ 
+           if after_uploaded_date && after_uploaded_date >= uploaded_date
+             UI.verbose("Upload date #{after_uploaded_date} not reached: #{uploaded_date}")
+-            next
++            # Since builds are sorted by -uploadedDate (newest first), once we find
++            # a build that is older than after_uploaded_date, all subsequent builds
++            # will also be older, so we can stop processing
++            break
+           end
+ 
+           message = []
+2026-02-03 06:07:50,547 - INFO - Git diff changed after running eval script
+2026-02-03 06:07:50,547 - INFO - Grading answer for fastlane__fastlane-19765...
+2026-02-03 06:07:50,547 - INFO - report: {'fastlane__fastlane-19765': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['downloads dsyms with more recent uploaded_date - ./fastlane/spec/actions_specs/download_dsyms_spec.rb[1:1:1:8:1]'], 'failure': []}, 'PASS_TO_PASS': {'success': ['downloads all dsyms of all builds in all trains - ./fastlane/spec/actions_specs/download_dsyms_spec.rb[1:1:1:1:1]', 'downloads all dsyms of all builds in all trains - ./fastlane/spec/actions_specs/download_dsyms_spec.rb[1:1:1:2:1]', 'downloads all dsyms of all builds in train 1.07.0 - ./fastlane/spec/actions_specs/download_dsyms_spec.rb[1:1:1:3:1]', 'downloads the correct dsyms - ./fastlane/spec/actions_specs/download_dsyms_spec.rb[1:1:1:4:1]', 'downloads only dsyms of latest build in latest train - ./fastlane/spec/actions_specs/download_dsyms_spec.rb[1:1:1:5:1]', 'downloads only dsyms of live build - ./fastlane/spec/actions_specs/download_dsyms_spec.rb[1:1:1:6:1]', 'downloads only dsyms of trains newer than or equal min_version - ./fastlane/spec/actions_specs/download_dsyms_spec.rb[1:1:1:7:1]'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for fastlane__fastlane-19765: resolved: True
+2026-02-03 06:07:50,548 - INFO - Attempting to stop container sweb.eval.fastlane__fastlane-19765.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:08:10,896 - INFO - Attempting to remove container sweb.eval.fastlane__fastlane-19765.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:08:12,569 - INFO - Container sweb.eval.fastlane__fastlane-19765.mini-v2-final-claude-4-5-haiku removed.

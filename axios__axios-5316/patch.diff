@@ -1,0 +1,27 @@
+diff --git a/lib/adapters/http.js b/lib/adapters/http.js
+index 2d9c5e1..4a8dd44 100755
+--- a/lib/adapters/http.js
++++ b/lib/adapters/http.js
+@@ -20,6 +20,7 @@ import AxiosHeaders from '../core/AxiosHeaders.js';
+ import AxiosTransformStream from '../helpers/AxiosTransformStream.js';
+ import EventEmitter from 'events';
+ import ZlibHeaderTransformStream from '../helpers/ZlibHeaderTransformStream.js';
++import FormDataPackage from 'form-data';
+ 
+ const zlibOptions = {
+   flush: zlib.constants.Z_SYNC_FLUSH,
+@@ -246,6 +247,14 @@ export default isHttpAdapterSupported && function httpAdapter(config) {
+     // support for https://www.npmjs.com/package/form-data api
+     if (utils.isFormData(data) && utils.isFunction(data.getHeaders)) {
+       headers.set(data.getHeaders());
++    } else if (utils.isFormData(data)) {
++      // Convert Node.js 18+ FormData to form-data package compatible format
++      const fd = new FormDataPackage();
++      for (const [key, value] of data) {
++        fd.append(key, value);
++      }
++      data = fd;
++      headers.set(fd.getHeaders());
+     } else if (data && !utils.isStream(data)) {
+       if (Buffer.isBuffer(data)) {
+         // Nothing to do...

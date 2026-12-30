@@ -1,0 +1,20 @@
+diff --git a/src/bin/bat/clap_app.rs b/src/bin/bat/clap_app.rs
+index f9e6cc2a..f2aa04e9 100644
+--- a/src/bin/bat/clap_app.rs
++++ b/src/bin/bat/clap_app.rs
+@@ -293,6 +293,7 @@ pub fn build_app(interactive_output: bool) -> ClapApp<'static, 'static> {
+             Arg::with_name("paging")
+                 .long("paging")
+                 .overrides_with("paging")
++                .overrides_with("no-paging")
+                 .takes_value(true)
+                 .value_name("when")
+                 .possible_values(&["auto", "never", "always"])
+@@ -312,6 +313,7 @@ pub fn build_app(interactive_output: bool) -> ClapApp<'static, 'static> {
+                 .long("no-paging")
+                 .alias("no-pager")
+                 .overrides_with("no-paging")
++                .overrides_with("paging")
+                 .hidden(true)
+                 .hidden_short_help(true)
+                 .help("Alias for '--paging=never'")

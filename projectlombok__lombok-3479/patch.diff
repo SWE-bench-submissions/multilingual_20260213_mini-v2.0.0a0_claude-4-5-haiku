@@ -1,0 +1,56 @@
+diff --git a/src/core/lombok/eclipse/handlers/HandleExtensionMethod.java b/src/core/lombok/eclipse/handlers/HandleExtensionMethod.java
+index b84018c6..f4382e67 100644
+--- a/src/core/lombok/eclipse/handlers/HandleExtensionMethod.java
++++ b/src/core/lombok/eclipse/handlers/HandleExtensionMethod.java
+@@ -22,6 +22,7 @@
+ package lombok.eclipse.handlers;
+ 
+ import static lombok.core.handlers.HandlerUtil.*;
++import static lombok.eclipse.Eclipse.*;
+ 
+ import java.util.List;
+ 
+@@ -53,7 +54,7 @@ public class HandleExtensionMethod extends EclipseAnnotationHandler<ExtensionMet
+ 				(ClassFileConstants.AccAnnotation)) != 0;
+ 		
+ 		if (typeDecl == null || notAClass) {
+-			annotationNode.addError("@ExtensionMethod is legal only on classes and enums and interfaces.");
++			annotationNode.addError("@ExtensionMethod is legal only on classes and enums and interfaces and records.");
+ 			return;
+ 		}
+ 		
+diff --git a/src/core/lombok/javac/handlers/HandleExtensionMethod.java b/src/core/lombok/javac/handlers/HandleExtensionMethod.java
+index cb797f9e..5b525dfe 100644
+--- a/src/core/lombok/javac/handlers/HandleExtensionMethod.java
++++ b/src/core/lombok/javac/handlers/HandleExtensionMethod.java
+@@ -73,10 +73,10 @@ public class HandleExtensionMethod extends JavacAnnotationHandler<ExtensionMetho
+ 		
+ 		deleteAnnotationIfNeccessary(annotationNode, ExtensionMethod.class);
+ 		JavacNode typeNode = annotationNode.up();
+-		boolean isClassOrEnumOrInterface = isClassOrEnumOrInterface(typeNode);
++		boolean isClassOrEnumOrInterface = isClassEnumInterfaceOrRecord(typeNode);
+ 		
+ 		if (!isClassOrEnumOrInterface) {
+-			annotationNode.addError("@ExtensionMethod can only be used on a class or an enum or an interface");
++			annotationNode.addError("@ExtensionMethod can only be used on a class or an enum or an interface or a record");
+ 			return;
+ 		}
+ 		
+diff --git a/src/core/lombok/javac/handlers/JavacHandlerUtil.java b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
+index 84f106be..03939341 100644
+--- a/src/core/lombok/javac/handlers/JavacHandlerUtil.java
++++ b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
+@@ -2125,6 +2125,13 @@ public class JavacHandlerUtil {
+ 	public static boolean isClassOrEnumOrInterface(JavacNode typeNode) {
+ 		return isClassAndDoesNotHaveFlags(typeNode, Flags.ANNOTATION | RECORD);
+ 	}
++
++	/**
++	 * Returns {@code true} if the provided node is a class, enum, interface, or record and not some other type declaration (so, not an annotation definition).
++	 */
++	public static boolean isClassEnumInterfaceOrRecord(JavacNode typeNode) {
++		return isClassAndDoesNotHaveFlags(typeNode, Flags.ANNOTATION);
++	}
+ 	
+ 	/**
+ 	 * Returns {@code true} if the provided node is an actual class, an enum or a record and not some other type declaration (so, not an annotation definition or interface).

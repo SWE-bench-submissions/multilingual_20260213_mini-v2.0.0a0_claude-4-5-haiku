@@ -1,0 +1,61 @@
+diff --git a/lib/rubocop/cop/style/redundant_parentheses.rb b/lib/rubocop/cop/style/redundant_parentheses.rb
+index ccf0a8030..ea97b4225 100644
+--- a/lib/rubocop/cop/style/redundant_parentheses.rb
++++ b/lib/rubocop/cop/style/redundant_parentheses.rb
+@@ -45,6 +45,7 @@ module RuboCop
+         def parens_allowed?(node)
+           empty_parentheses?(node) ||
+             first_arg_begins_with_hash_literal?(node) ||
++            method_call_with_block_and_chained_calls_in_argument?(node) ||
+             rescue?(node) ||
+             allowed_pin_operator?(node) ||
+             allowed_expression?(node)
+@@ -285,7 +286,19 @@ module RuboCop
+           recv&.int_type? && (parent = begin_node.parent) &&
+             parent.send_type? && (parent.method?(:-@) || parent.method?(:+@))
+         end
++
++        def method_call_with_block_and_chained_calls_in_argument?(node)
++          # Don't flag parentheses around expressions like:
++          # method(key: (something.map { ... }))
++          # method(key: (something.map { ... }.to_h.camelize))
++          # The parentheses are necessary to ensure correct evaluation order
++          # because without them, the block becomes the outermost construct
++          return false unless node.parent&.pair_type?
++
++          # Check if the begin node contains a block expression anywhere
++          node.each_descendant(:block).any?
++        end
+       end
+     end
+   end
+-end
++end
+\ No newline at end of file
+diff --git a/spec/rubocop/cop/style/redundant_parentheses_spec.rb b/spec/rubocop/cop/style/redundant_parentheses_spec.rb
+index b3d1710ff..ae2444c17 100644
+--- a/spec/rubocop/cop/style/redundant_parentheses_spec.rb
++++ b/spec/rubocop/cop/style/redundant_parentheses_spec.rb
+@@ -748,6 +748,22 @@ RSpec.describe RuboCop::Cop::Style::RedundantParentheses, :config do
+     end
+   end
+ 
++  it 'accepts parentheses around method call with block and chained calls as keyword argument' do
++    expect_no_offenses(<<~RUBY)
++      render json: (ExchangeRate.supported_rates.map do |k, v|
++        [k, v.select { |k, _v| %i[iso_code name symbol].include?(k) }.to_h]
++      end.to_h.camelize)
++    RUBY
++  end
++
++  it 'accepts parentheses around method call with block as keyword argument' do
++    expect_no_offenses(<<~RUBY)
++      render json: (ExchangeRate.supported_rates.map do |k, v|
++        [k, v]
++      end)
++    RUBY
++  end
++
+   it 'accepts parentheses around the error passed to rescue' do
+     expect_no_offenses(<<~RUBY)
+       begin

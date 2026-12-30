@@ -1,0 +1,312 @@
+2026-02-03 06:36:53,562 - INFO - Creating container for projectlombok__lombok-3371...
+2026-02-03 06:36:54,226 - INFO - Container for projectlombok__lombok-3371 created: d2c07d7b216042a3f84d26de1fd3510a490841e9c707e29c23be5dd9b473e0ae
+2026-02-03 06:36:54,372 - INFO - Container for projectlombok__lombok-3371 started: d2c07d7b216042a3f84d26de1fd3510a490841e9c707e29c23be5dd9b473e0ae
+2026-02-03 06:36:54,372 - INFO - Intermediate patch for projectlombok__lombok-3371 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3371/patch.diff, now applying to container...
+2026-02-03 06:36:54,479 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:11: trailing whitespace.
+		
+/tmp/patch.diff:26: trailing whitespace.
+		
+/tmp/patch.diff:69: trailing whitespace.
+		
+/tmp/patch.diff:72: trailing whitespace.
+		
+/tmp/patch.diff:85: trailing whitespace.
+		
+Checking patch src/core/lombok/eclipse/handlers/HandleNonNull.java...
+Checking patch src/core/lombok/javac/handlers/HandleNonNull.java...
+Applied patch src/core/lombok/eclipse/handlers/HandleNonNull.java cleanly.
+Applied patch src/core/lombok/javac/handlers/HandleNonNull.java cleanly.
+warning: 5 lines add whitespace errors.
+
+2026-02-03 06:36:54,654 - INFO - Git diff before:
+diff --git a/buildScripts/tests.ant.xml b/buildScripts/tests.ant.xml
+index 140983bc..bf24f4eb 100644
+--- a/buildScripts/tests.ant.xml
++++ b/buildScripts/tests.ant.xml
+@@ -294,4 +294,16 @@ This buildfile is part of projectlombok.org. It takes care of compiling and runn
+ 	
+ 	<target name="test" depends="test.javacCurrent, test.eclipse-202212" description="runs the tests against the default JVM, javac, and eclipse" />
+ 	<target name="test.broad" depends="test.javac8, test.javac17, test.javac20, test.eclipse-oxygen, test.eclipse-202212, test.eclipse-202006-jdk8" description="runs the tests against the default JVM, javac, and eclipse" />
++<target name="test.instance" depends="test.compile, test.formatter.compile" description="Runs test cases for the swe-bench instance">
++      <junit printsummary="yes" fork="true" forkmode="once" haltonfailure="no">
++        <formatter classname="lombok.ant.SimpleTestFormatter" usefile="false" unless="tests.quiet" />
++        <classpath location="build/ant" />
++        <classpath refid="cp.test" />
++        <classpath refid="cp.stripe" />
++        <classpath refid="packing.basedirs.path" />
++        <classpath location="build/tests" />
++        <classpath location="build/teststubs" />
++        <test name="lombok.transform.TestWithDelombok" />
++      </junit>
++    </target>
+ </project>
+diff --git a/src/core/lombok/eclipse/handlers/HandleNonNull.java b/src/core/lombok/eclipse/handlers/HandleNonNull.java
+index 365eef33..9a12476a 100644
+--- a/src/core/lombok/eclipse/handlers/HandleNonNull.java
++++ b/src/core/lombok/eclipse/handlers/HandleNonNull.java
+@@ -251,16 +251,32 @@ public class HandleNonNull extends EclipseAnnotationHandler<NonNull> {
+ 	private void handle0(Annotation ast, EclipseNode annotationNode, boolean force) {
+ 		handleFlagUsage(annotationNode, ConfigurationKeys.NON_NULL_FLAG_USAGE, "@NonNull");
+ 		
++		EclipseNode fieldNode = null;
++		EclipseNode typeNode = null;
++		
++		// Check if this is a direct FIELD annotation
+ 		if (annotationNode.up().getKind() == Kind.FIELD) {
++			fieldNode = annotationNode.up();
++			typeNode = fieldNode.up();
++		}
++		// Check if this is a TYPE_USE annotation on a field type (e.g., byte @NonNull[] bytes)
++		else if (annotationNode.up().getKind() == Kind.TYPE_USE) {
++			EclipseNode typeRefNode = annotationNode.directUp();
++			EclipseNode possibleFieldNode = typeRefNode.directUp();
++			if (possibleFieldNode != null && possibleFieldNode.getKind() == Kind.FIELD) {
++				fieldNode = possibleFieldNode;
++				typeNode = fieldNode.up();
++			}
++		}
++		
++		if (fieldNode != null) {
+ 			// This is meaningless unless the field is used to generate a method (@Setter, @RequiredArgsConstructor, etc),
+ 			// but in that case those handlers will take care of it. However, we DO check if the annotation is applied to
+ 			// a primitive, because those handlers trigger on any annotation named @NonNull and we only want the warning
+ 			// behaviour on _OUR_ 'lombok.NonNull'.
+-			EclipseNode fieldNode = annotationNode.up();
+-			EclipseNode typeNode = fieldNode.up();
+ 			
+ 			try {
+-				if (isPrimitive(((AbstractVariableDeclaration) annotationNode.up().get()).type)) {
++				if (isPrimitive(((AbstractVariableDeclaration) fieldNode.get()).type)) {
+ 					annotationNode.addWarning("@NonNull is meaningless on a primitive.");
+ 					return;
+ 				}
+@@ -288,16 +304,16 @@ public class HandleNonNull extends EclipseAnnotationHandler<NonNull> {
+ 			paramNode = annotationNode.up();
+ 			break;
+ 		case TYPE_USE:
+-			EclipseNode typeNode = annotationNode.directUp();
++			EclipseNode typeRefNode = annotationNode.directUp();
+ 			boolean ok = false;
+-			ASTNode astNode = typeNode.get();
++			ASTNode astNode = typeRefNode.get();
+ 			if (astNode instanceof TypeReference) {
+ 				Annotation[] anns = EclipseAST.getTopLevelTypeReferenceAnnotations((TypeReference) astNode);
+ 				if (anns == null) return;
+ 				for (Annotation ann : anns) if (ast == ann) ok = true;
+ 			}
+ 			if (!ok) return;
+-			paramNode = typeNode.directUp();
++			paramNode = typeRefNode.directUp();
+ 			break;
+ 		default:
+ 			return;
+diff --git a/src/core/lombok/javac/handlers/HandleNonNull.java b/src/core/lombok/javac/handlers/HandleNonNull.java
+index 271bedbb..461e1bee 100644
+--- a/src/core/lombok/javac/handlers/HandleNonNull.java
++++ b/src/core/lombok/javac/handlers/HandleNonNull.java
+@@ -218,25 +218,42 @@ public class HandleNonNull extends JavacAnnotationHandler<NonNull> {
+ 	
+ 	@Override public void handle(AnnotationValues<NonNull> annotation, JCAnnotation ast, JavacNode annotationNode) {
+ 		handleFlagUsage(annotationNode, ConfigurationKeys.NON_NULL_FLAG_USAGE, "@NonNull");
++		
++		JavacNode fieldNode = null;
++		JavacNode typeNodeParent = null;
++		
++		// Check if this is a direct FIELD annotation
+ 		if (annotationNode.up().getKind() == Kind.FIELD) {
++			fieldNode = annotationNode.up();
++		}
++		// Check if this is a TYPE_USE annotation on a field type (e.g., byte @NonNull[] bytes)
++		else if (annotationNode.up().getKind() == Kind.TYPE_USE) {
++			JavacNode typeNode = annotationNode.directUp();
++			typeNodeParent = typeNode.directUp();
++			if (typeNodeParent != null && typeNodeParent.getKind() == Kind.FIELD) {
++				fieldNode = typeNodeParent;
++			}
++		}
++		
++		if (fieldNode != null) {
+ 			// This is meaningless unless the field is used to generate a method (@Setter, @RequiredArgsConstructor, etc),
+ 			// but in that case those handlers will take care of it. However, we DO check if the annotation is applied to
+ 			// a primitive, because those handlers trigger on any annotation named @NonNull and we only want the warning
+ 			// behaviour on _OUR_ 'lombok.NonNull'.
+ 			
+ 			try {
+-				if (isPrimitive(((JCVariableDecl) annotationNode.up().get()).vartype)) {
++				if (isPrimitive(((JCVariableDecl) fieldNode.get()).vartype)) {
+ 					annotationNode.addWarning("@NonNull is meaningless on a primitive.");
+ 				}
+ 			} catch (Exception ignore) {}
+ 			
+-			JCVariableDecl fDecl = (JCVariableDecl) annotationNode.up().get();
++			JCVariableDecl fDecl = (JCVariableDecl) fieldNode.get();
+ 			if ((fDecl.mods.flags & RECORD) != 0) {
+ 				// well, these kinda double as parameters (of the compact constructor), so we do some work here.
+ 				
+-				List<JCMethodDecl> compactConstructors = addCompactConstructorIfNeeded(annotationNode.up().up(), annotationNode);
++				List<JCMethodDecl> compactConstructors = addCompactConstructorIfNeeded(fieldNode.up(), annotationNode);
+ 				for (JCMethodDecl ctr : compactConstructors) {
+-					addNullCheckIfNeeded(ctr, annotationNode.up(), annotationNode);
++					addNullCheckIfNeeded(ctr, fieldNode, annotationNode);
+ 				}
+ 			}
+ 			return;
+@@ -278,7 +295,6 @@ public class HandleNonNull extends JavacAnnotationHandler<NonNull> {
+ 		
+ 		addNullCheckIfNeeded(declaration, paramNode, annotationNode);
+ 	}
+-	
+ 	public boolean isNullCheck(JCStatement stat) {
+ 		return returnVarNameIfNullCheck(stat) != null;
+ 	}
+2026-02-03 06:36:54,655 - INFO - Eval script for projectlombok__lombok-3371 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3371/eval.sh; copying to container...
+2026-02-03 06:37:24,876 - INFO - Test runtime: 30.16 seconds
+2026-02-03 06:37:24,876 - INFO - Test output for projectlombok__lombok-3371 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3371/test_output.txt
+2026-02-03 06:37:24,929 - INFO - Git diff after:
+diff --git a/buildScripts/tests.ant.xml b/buildScripts/tests.ant.xml
+index 140983bc..bf24f4eb 100644
+--- a/buildScripts/tests.ant.xml
++++ b/buildScripts/tests.ant.xml
+@@ -294,4 +294,16 @@ This buildfile is part of projectlombok.org. It takes care of compiling and runn
+ 	
+ 	<target name="test" depends="test.javacCurrent, test.eclipse-202212" description="runs the tests against the default JVM, javac, and eclipse" />
+ 	<target name="test.broad" depends="test.javac8, test.javac17, test.javac20, test.eclipse-oxygen, test.eclipse-202212, test.eclipse-202006-jdk8" description="runs the tests against the default JVM, javac, and eclipse" />
++<target name="test.instance" depends="test.compile, test.formatter.compile" description="Runs test cases for the swe-bench instance">
++      <junit printsummary="yes" fork="true" forkmode="once" haltonfailure="no">
++        <formatter classname="lombok.ant.SimpleTestFormatter" usefile="false" unless="tests.quiet" />
++        <classpath location="build/ant" />
++        <classpath refid="cp.test" />
++        <classpath refid="cp.stripe" />
++        <classpath refid="packing.basedirs.path" />
++        <classpath location="build/tests" />
++        <classpath location="build/teststubs" />
++        <test name="lombok.transform.TestWithDelombok" />
++      </junit>
++    </target>
+ </project>
+diff --git a/src/core/lombok/eclipse/handlers/HandleNonNull.java b/src/core/lombok/eclipse/handlers/HandleNonNull.java
+index 365eef33..9a12476a 100644
+--- a/src/core/lombok/eclipse/handlers/HandleNonNull.java
++++ b/src/core/lombok/eclipse/handlers/HandleNonNull.java
+@@ -251,16 +251,32 @@ public class HandleNonNull extends EclipseAnnotationHandler<NonNull> {
+ 	private void handle0(Annotation ast, EclipseNode annotationNode, boolean force) {
+ 		handleFlagUsage(annotationNode, ConfigurationKeys.NON_NULL_FLAG_USAGE, "@NonNull");
+ 		
++		EclipseNode fieldNode = null;
++		EclipseNode typeNode = null;
++		
++		// Check if this is a direct FIELD annotation
+ 		if (annotationNode.up().getKind() == Kind.FIELD) {
++			fieldNode = annotationNode.up();
++			typeNode = fieldNode.up();
++		}
++		// Check if this is a TYPE_USE annotation on a field type (e.g., byte @NonNull[] bytes)
++		else if (annotationNode.up().getKind() == Kind.TYPE_USE) {
++			EclipseNode typeRefNode = annotationNode.directUp();
++			EclipseNode possibleFieldNode = typeRefNode.directUp();
++			if (possibleFieldNode != null && possibleFieldNode.getKind() == Kind.FIELD) {
++				fieldNode = possibleFieldNode;
++				typeNode = fieldNode.up();
++			}
++		}
++		
++		if (fieldNode != null) {
+ 			// This is meaningless unless the field is used to generate a method (@Setter, @RequiredArgsConstructor, etc),
+ 			// but in that case those handlers will take care of it. However, we DO check if the annotation is applied to
+ 			// a primitive, because those handlers trigger on any annotation named @NonNull and we only want the warning
+ 			// behaviour on _OUR_ 'lombok.NonNull'.
+-			EclipseNode fieldNode = annotationNode.up();
+-			EclipseNode typeNode = fieldNode.up();
+ 			
+ 			try {
+-				if (isPrimitive(((AbstractVariableDeclaration) annotationNode.up().get()).type)) {
++				if (isPrimitive(((AbstractVariableDeclaration) fieldNode.get()).type)) {
+ 					annotationNode.addWarning("@NonNull is meaningless on a primitive.");
+ 					return;
+ 				}
+@@ -288,16 +304,16 @@ public class HandleNonNull extends EclipseAnnotationHandler<NonNull> {
+ 			paramNode = annotationNode.up();
+ 			break;
+ 		case TYPE_USE:
+-			EclipseNode typeNode = annotationNode.directUp();
++			EclipseNode typeRefNode = annotationNode.directUp();
+ 			boolean ok = false;
+-			ASTNode astNode = typeNode.get();
++			ASTNode astNode = typeRefNode.get();
+ 			if (astNode instanceof TypeReference) {
+ 				Annotation[] anns = EclipseAST.getTopLevelTypeReferenceAnnotations((TypeReference) astNode);
+ 				if (anns == null) return;
+ 				for (Annotation ann : anns) if (ast == ann) ok = true;
+ 			}
+ 			if (!ok) return;
+-			paramNode = typeNode.directUp();
++			paramNode = typeRefNode.directUp();
+ 			break;
+ 		default:
+ 			return;
+diff --git a/src/core/lombok/javac/handlers/HandleNonNull.java b/src/core/lombok/javac/handlers/HandleNonNull.java
+index 271bedbb..461e1bee 100644
+--- a/src/core/lombok/javac/handlers/HandleNonNull.java
++++ b/src/core/lombok/javac/handlers/HandleNonNull.java
+@@ -218,25 +218,42 @@ public class HandleNonNull extends JavacAnnotationHandler<NonNull> {
+ 	
+ 	@Override public void handle(AnnotationValues<NonNull> annotation, JCAnnotation ast, JavacNode annotationNode) {
+ 		handleFlagUsage(annotationNode, ConfigurationKeys.NON_NULL_FLAG_USAGE, "@NonNull");
++		
++		JavacNode fieldNode = null;
++		JavacNode typeNodeParent = null;
++		
++		// Check if this is a direct FIELD annotation
+ 		if (annotationNode.up().getKind() == Kind.FIELD) {
++			fieldNode = annotationNode.up();
++		}
++		// Check if this is a TYPE_USE annotation on a field type (e.g., byte @NonNull[] bytes)
++		else if (annotationNode.up().getKind() == Kind.TYPE_USE) {
++			JavacNode typeNode = annotationNode.directUp();
++			typeNodeParent = typeNode.directUp();
++			if (typeNodeParent != null && typeNodeParent.getKind() == Kind.FIELD) {
++				fieldNode = typeNodeParent;
++			}
++		}
++		
++		if (fieldNode != null) {
+ 			// This is meaningless unless the field is used to generate a method (@Setter, @RequiredArgsConstructor, etc),
+ 			// but in that case those handlers will take care of it. However, we DO check if the annotation is applied to
+ 			// a primitive, because those handlers trigger on any annotation named @NonNull and we only want the warning
+ 			// behaviour on _OUR_ 'lombok.NonNull'.
+ 			
+ 			try {
+-				if (isPrimitive(((JCVariableDecl) annotationNode.up().get()).vartype)) {
++				if (isPrimitive(((JCVariableDecl) fieldNode.get()).vartype)) {
+ 					annotationNode.addWarning("@NonNull is meaningless on a primitive.");
+ 				}
+ 			} catch (Exception ignore) {}
+ 			
+-			JCVariableDecl fDecl = (JCVariableDecl) annotationNode.up().get();
++			JCVariableDecl fDecl = (JCVariableDecl) fieldNode.get();
+ 			if ((fDecl.mods.flags & RECORD) != 0) {
+ 				// well, these kinda double as parameters (of the compact constructor), so we do some work here.
+ 				
+-				List<JCMethodDecl> compactConstructors = addCompactConstructorIfNeeded(annotationNode.up().up(), annotationNode);
++				List<JCMethodDecl> compactConstructors = addCompactConstructorIfNeeded(fieldNode.up(), annotationNode);
+ 				for (JCMethodDecl ctr : compactConstructors) {
+-					addNullCheckIfNeeded(ctr, annotationNode.up(), annotationNode);
++					addNullCheckIfNeeded(ctr, fieldNode, annotationNode);
+ 				}
+ 			}
+ 			return;
+@@ -278,7 +295,6 @@ public class HandleNonNull extends JavacAnnotationHandler<NonNull> {
+ 		
+ 		addNullCheckIfNeeded(declaration, paramNode, annotationNode);
+ 	}
+-	
+ 	public boolean isNullCheck(JCStatement stat) {
+ 		return returnVarNameIfNullCheck(stat) != null;
+ 	}
+2026-02-03 06:37:24,929 - INFO - Grading answer for projectlombok__lombok-3371...
+2026-02-03 06:37:24,930 - INFO - report: {'projectlombok__lombok-3371': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['javac-NonNullOnRecordTypeUse.java(lombok.transform.TestWithDelombok)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['javac-NonNullOnRecordSimple.java(lombok.transform.TestWithDelombok)', 'javac-NonNullOnRecordExistingSetter.java(lombok.transform.TestWithDelombok)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for projectlombok__lombok-3371: resolved: True
+2026-02-03 06:37:24,931 - INFO - Attempting to stop container sweb.eval.projectlombok__lombok-3371.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:37:43,268 - INFO - Attempting to remove container sweb.eval.projectlombok__lombok-3371.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:37:43,909 - INFO - Container sweb.eval.projectlombok__lombok-3371.mini-v2-final-claude-4-5-haiku removed.

@@ -1,0 +1,126 @@
+diff --git a/src/printer.rs b/src/printer.rs
+index cb80edc4..771be231 100644
+--- a/src/printer.rs
++++ b/src/printer.rs
+@@ -287,6 +287,98 @@ impl<'a> InteractivePrinter<'a> {
+         }
+     }
+ 
++    fn get_string_width(&self, s: &str) -> usize {
++        s.chars().fold(0, |width, c| {
++            width + c.width().unwrap_or(0)
++        })
++    }
++
++    fn print_header_filename_wrapped(
++        &mut self,
++        handle: &mut OutputHandle,
++        prefix: &str,
++        filename: &str,
++        suffix: &str,
++    ) -> Result<()> {
++        // Calculate available width for header content
++        // This accounts for the indentation (panel_width) and grid character (if enabled)
++        let indent_width = if self.config.style_components.grid() {
++            self.panel_width + 2  // panel_width + "│ "
++        } else {
++            self.panel_width
++        };
++        let available_width = self.config.term_width.saturating_sub(indent_width);
++
++        let prefix_width = self.get_string_width(prefix);
++        let filename_width = self.get_string_width(filename);
++        let suffix_width = self.get_string_width(suffix);
++
++        // Check if everything fits on one line
++        if prefix_width + filename_width + suffix_width <= available_width {
++            write!(handle, "{}", prefix)?;
++            write!(handle, "{}", self.colors.header_value.paint(filename))?;
++            writeln!(handle, "{}", suffix)?;
++            return Ok(());
++        }
++
++        // Need to wrap the filename across multiple lines
++        // First, calculate how much space is available on the first line for the filename
++        let first_line_available = available_width.saturating_sub(prefix_width + suffix_width);
++        
++        // Split filename into lines based on available width
++        let filename_chars: Vec<char> = filename.chars().collect();
++        let mut current_pos = 0;
++        let mut is_first_line = true;
++
++        while current_pos < filename_chars.len() {
++            let max_width = if is_first_line {
++                first_line_available
++            } else {
++                available_width
++            };
++
++            // Find how many characters fit in the current line
++            let mut line_end = current_pos;
++            let mut current_width = 0;
++            
++            while line_end < filename_chars.len() {
++                let char_width = filename_chars[line_end].width().unwrap_or(0);
++                if current_width + char_width > max_width {
++                    break;
++                }
++                current_width += char_width;
++                line_end += 1;
++            }
++
++            // Handle the case where no character fits (e.g., very wide characters)
++            if line_end == current_pos {
++                line_end = current_pos + 1;
++            }
++
++            let line_text: String = filename_chars[current_pos..line_end].iter().collect();
++
++            if is_first_line {
++                // First line: print prefix, filename part, and suffix
++                let is_last_line = line_end >= filename_chars.len();
++                write!(handle, "{}", prefix)?;
++                write!(handle, "{}", self.colors.header_value.paint(&line_text))?;
++                writeln!(handle, "{}", if is_last_line { suffix } else { "" })?;
++                is_first_line = false;
++            } else {
++                // Subsequent lines: print indentation, then filename part
++                self.print_header_component_indent(handle)?;
++                let is_last_line = line_end >= filename_chars.len();
++                write!(handle, "{}", self.colors.header_value.paint(&line_text))?;
++                writeln!(handle, "{}", if is_last_line { suffix } else { "" })?;
++            }
++
++            current_pos = line_end;
++        }
++
++        Ok(())
++    }
++
++
+     fn print_header_component_indent(&mut self, handle: &mut OutputHandle) -> Result<()> {
+         if self.config.style_components.grid() {
+             write!(
+@@ -381,16 +473,14 @@ impl<'a> Printer for InteractivePrinter<'a> {
+             self.print_header_component_indent(handle)?;
+ 
+             match component {
+-                StyleComponent::HeaderFilename => writeln!(
+-                    handle,
+-                    "{}{}{}",
+-                    description
++                StyleComponent::HeaderFilename => {
++                    let prefix = description
+                         .kind()
+                         .map(|kind| format!("{}: ", kind))
+-                        .unwrap_or_else(|| "".into()),
+-                    self.colors.header_value.paint(description.title()),
+-                    mode
+-                ),
++                        .unwrap_or_else(|| "".into());
++                    self.print_header_filename_wrapped(handle, &prefix, description.title(), mode)?;
++                    Ok(())
++                }
+ 
+                 StyleComponent::HeaderFilesize => {
+                     let bsize = metadata

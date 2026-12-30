@@ -1,0 +1,58 @@
+diff --git a/binding/multipart_form_mapping.go b/binding/multipart_form_mapping.go
+index 4ebe832..c1d1067 100644
+--- a/binding/multipart_form_mapping.go
++++ b/binding/multipart_form_mapping.go
+@@ -23,12 +23,53 @@ var (
+ 	ErrMultiFileHeaderLenInvalid = errors.New("unsupported len of array for []*multipart.FileHeader")
+ )
+ 
++var fileHeaderType = reflect.TypeOf((*multipart.FileHeader)(nil)).Elem()
++
++// isFileType checks if the value type is a file-related type
++func isFileType(value reflect.Value) bool {
++	return isFileTypeOf(value.Type())
++}
++
++// isFileTypeOf checks if the given type is a file-related type
++func isFileTypeOf(valueType reflect.Type) bool {
++	if valueType == nil {
++		return false
++	}
++
++	// Check for *multipart.FileHeader
++	if valueType == reflect.PtrTo(fileHeaderType) {
++		return true
++	}
++
++	// Check for multipart.FileHeader
++	if valueType == fileHeaderType {
++		return true
++	}
++
++	// Check for []*multipart.FileHeader or []multipart.FileHeader or [N]*multipart.FileHeader or [N]multipart.FileHeader
++	switch valueType.Kind() {
++	case reflect.Slice, reflect.Array:
++		elemType := valueType.Elem()
++		if elemType == fileHeaderType || elemType == reflect.PtrTo(fileHeaderType) {
++			return true
++		}
++	}
++
++	return false
++}
++
+ // TrySet tries to set a value by the multipart request with the binding a form file
+ func (r *multipartRequest) TrySet(value reflect.Value, field reflect.StructField, key string, opt setOptions) (bool, error) {
+ 	if files := r.MultipartForm.File[key]; len(files) != 0 {
+ 		return setByMultipartFormFile(value, field, files)
+ 	}
+ 
++	// If the field is a file-related type and no files are provided, return false
++	// This allows optional file fields to remain unset (at their zero value)
++	if isFileType(value) {
++		return false, nil
++	}
++
+ 	return setByForm(value, field, r.MultipartForm.Value, key, opt)
+ }
+ 

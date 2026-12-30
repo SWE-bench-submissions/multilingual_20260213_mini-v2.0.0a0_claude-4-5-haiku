@@ -1,0 +1,68 @@
+diff --git a/lib/fluent/config/yaml_parser/loader.rb b/lib/fluent/config/yaml_parser/loader.rb
+index 22f32885..74ecae30 100644
+--- a/lib/fluent/config/yaml_parser/loader.rb
++++ b/lib/fluent/config/yaml_parser/loader.rb
+@@ -29,6 +29,7 @@ module Fluent
+         FLUENT_JSON_TAG = 'tag:fluent/json'.freeze
+         FLUENT_STR_TAG = 'tag:fluent/s'.freeze
+         SHOVEL = '<<'.freeze
++        GLOB_PATTERN = /[\*\?\[\{]/.freeze
+ 
+         def initialize(context = Kernel.binding)
+           @context = context
+@@ -44,7 +45,7 @@ module Fluent
+           visitor = Visitor.new(scanner, class_loader)
+ 
+           visitor._register_domain(INCLUDE_TAG) do |_, val|
+-            load(path.parent.join(val))
++            load_include(path.parent.join(val))
+           end
+ 
+           visitor._register_domain(FLUENT_JSON_TAG) do |_, val|
+@@ -60,6 +61,46 @@ module Fluent
+           end
+         end
+ 
++        private
++
++        # @param [Pathname] path
++        # @return [Hash, Array]
++        def load_include(path)
++          path_str = path.to_s
++
++          # Check if path contains glob pattern
++          if path_str.match?(GLOB_PATTERN)
++            # Expand glob pattern
++            expanded_paths = Dir.glob(path_str).sort
++            
++            if expanded_paths.empty?
++              raise Errno::ENOENT, "No files matching glob pattern: #{path_str}"
++            end
++
++            # Load all matching files and merge results
++            if expanded_paths.size == 1
++              load(Pathname.new(expanded_paths.first))
++            else
++              # Load all files and merge them
++              merged_result = nil
++              expanded_paths.each do |file_path|
++                result = load(Pathname.new(file_path))
++                if merged_result.nil?
++                  merged_result = result
++                elsif merged_result.is_a?(Array) && result.is_a?(Array)
++                  merged_result.concat(result)
++                elsif merged_result.is_a?(Hash) && result.is_a?(Hash)
++                  merged_result.merge!(result)
++                end
++              end
++              merged_result
++            end
++          else
++            # No glob pattern, load normally
++            load(path)
++          end
++        end
++
+         class Visitor < Psych::Visitors::ToRuby
+           def initialize(scanner, class_loader)
+             super(scanner, class_loader)

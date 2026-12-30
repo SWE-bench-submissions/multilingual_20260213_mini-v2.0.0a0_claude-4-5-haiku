@@ -1,0 +1,96 @@
+2026-02-03 05:54:29,794 - INFO - Creating container for briannesbitt__carbon-2665...
+2026-02-03 05:54:39,041 - INFO - Container for briannesbitt__carbon-2665 created: bafb8e24369524a7ab0eaab0160aa454bdcb76f4e2057fc877c3564ed859d36a
+2026-02-03 05:54:39,824 - INFO - Container for briannesbitt__carbon-2665 started: bafb8e24369524a7ab0eaab0160aa454bdcb76f4e2057fc877c3564ed859d36a
+2026-02-03 05:54:39,824 - INFO - Intermediate patch for briannesbitt__carbon-2665 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/briannesbitt__carbon-2665/patch.diff, now applying to container...
+2026-02-03 05:54:40,678 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:22: trailing whitespace.
+        
+/tmp/patch.diff:33: trailing whitespace.
+        
+Checking patch src/Carbon/Traits/Rounding.php...
+Applied patch src/Carbon/Traits/Rounding.php cleanly.
+warning: 2 lines add whitespace errors.
+
+2026-02-03 05:54:41,033 - INFO - Git diff before:
+diff --git a/src/Carbon/Traits/Rounding.php b/src/Carbon/Traits/Rounding.php
+index c991a9b0..f59c8a32 100644
+--- a/src/Carbon/Traits/Rounding.php
++++ b/src/Carbon/Traits/Rounding.php
+@@ -79,10 +79,12 @@ trait Rounding
+         $arguments = null;
+         $factor = $this->year < 0 ? -1 : 1;
+         $changes = [];
++        $initialArgument = null;
+ 
+         foreach ($ranges as $unit => [$minimum, $maximum]) {
+             if ($normalizedUnit === $unit) {
+                 $arguments = [$this->$unit, $minimum];
++                $initialArgument = $this->$unit;
+                 $fraction = $precision - floor($precision);
+                 $found = true;
+ 
+@@ -108,6 +110,18 @@ trait Rounding
+         }
+ 
+         [$value, $minimum] = $arguments;
++        
++        // Prevent floating-point errors from pushing the accumulated value past the next integer
++        // when using floor(). This can happen when sub-unit fractions accumulate due to
++        // floating-point precision limits (e.g., when processing microseconds with a large value).
++        // For floor operations, if the accumulated fractional parts push the value across an
++        // integer boundary that the original unit value shouldn't have crossed, we need to correct it.
++        if ($function === 'floor' && $value > $initialArgument && floor($value) > floor($initialArgument)) {
++            // The accumulated sub-unit fractions have pushed us to the next integer.
++            // For floor, we should not cross integer boundaries due to fractional accumulation.
++            $value = (float)floor($initialArgument) + ($value - floor($value));
++        }
++        
+         $normalizedValue = floor($function(($value - $minimum) / $precision) * $precision + $minimum);
+ 
+         /** @var CarbonInterface $result */
+2026-02-03 05:54:41,033 - INFO - Eval script for briannesbitt__carbon-2665 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/briannesbitt__carbon-2665/eval.sh; copying to container...
+2026-02-03 05:54:45,849 - INFO - Test runtime: 4.76 seconds
+2026-02-03 05:54:45,849 - INFO - Test output for briannesbitt__carbon-2665 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/briannesbitt__carbon-2665/test_output.txt
+2026-02-03 05:54:45,923 - INFO - Git diff after:
+diff --git a/src/Carbon/Traits/Rounding.php b/src/Carbon/Traits/Rounding.php
+index c991a9b0..f59c8a32 100644
+--- a/src/Carbon/Traits/Rounding.php
++++ b/src/Carbon/Traits/Rounding.php
+@@ -79,10 +79,12 @@ trait Rounding
+         $arguments = null;
+         $factor = $this->year < 0 ? -1 : 1;
+         $changes = [];
++        $initialArgument = null;
+ 
+         foreach ($ranges as $unit => [$minimum, $maximum]) {
+             if ($normalizedUnit === $unit) {
+                 $arguments = [$this->$unit, $minimum];
++                $initialArgument = $this->$unit;
+                 $fraction = $precision - floor($precision);
+                 $found = true;
+ 
+@@ -108,6 +110,18 @@ trait Rounding
+         }
+ 
+         [$value, $minimum] = $arguments;
++        
++        // Prevent floating-point errors from pushing the accumulated value past the next integer
++        // when using floor(). This can happen when sub-unit fractions accumulate due to
++        // floating-point precision limits (e.g., when processing microseconds with a large value).
++        // For floor operations, if the accumulated fractional parts push the value across an
++        // integer boundary that the original unit value shouldn't have crossed, we need to correct it.
++        if ($function === 'floor' && $value > $initialArgument && floor($value) > floor($initialArgument)) {
++            // The accumulated sub-unit fractions have pushed us to the next integer.
++            // For floor, we should not cross integer boundaries due to fractional accumulation.
++            $value = (float)floor($initialArgument) + ($value - floor($value));
++        }
++        
+         $normalizedValue = floor($function(($value - $minimum) / $precision) * $precision + $minimum);
+ 
+         /** @var CarbonInterface $result */
+2026-02-03 05:54:45,923 - INFO - Grading answer for briannesbitt__carbon-2665...
+2026-02-03 05:54:45,923 - INFO - report: {'briannesbitt__carbon-2665': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['Round > Floor year'], 'failure': []}, 'PASS_TO_PASS': {'success': ['Round > Round with default unit', 'Round > Round with strings', 'Round > Round with strings exception', 'Round > Round with interval', 'Round > Round with interval exception', 'Round > Round with base unit', 'Round > Round with meta unit', 'Round > Round week', 'Round > Ceil month', 'Round > Round invalid argument'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for briannesbitt__carbon-2665: resolved: True
+2026-02-03 05:54:45,923 - INFO - Attempting to stop container sweb.eval.briannesbitt__carbon-2665.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:55:03,587 - INFO - Attempting to remove container sweb.eval.briannesbitt__carbon-2665.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:55:03,976 - INFO - Container sweb.eval.briannesbitt__carbon-2665.mini-v2-final-claude-4-5-haiku removed.

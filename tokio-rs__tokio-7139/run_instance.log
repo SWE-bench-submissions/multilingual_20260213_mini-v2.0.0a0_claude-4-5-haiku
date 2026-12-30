@@ -1,0 +1,53 @@
+2026-02-03 09:56:37,096 - INFO - Creating container for tokio-rs__tokio-7139...
+2026-02-03 09:56:38,605 - INFO - Container for tokio-rs__tokio-7139 created: dcf939c39d2e162944f67d2a6b8284fbcf488c47ba073aa6a7cb49d510f7c1d5
+2026-02-03 09:56:40,067 - INFO - Container for tokio-rs__tokio-7139 started: dcf939c39d2e162944f67d2a6b8284fbcf488c47ba073aa6a7cb49d510f7c1d5
+2026-02-03 09:56:40,067 - INFO - Intermediate patch for tokio-rs__tokio-7139 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__tokio-7139/patch.diff, now applying to container...
+2026-02-03 09:56:40,261 - INFO - >>>>> Applied Patch:
+Checking patch tokio/src/fs/file.rs...
+Applied patch tokio/src/fs/file.rs cleanly.
+
+2026-02-03 09:56:40,471 - INFO - Git diff before:
+diff --git a/tokio/src/fs/file.rs b/tokio/src/fs/file.rs
+index 78470664..6884086b 100644
+--- a/tokio/src/fs/file.rs
++++ b/tokio/src/fs/file.rs
+@@ -601,6 +601,12 @@ impl AsyncRead for File {
+                         return Poll::Ready(Ok(()));
+                     }
+ 
++                    // If destination buffer has no remaining capacity, return immediately
++                    if dst.remaining() == 0 {
++                        *buf_cell = Some(buf);
++                        return Poll::Ready(Ok(()));
++                    }
++
+                     let std = me.std.clone();
+ 
+                     let max_buf_size = cmp::min(dst.remaining(), me.max_buf_size);
+2026-02-03 09:56:40,471 - INFO - Eval script for tokio-rs__tokio-7139 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__tokio-7139/eval.sh; copying to container...
+2026-02-03 09:57:20,097 - INFO - Test runtime: 39.58 seconds
+2026-02-03 09:57:20,097 - INFO - Test output for tokio-rs__tokio-7139 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/tokio-rs__tokio-7139/test_output.txt
+2026-02-03 09:57:20,143 - INFO - Git diff after:
+diff --git a/tokio/src/fs/file.rs b/tokio/src/fs/file.rs
+index 78470664..6884086b 100644
+--- a/tokio/src/fs/file.rs
++++ b/tokio/src/fs/file.rs
+@@ -601,6 +601,12 @@ impl AsyncRead for File {
+                         return Poll::Ready(Ok(()));
+                     }
+ 
++                    // If destination buffer has no remaining capacity, return immediately
++                    if dst.remaining() == 0 {
++                        *buf_cell = Some(buf);
++                        return Poll::Ready(Ok(()));
++                    }
++
+                     let std = me.std.clone();
+ 
+                     let max_buf_size = cmp::min(dst.remaining(), me.max_buf_size);
+2026-02-03 09:57:20,144 - INFO - Grading answer for tokio-rs__tokio-7139...
+2026-02-03 09:57:20,144 - INFO - report: {'tokio-rs__tokio-7139': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['empty_read'], 'failure': []}, 'PASS_TO_PASS': {'success': ['read_file_from_unix_fd', 'coop', 'read_file_from_std', 'basic_write_and_shutdown', 'basic_read', 'basic_write', 'set_max_buf_size_read', 'file_debug_fmt', 'write_into_std', 'set_max_buf_size_write', 'rewind_seek_position', 'unix_fd_is_valid', 'write_into_std_immediate', 'write_vectored_and_shutdown', 'write_to_clone', 'write_vectored'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for tokio-rs__tokio-7139: resolved: True
+2026-02-03 09:57:20,144 - INFO - Attempting to stop container sweb.eval.tokio-rs__tokio-7139.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:57:38,465 - INFO - Attempting to remove container sweb.eval.tokio-rs__tokio-7139.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:57:39,025 - INFO - Container sweb.eval.tokio-rs__tokio-7139.mini-v2-final-claude-4-5-haiku removed.

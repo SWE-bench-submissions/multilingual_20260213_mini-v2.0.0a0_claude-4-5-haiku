@@ -1,0 +1,155 @@
+2026-02-03 06:37:10,609 - INFO - Creating container for projectlombok__lombok-3571...
+2026-02-03 06:37:16,982 - INFO - Container for projectlombok__lombok-3571 created: e634e67b8a06cb33bb11657ca93f05ff26c508242b5ef512b31c380d739c9f19
+2026-02-03 06:37:20,523 - INFO - Container for projectlombok__lombok-3571 started: e634e67b8a06cb33bb11657ca93f05ff26c508242b5ef512b31c380d739c9f19
+2026-02-03 06:37:20,523 - INFO - Intermediate patch for projectlombok__lombok-3571 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3571/patch.diff, now applying to container...
+2026-02-03 06:37:25,017 - INFO - >>>>> Applied Patch:
+Checking patch src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java...
+Checking patch src/core/lombok/javac/handlers/JavacHandlerUtil.java...
+Applied patch src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java cleanly.
+Applied patch src/core/lombok/javac/handlers/JavacHandlerUtil.java cleanly.
+
+2026-02-03 06:37:25,321 - INFO - Git diff before:
+diff --git a/buildScripts/tests.ant.xml b/buildScripts/tests.ant.xml
+index ade6fbff..2005ce93 100644
+--- a/buildScripts/tests.ant.xml
++++ b/buildScripts/tests.ant.xml
+@@ -342,4 +342,16 @@ This buildfile is part of projectlombok.org. It takes care of compiling and runn
+ 	
+ 	<target name="test" depends="test.javacCurrent, test.eclipse-202212" description="runs the tests against the default JVM, javac, and eclipse" />
+ 	<target name="test.broad" depends="test.javac8, test.javac17, test.javac20, test.eclipse-oxygen, test.eclipse-202212, test.eclipse-202006-jdk8" description="runs the tests against the default JVM, javac, and eclipse" />
++<target name="test.instance" depends="test.compile, test.formatter.compile" description="Runs test cases for the swe-bench instance">
++      <junit printsummary="yes" fork="true" forkmode="once" haltonfailure="no">
++        <formatter classname="lombok.ant.SimpleTestFormatter" usefile="false" unless="tests.quiet" />
++        <classpath location="build/ant" />
++        <classpath refid="cp.test" />
++        <classpath refid="cp.stripe" />
++        <classpath refid="packing.basedirs.path" />
++        <classpath location="build/tests" />
++        <classpath location="build/teststubs" />
++        <test name="lombok.transform.TestWithDelombok" />
++      </junit>
++    </target>
+ </project>
+diff --git a/src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java b/src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java
+index a6df2e12..abfdc74c 100644
+--- a/src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java
++++ b/src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java
+@@ -529,7 +529,8 @@ public class EclipseHandlerUtil {
+ 	
+ 	public static TypeReference namePlusTypeParamsToTypeReference(EclipseNode type, TypeParameter[] params, long p) {
+ 		TypeDeclaration td = (TypeDeclaration) type.get();
+-		boolean instance = (td.modifiers & MODIFIERS_INDICATING_STATIC) == 0;
++		// Records are implicitly static, so they should be treated as non-instance types
++		boolean instance = (td.modifiers & MODIFIERS_INDICATING_STATIC) == 0 && !isRecord(type);
+ 		return namePlusTypeParamsToTypeReference(type.up(), td.name, instance, params, p);
+ 	}
+ 	
+diff --git a/src/core/lombok/javac/handlers/JavacHandlerUtil.java b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
+index a252a726..446800ae 100644
+--- a/src/core/lombok/javac/handlers/JavacHandlerUtil.java
++++ b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
+@@ -2033,13 +2033,15 @@ public class JavacHandlerUtil {
+ 	
+ 	public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNode type, List<JCTypeParameter> params) {
+ 		JCClassDecl td = (JCClassDecl) type.get();
+-		boolean instance = (td.mods.flags & Flags.STATIC) == 0;
++		// Records are implicitly static, so they should be treated as non-instance types
++		boolean instance = (td.mods.flags & Flags.STATIC) == 0 && !isRecord(type);
+ 		return namePlusTypeParamsToTypeReference(maker, type.up(), td.name, instance, params, List.<JCAnnotation>nil());
+ 	}
+ 	
+ 	public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNode type, List<JCTypeParameter> params, List<JCAnnotation> annotations) {
+ 		JCClassDecl td = (JCClassDecl) type.get();
+-		boolean instance = (td.mods.flags & Flags.STATIC) == 0;
++		// Records are implicitly static, so they should be treated as non-instance types
++		boolean instance = (td.mods.flags & Flags.STATIC) == 0 && !isRecord(type);
+ 		return namePlusTypeParamsToTypeReference(maker, type.up(), td.name, instance, params, annotations);
+ 	}
+ 	
+@@ -2051,7 +2053,8 @@ public class JavacHandlerUtil {
+ 		JCExpression r = null;
+ 		if (parentType != null && parentType.getKind() == Kind.TYPE && !parentType.getName().isEmpty()) {
+ 			JCClassDecl td = (JCClassDecl) parentType.get();
+-			boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0);
++			// Records are implicitly static, so they should not include enclosing class type parameters
++			boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0) && !isRecord(parentType);
+ 			List<JCTypeParameter> outerParams = instance ? td.typarams : List.<JCTypeParameter>nil();
+ 			r = namePlusTypeParamsToTypeReference(maker, parentType.up(), td.name, outerInstance, outerParams, List.<JCAnnotation>nil());
+ 		}
+2026-02-03 06:37:25,321 - INFO - Eval script for projectlombok__lombok-3571 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3571/eval.sh; copying to container...
+2026-02-03 06:39:08,471 - INFO - Test runtime: 103.10 seconds
+2026-02-03 06:39:08,471 - INFO - Test output for projectlombok__lombok-3571 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/projectlombok__lombok-3571/test_output.txt
+2026-02-03 06:39:08,531 - INFO - Git diff after:
+diff --git a/buildScripts/tests.ant.xml b/buildScripts/tests.ant.xml
+index ade6fbff..2005ce93 100644
+--- a/buildScripts/tests.ant.xml
++++ b/buildScripts/tests.ant.xml
+@@ -342,4 +342,16 @@ This buildfile is part of projectlombok.org. It takes care of compiling and runn
+ 	
+ 	<target name="test" depends="test.javacCurrent, test.eclipse-202212" description="runs the tests against the default JVM, javac, and eclipse" />
+ 	<target name="test.broad" depends="test.javac8, test.javac17, test.javac20, test.eclipse-oxygen, test.eclipse-202212, test.eclipse-202006-jdk8" description="runs the tests against the default JVM, javac, and eclipse" />
++<target name="test.instance" depends="test.compile, test.formatter.compile" description="Runs test cases for the swe-bench instance">
++      <junit printsummary="yes" fork="true" forkmode="once" haltonfailure="no">
++        <formatter classname="lombok.ant.SimpleTestFormatter" usefile="false" unless="tests.quiet" />
++        <classpath location="build/ant" />
++        <classpath refid="cp.test" />
++        <classpath refid="cp.stripe" />
++        <classpath refid="packing.basedirs.path" />
++        <classpath location="build/tests" />
++        <classpath location="build/teststubs" />
++        <test name="lombok.transform.TestWithDelombok" />
++      </junit>
++    </target>
+ </project>
+diff --git a/src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java b/src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java
+index a6df2e12..abfdc74c 100644
+--- a/src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java
++++ b/src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java
+@@ -529,7 +529,8 @@ public class EclipseHandlerUtil {
+ 	
+ 	public static TypeReference namePlusTypeParamsToTypeReference(EclipseNode type, TypeParameter[] params, long p) {
+ 		TypeDeclaration td = (TypeDeclaration) type.get();
+-		boolean instance = (td.modifiers & MODIFIERS_INDICATING_STATIC) == 0;
++		// Records are implicitly static, so they should be treated as non-instance types
++		boolean instance = (td.modifiers & MODIFIERS_INDICATING_STATIC) == 0 && !isRecord(type);
+ 		return namePlusTypeParamsToTypeReference(type.up(), td.name, instance, params, p);
+ 	}
+ 	
+diff --git a/src/core/lombok/javac/handlers/JavacHandlerUtil.java b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
+index a252a726..446800ae 100644
+--- a/src/core/lombok/javac/handlers/JavacHandlerUtil.java
++++ b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
+@@ -2033,13 +2033,15 @@ public class JavacHandlerUtil {
+ 	
+ 	public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNode type, List<JCTypeParameter> params) {
+ 		JCClassDecl td = (JCClassDecl) type.get();
+-		boolean instance = (td.mods.flags & Flags.STATIC) == 0;
++		// Records are implicitly static, so they should be treated as non-instance types
++		boolean instance = (td.mods.flags & Flags.STATIC) == 0 && !isRecord(type);
+ 		return namePlusTypeParamsToTypeReference(maker, type.up(), td.name, instance, params, List.<JCAnnotation>nil());
+ 	}
+ 	
+ 	public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNode type, List<JCTypeParameter> params, List<JCAnnotation> annotations) {
+ 		JCClassDecl td = (JCClassDecl) type.get();
+-		boolean instance = (td.mods.flags & Flags.STATIC) == 0;
++		// Records are implicitly static, so they should be treated as non-instance types
++		boolean instance = (td.mods.flags & Flags.STATIC) == 0 && !isRecord(type);
+ 		return namePlusTypeParamsToTypeReference(maker, type.up(), td.name, instance, params, annotations);
+ 	}
+ 	
+@@ -2051,7 +2053,8 @@ public class JavacHandlerUtil {
+ 		JCExpression r = null;
+ 		if (parentType != null && parentType.getKind() == Kind.TYPE && !parentType.getName().isEmpty()) {
+ 			JCClassDecl td = (JCClassDecl) parentType.get();
+-			boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0);
++			// Records are implicitly static, so they should not include enclosing class type parameters
++			boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0) && !isRecord(parentType);
+ 			List<JCTypeParameter> outerParams = instance ? td.typarams : List.<JCTypeParameter>nil();
+ 			r = namePlusTypeParamsToTypeReference(maker, parentType.up(), td.name, outerInstance, outerParams, List.<JCAnnotation>nil());
+ 		}
+2026-02-03 06:39:08,531 - INFO - Grading answer for projectlombok__lombok-3571...
+2026-02-03 06:39:08,532 - INFO - report: {'projectlombok__lombok-3571': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['javac-BuilderOnNestedRecord.java(lombok.transform.TestWithDelombok)', 'javac-WithOnNestedRecord.java(lombok.transform.TestWithDelombok)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['javac-WithOnRecord.java(lombok.transform.TestWithDelombok)', 'javac-BuilderSimpleOnRecord.java(lombok.transform.TestWithDelombok)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for projectlombok__lombok-3571: resolved: True
+2026-02-03 06:39:08,533 - INFO - Attempting to stop container sweb.eval.projectlombok__lombok-3571.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:39:30,368 - INFO - Attempting to remove container sweb.eval.projectlombok__lombok-3571.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:39:31,417 - INFO - Container sweb.eval.projectlombok__lombok-3571.mini-v2-final-claude-4-5-haiku removed.

@@ -1,0 +1,26 @@
+diff --git a/src/Illuminate/Database/DatabaseManager.php b/src/Illuminate/Database/DatabaseManager.php
+index 89f644cb92..6cb292cb75 100755
+--- a/src/Illuminate/Database/DatabaseManager.php
++++ b/src/Illuminate/Database/DatabaseManager.php
+@@ -347,9 +347,18 @@ protected function refreshPdoConnections($name)
+     {
+         [$database, $type] = $this->parseConnectionName($name);
+ 
+-        $fresh = $this->configure(
+-            $this->makeConnection($database), $type
+-        );
++        // For dynamically built connections that are not in the configuration,
++        // we'll use the config stored in the existing connection object.
++        if (isset($this->connections[$name])) {
++            $config = $this->connections[$name]->getConfig();
++            $fresh = $this->configure(
++                $this->factory->make($config, $database), $type
++            );
++        } else {
++            $fresh = $this->configure(
++                $this->makeConnection($database), $type
++            );
++        }
+ 
+         return $this->connections[$name]
+                     ->setPdo($fresh->getRawPdo())

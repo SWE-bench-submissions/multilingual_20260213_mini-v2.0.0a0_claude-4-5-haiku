@@ -1,0 +1,16 @@
+diff --git a/logger.go b/logger.go
+index cd1e7fa..1fbac7c 100644
+--- a/logger.go
++++ b/logger.go
+@@ -89,8 +89,10 @@ func (p *LogFormatterParams) StatusCodeColor() string {
+ 		return white
+ 	case code >= http.StatusBadRequest && code < http.StatusInternalServerError:
+ 		return yellow
+-	default:
++	case code >= http.StatusInternalServerError:
+ 		return red
++	default:
++		return white
+ 	}
+ }
+ 

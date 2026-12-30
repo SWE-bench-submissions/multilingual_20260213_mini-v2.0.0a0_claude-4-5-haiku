@@ -1,0 +1,41 @@
+diff --git a/src/Carbon/CarbonInterval.php b/src/Carbon/CarbonInterval.php
+index d6373e24..2a02e658 100644
+--- a/src/Carbon/CarbonInterval.php
++++ b/src/Carbon/CarbonInterval.php
+@@ -818,6 +818,36 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+     {
+         return $this->copy();
+     }
++    /**
++     * Serialize the interval without including the local translator to avoid serializing Closures.
++     *
++     * @return array
++     */
++    public function __serialize(): array
++    {
++        $serialized = parent::__serialize();
++        // Remove localTranslator as it may contain non-serializable Closures
++        // The key may have visibility prefix like " * localTranslator"
++        foreach (array_keys($serialized) as $key) {
++            if (strpos($key, 'localTranslator') !== false) {
++                unset($serialized[$key]);
++            }
++        }
++        return $serialized;
++    }
++
++    /**
++     * Unserialize the interval and restore properties.
++     *
++     * @param array $data
++     *
++     * @return void
++     */
++    public function __unserialize(array $data): void
++    {
++        parent::__unserialize($data);
++        // localTranslator is not restored, which is fine as it will use the default translator when needed
++    }
+ 
+     /**
+      * Provide static helpers to create instances.  Allows CarbonInterval::years(3).

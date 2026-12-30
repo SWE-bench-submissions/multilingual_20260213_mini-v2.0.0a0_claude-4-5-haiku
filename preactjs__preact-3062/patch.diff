@@ -1,0 +1,22 @@
+diff --git a/src/diff/props.js b/src/diff/props.js
+index d26e5f1e..1bd8f5cb 100644
+--- a/src/diff/props.js
++++ b/src/diff/props.js
+@@ -115,9 +115,14 @@ export function setProperty(dom, name, value, oldValue, isSvg) {
+ 			name in dom
+ 		) {
+ 			try {
+-				dom[name] = value == null ? '' : value;
+-				// labelled break is 1b smaller here than a return statement (sorry)
+-				break o;
++				// tabIndex has special coercion behavior where an empty string becomes "0",
++				// so we don't want to set it as a property when the value is null/undefined.
++				// Instead, we let it fall through to removeAttribute below.
++				if (value != null || name !== 'tabIndex') {
++					dom[name] = value == null ? '' : value;
++					// labelled break is 1b smaller here than a return statement (sorry)
++					break o;
++				}
+ 			} catch (e) {}
+ 		}
+ 

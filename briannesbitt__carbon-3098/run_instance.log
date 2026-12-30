@@ -1,0 +1,247 @@
+2026-02-03 05:56:46,111 - INFO - Creating container for briannesbitt__carbon-3098...
+2026-02-03 05:56:52,929 - INFO - Container for briannesbitt__carbon-3098 created: fce33af1d6ea8cf7aa0855736fef3a47fea113d2f332ececedf3e28bb9554d29
+2026-02-03 05:57:00,025 - INFO - Container for briannesbitt__carbon-3098 started: fce33af1d6ea8cf7aa0855736fef3a47fea113d2f332ececedf3e28bb9554d29
+2026-02-03 05:57:00,025 - INFO - Intermediate patch for briannesbitt__carbon-3098 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/briannesbitt__carbon-3098/patch.diff, now applying to container...
+2026-02-03 05:57:01,166 - INFO - >>>>> Applied Patch:
+Checking patch src/Carbon/CarbonInterval.php...
+Applied patch src/Carbon/CarbonInterval.php cleanly.
+
+2026-02-03 05:57:02,416 - INFO - Git diff before:
+diff --git a/src/Carbon/CarbonInterval.php b/src/Carbon/CarbonInterval.php
+index 68b8ceed..d74d5895 100644
+--- a/src/Carbon/CarbonInterval.php
++++ b/src/Carbon/CarbonInterval.php
+@@ -499,6 +499,56 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+                     $this->assertSafeForInteger('second', $seconds);
+                 }
+ 
++                // Extract microseconds from fractional seconds to avoid floating-point precision issues
++                // when reconstructing the difference as a string (see issue with PT13.000001S)
++                $secondsMicroseconds = 0;
++                $minutesMicroseconds = 0;
++                $hoursMicroseconds = 0;
++
++                if ($isStringSpec && isset($match['second']) && \is_string($match['second']) && \strpos($match['second'], '.') !== false) {
++                    $secondParts = \explode('.', $match['second']);
++                    if (isset($secondParts[1])) {
++                        $fractionalStr = '0.' . $secondParts[1];
++                        $secondsMicroseconds = (int) \round((float) $fractionalStr * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
++                if ($isStringSpec && isset($match['minute']) && \is_string($match['minute']) && \strpos($match['minute'], '.') !== false) {
++                    $minuteParts = \explode('.', $match['minute']);
++                    if (isset($minuteParts[1])) {
++                        $fractionalStr = '0.' . $minuteParts[1];
++                        $minutesMicroseconds = (int) \round((float) $fractionalStr * 60 * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
++                if ($isStringSpec && isset($match['hour']) && \is_string($match['hour']) && \strpos($match['hour'], '.') !== false) {
++                    $hourParts = \explode('.', $match['hour']);
++                    if (isset($hourParts[1])) {
++                        $fractionalStr = '0.' . $hourParts[1];
++                        $hoursMicroseconds = (int) \round((float) $fractionalStr * 3600 * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
++                // Extract fractional parts from days and weeks - these should be handled as fractional days/hours/etc
++                // by the normal flow, but we'll still record them separately if needed for precision
++                $daysMicroseconds = 0;
++                if ($isStringSpec && isset($match['day']) && \is_string($match['day']) && \strpos($match['day'], '.') !== false) {
++                    $dayParts = \explode('.', $match['day']);
++                    if (isset($dayParts[1])) {
++                        $fractionalStr = '0.' . $dayParts[1];
++                        $daysMicroseconds = (int) \round((float) $fractionalStr * 86400 * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
++                $weeksMicroseconds = 0;
++                if ($isStringSpec && isset($match['week']) && \is_string($match['week']) && \strpos($match['week'], '.') !== false) {
++                    $weekParts = \explode('.', $match['week']);
++                    if (isset($weekParts[1])) {
++                        $fractionalStr = '0.' . $weekParts[1];
++                        $weeksMicroseconds = (int) \round((float) $fractionalStr * 7 * 86400 * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
+                 $totalDays = (($weeks * static::getDaysPerWeek()) + $days);
+                 $this->assertSafeForInteger('days total (including weeks)', $totalDays);
+ 
+@@ -517,15 +567,48 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+                     ((float) $this->i) !== $minutes ||
+                     ((float) $this->s) !== $seconds
+                 ) {
++                    // When fractional parts are very small (< 1e-6), they can create scientific notation in the string
++                    // which breaks the fromString parser. In those cases, we use only the integer difference
++                    // and handle the microseconds separately. For larger fractions, we pass them to fromString normally.
++                    $daysDiff = $totalDays - $this->d;
++                    if ($daysMicroseconds > 0 && \abs($daysDiff) < 1e-4) {
++                        $daysDiff = \floor($daysDiff);
++                    }
++
++                    $hoursDiff = $hours - $this->h;
++                    if ($hoursMicroseconds > 0 && \abs($hoursDiff) < 1e-4) {
++                        $hoursDiff = \floor($hoursDiff);
++                    }
++
++                    $minutesDiff = $minutes - $this->i;
++                    if ($minutesMicroseconds > 0 && \abs($minutesDiff) < 1e-4) {
++                        $minutesDiff = \floor($minutesDiff);
++                    }
++
++                    $secondsDiff = $seconds - $this->s;
++                    if ($secondsMicroseconds > 0 && \abs($secondsDiff) < 1e-4) {
++                        $secondsDiff = \floor($secondsDiff);
++                    }
++
+                     $this->add(static::fromString(
+                         ($years - $this->y).' years '.
+                         ($months - $this->m).' months '.
+-                        ($totalDays - $this->d).' days '.
+-                        ($hours - $this->h).' hours '.
+-                        ($minutes - $this->i).' minutes '.
+-                        ($seconds - $this->s).' seconds '
++                        $daysDiff.' days '.
++                        $hoursDiff.' hours '.
++                        $minutesDiff.' minutes '.
++                        $secondsDiff.' seconds '
+                     ));
+                 }
++
++                // Add microseconds from fractional parts of time units
++                $totalMicroseconds = $secondsMicroseconds + $minutesMicroseconds + $hoursMicroseconds + $daysMicroseconds + $weeksMicroseconds;
++                if ($totalMicroseconds > 0) {
++                    if ($microseconds === null) {
++                        $microseconds = $totalMicroseconds;
++                    } else {
++                        $microseconds += $totalMicroseconds;
++                    }
++                }
+             } catch (Throwable $secondException) {
+                 throw $secondException instanceof OutOfRangeException ? $secondException : $exception;
+             }
+2026-02-03 05:57:02,416 - INFO - Eval script for briannesbitt__carbon-3098 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/briannesbitt__carbon-3098/eval.sh; copying to container...
+2026-02-03 05:57:07,267 - INFO - Test runtime: 4.80 seconds
+2026-02-03 05:57:07,267 - INFO - Test output for briannesbitt__carbon-3098 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/briannesbitt__carbon-3098/test_output.txt
+2026-02-03 05:57:07,317 - INFO - Git diff after:
+diff --git a/src/Carbon/CarbonInterval.php b/src/Carbon/CarbonInterval.php
+index 68b8ceed..d74d5895 100644
+--- a/src/Carbon/CarbonInterval.php
++++ b/src/Carbon/CarbonInterval.php
+@@ -499,6 +499,56 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+                     $this->assertSafeForInteger('second', $seconds);
+                 }
+ 
++                // Extract microseconds from fractional seconds to avoid floating-point precision issues
++                // when reconstructing the difference as a string (see issue with PT13.000001S)
++                $secondsMicroseconds = 0;
++                $minutesMicroseconds = 0;
++                $hoursMicroseconds = 0;
++
++                if ($isStringSpec && isset($match['second']) && \is_string($match['second']) && \strpos($match['second'], '.') !== false) {
++                    $secondParts = \explode('.', $match['second']);
++                    if (isset($secondParts[1])) {
++                        $fractionalStr = '0.' . $secondParts[1];
++                        $secondsMicroseconds = (int) \round((float) $fractionalStr * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
++                if ($isStringSpec && isset($match['minute']) && \is_string($match['minute']) && \strpos($match['minute'], '.') !== false) {
++                    $minuteParts = \explode('.', $match['minute']);
++                    if (isset($minuteParts[1])) {
++                        $fractionalStr = '0.' . $minuteParts[1];
++                        $minutesMicroseconds = (int) \round((float) $fractionalStr * 60 * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
++                if ($isStringSpec && isset($match['hour']) && \is_string($match['hour']) && \strpos($match['hour'], '.') !== false) {
++                    $hourParts = \explode('.', $match['hour']);
++                    if (isset($hourParts[1])) {
++                        $fractionalStr = '0.' . $hourParts[1];
++                        $hoursMicroseconds = (int) \round((float) $fractionalStr * 3600 * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
++                // Extract fractional parts from days and weeks - these should be handled as fractional days/hours/etc
++                // by the normal flow, but we'll still record them separately if needed for precision
++                $daysMicroseconds = 0;
++                if ($isStringSpec && isset($match['day']) && \is_string($match['day']) && \strpos($match['day'], '.') !== false) {
++                    $dayParts = \explode('.', $match['day']);
++                    if (isset($dayParts[1])) {
++                        $fractionalStr = '0.' . $dayParts[1];
++                        $daysMicroseconds = (int) \round((float) $fractionalStr * 86400 * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
++                $weeksMicroseconds = 0;
++                if ($isStringSpec && isset($match['week']) && \is_string($match['week']) && \strpos($match['week'], '.') !== false) {
++                    $weekParts = \explode('.', $match['week']);
++                    if (isset($weekParts[1])) {
++                        $fractionalStr = '0.' . $weekParts[1];
++                        $weeksMicroseconds = (int) \round((float) $fractionalStr * 7 * 86400 * Carbon::MICROSECONDS_PER_SECOND);
++                    }
++                }
++
+                 $totalDays = (($weeks * static::getDaysPerWeek()) + $days);
+                 $this->assertSafeForInteger('days total (including weeks)', $totalDays);
+ 
+@@ -517,15 +567,48 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
+                     ((float) $this->i) !== $minutes ||
+                     ((float) $this->s) !== $seconds
+                 ) {
++                    // When fractional parts are very small (< 1e-6), they can create scientific notation in the string
++                    // which breaks the fromString parser. In those cases, we use only the integer difference
++                    // and handle the microseconds separately. For larger fractions, we pass them to fromString normally.
++                    $daysDiff = $totalDays - $this->d;
++                    if ($daysMicroseconds > 0 && \abs($daysDiff) < 1e-4) {
++                        $daysDiff = \floor($daysDiff);
++                    }
++
++                    $hoursDiff = $hours - $this->h;
++                    if ($hoursMicroseconds > 0 && \abs($hoursDiff) < 1e-4) {
++                        $hoursDiff = \floor($hoursDiff);
++                    }
++
++                    $minutesDiff = $minutes - $this->i;
++                    if ($minutesMicroseconds > 0 && \abs($minutesDiff) < 1e-4) {
++                        $minutesDiff = \floor($minutesDiff);
++                    }
++
++                    $secondsDiff = $seconds - $this->s;
++                    if ($secondsMicroseconds > 0 && \abs($secondsDiff) < 1e-4) {
++                        $secondsDiff = \floor($secondsDiff);
++                    }
++
+                     $this->add(static::fromString(
+                         ($years - $this->y).' years '.
+                         ($months - $this->m).' months '.
+-                        ($totalDays - $this->d).' days '.
+-                        ($hours - $this->h).' hours '.
+-                        ($minutes - $this->i).' minutes '.
+-                        ($seconds - $this->s).' seconds '
++                        $daysDiff.' days '.
++                        $hoursDiff.' hours '.
++                        $minutesDiff.' minutes '.
++                        $secondsDiff.' seconds '
+                     ));
+                 }
++
++                // Add microseconds from fractional parts of time units
++                $totalMicroseconds = $secondsMicroseconds + $minutesMicroseconds + $hoursMicroseconds + $daysMicroseconds + $weeksMicroseconds;
++                if ($totalMicroseconds > 0) {
++                    if ($microseconds === null) {
++                        $microseconds = $totalMicroseconds;
++                    } else {
++                        $microseconds += $totalMicroseconds;
++                    }
++                }
+             } catch (Throwable $secondException) {
+                 throw $secondException instanceof OutOfRangeException ? $secondException : $exception;
+             }
+2026-02-03 05:57:07,317 - INFO - Grading answer for briannesbitt__carbon-3098...
+2026-02-03 05:57:07,317 - INFO - report: {'briannesbitt__carbon-3098': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['Construct > Make'], 'failure': []}, 'PASS_TO_PASS': {'success': ['Construct > Inherited construct', 'Construct > Construct with date interval', 'Construct > Defaults', 'Construct > Nulls', 'Construct > Zeroes', 'Construct > Zeroes chained', 'Construct > Years', 'Construct > Months', 'Construct > Weeks', 'Construct > Days', 'Construct > Hours', 'Construct > Minutes', 'Construct > Seconds', 'Construct > Milliseconds', 'Construct > Microseconds', 'Construct > Years and hours', 'Construct > All', 'Construct > All with create', 'Construct > Instance', 'Construct > Instance with skip copy', 'Construct > Instance with negative date interval', 'Construct > Instance with days', 'Construct > Copy', 'Construct > Bad formats', 'Construct > Out of range', 'Construct > Call invalid static method', 'Construct > Original', 'Construct > Create from date string', 'Construct > Create from date incorrect string', 'Construct > Create from date incorrect string with error as exception', 'Construct > Make from date incorrect string', 'Construct > Make from date incorrect string with error as exception', 'Construct > Enums', 'Construct > From serialization', 'Construct > From serialization const', 'Construct > From v 2 serialized interval'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for briannesbitt__carbon-3098: resolved: True
+2026-02-03 05:57:07,318 - INFO - Attempting to stop container sweb.eval.briannesbitt__carbon-3098.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:57:25,969 - INFO - Attempting to remove container sweb.eval.briannesbitt__carbon-3098.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:57:26,525 - INFO - Container sweb.eval.briannesbitt__carbon-3098.mini-v2-final-claude-4-5-haiku removed.

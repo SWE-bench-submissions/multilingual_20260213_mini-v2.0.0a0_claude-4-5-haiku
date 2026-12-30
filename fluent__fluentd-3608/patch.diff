@@ -1,0 +1,29 @@
+diff --git a/lib/fluent/plugin/output.rb b/lib/fluent/plugin/output.rb
+index 34e31ec8..734991d0 100644
+--- a/lib/fluent/plugin/output.rb
++++ b/lib/fluent/plugin/output.rb
+@@ -1275,11 +1275,6 @@ module Fluent
+ 
+           unless @retry
+             @retry = retry_state(@buffer_config.retry_randomize)
+-            if error
+-              log.warn "failed to flush the buffer.", retry_times: @retry.steps, next_retry_time: @retry.next_time.round, chunk: chunk_id_hex, error: error
+-              log.warn_backtrace error.backtrace
+-            end
+-            return
+           end
+ 
+           # @retry exists
+diff --git a/lib/fluent/plugin_helper/retry_state.rb b/lib/fluent/plugin_helper/retry_state.rb
+index 687e8052..385cec1e 100644
+--- a/lib/fluent/plugin_helper/retry_state.rb
++++ b/lib/fluent/plugin_helper/retry_state.rb
+@@ -135,7 +135,7 @@ module Fluent
+           if @forever
+             false
+           else
+-            @next_time >= @timeout_at || !!(@max_steps && @steps >= @max_steps)
++            @next_time >= @timeout_at || (@max_steps != nil && @steps >= @max_steps)
+           end
+         end
+       end

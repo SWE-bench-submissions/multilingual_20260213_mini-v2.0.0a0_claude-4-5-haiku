@@ -1,0 +1,74 @@
+diff --git a/hooks/src/index.js b/hooks/src/index.js
+index a28c1add..12aa6025 100644
+--- a/hooks/src/index.js
++++ b/hooks/src/index.js
+@@ -34,7 +34,12 @@ options._render = vnode => {
+ 
+ 	const hooks = currentComponent.__hooks;
+ 	if (hooks) {
+-		hooks._pendingEffects.forEach(invokeCleanup);
++		// Call cleanup functions safely - ensure all are called even if one throws
++		try {
++			invokeCleanups(hooks._pendingEffects);
++		} catch (e) {
++			options._catchError(e, vnode);
++		}
+ 		hooks._pendingEffects.forEach(invokeEffect);
+ 		hooks._pendingEffects = [];
+ 	}
+@@ -53,7 +58,8 @@ options.diffed = vnode => {
+ options._commit = (vnode, commitQueue) => {
+ 	commitQueue.some(component => {
+ 		try {
+-			component._renderCallbacks.forEach(invokeCleanup);
++			// Call cleanups safely - ensure all are called even if one throws
++			invokeCleanups(component._renderCallbacks);
+ 			component._renderCallbacks = component._renderCallbacks.filter(cb =>
+ 				cb._value ? invokeEffect(cb) : true
+ 			);
+@@ -75,7 +81,7 @@ options.unmount = vnode => {
+ 	const c = vnode._component;
+ 	if (c && c.__hooks) {
+ 		try {
+-			c.__hooks._list.forEach(invokeCleanup);
++			invokeCleanups(c.__hooks._list);
+ 		} catch (e) {
+ 			options._catchError(e, c._vnode);
+ 		}
+@@ -287,7 +293,7 @@ function flushAfterPaintEffects() {
+ 	afterPaintEffects.forEach(component => {
+ 		if (component._parentDom) {
+ 			try {
+-				component.__hooks._pendingEffects.forEach(invokeCleanup);
++				invokeCleanups(component.__hooks._pendingEffects);
+ 				component.__hooks._pendingEffects.forEach(invokeEffect);
+ 				component.__hooks._pendingEffects = [];
+ 			} catch (e) {
+@@ -339,6 +345,27 @@ function afterPaint(newQueueLength) {
+ 	}
+ }
+ 
++/**
++ * Invoke all cleanup hooks, ensuring each one is called even if some throw errors.
++ * The first error encountered is rethrown after all cleanups have been attempted.
++ * @param {Array<import('./internal').EffectHookState>} hooks
++ */
++function invokeCleanups(hooks) {
++	let firstError;
++	hooks.forEach(hook => {
++		try {
++			invokeCleanup(hook);
++		} catch (e) {
++			if (!firstError) {
++				firstError = e;
++			}
++		}
++	});
++	if (firstError) {
++		throw firstError;
++	}
++}
++
+ /**
+  * @param {import('./internal').EffectHookState} hook
+  */

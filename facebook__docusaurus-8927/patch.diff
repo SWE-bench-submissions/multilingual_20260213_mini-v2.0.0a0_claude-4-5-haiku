@@ -1,0 +1,40 @@
+diff --git a/packages/docusaurus-utils/src/__tests__/markdownLinks.test.ts b/packages/docusaurus-utils/src/__tests__/markdownLinks.test.ts
+index eb311c481f..aefc631ccb 100644
+--- a/packages/docusaurus-utils/src/__tests__/markdownLinks.test.ts
++++ b/packages/docusaurus-utils/src/__tests__/markdownLinks.test.ts
+@@ -285,4 +285,21 @@ The following operations are defined for [URI]s:
+       }),
+     ).toMatchSnapshot();
+   });
++
++  it('does not replace image paths with .md in directory name', () => {
++    const {newContent, brokenMarkdownLinks} = replaceMarkdownLinks({
++      siteDir: '.',
++      filePath: 'docs/file.md',
++      contentPaths: {
++        contentPath: 'docs',
++        contentPathLocalized: 'i18n/docs-localized',
++      },
++      sourceToPermalink: {
++        '@site/docs/file.md': '/docs/file',
++      },
++      fileString: `![my image](./file.md__static_image_assets__/image.png)`,
++    });
++    expect(newContent).toBe('![my image](./file.md__static_image_assets__/image.png)');
++    expect(brokenMarkdownLinks).toEqual([]);
++  });
+ });
+diff --git a/packages/docusaurus-utils/src/markdownLinks.ts b/packages/docusaurus-utils/src/markdownLinks.ts
+index 1cb3cf5d85..cab507b8c3 100644
+--- a/packages/docusaurus-utils/src/markdownLinks.ts
++++ b/packages/docusaurus-utils/src/markdownLinks.ts
+@@ -102,8 +102,7 @@ export function replaceMarkdownLinks<T extends ContentPaths>({
+     // Replace inline-style links or reference-style links e.g:
+     // This is [Document 1](doc1.md)
+     // [doc1]: doc1.md
+-    const mdRegex =
+-      /(?:\]\(|\]:\s*)(?!https?:\/\/|@site\/)<?(?<filename>[^'"\]\s>]+(?:\s[^'"\]\s>]+)*\.mdx?)>?/g;
++    const mdRegex = /(?:\]\(|\]:\s*)(?!https?:\/\/|@site\/)<?(?<filename>[^'"\]\s>]+(?:\s[^'"\]\s>]+)*\.mdx?(?=[)\]>#?"'\s]|$))>?/g;
+     let mdMatch = mdRegex.exec(modifiedLine);
+     while (mdMatch !== null) {
+       // Replace it to correct html link.

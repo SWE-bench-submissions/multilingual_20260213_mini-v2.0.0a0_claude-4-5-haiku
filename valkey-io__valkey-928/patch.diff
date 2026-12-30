@@ -1,0 +1,16 @@
+diff --git a/src/server.c b/src/server.c
+index 91cd5980d..387421113 100644
+--- a/src/server.c
++++ b/src/server.c
+@@ -4012,7 +4012,10 @@ int processCommand(client *c) {
+ 
+     /* Don't accept write commands if there are not enough good replicas and
+      * user configured the min-replicas-to-write option. */
+-    if (is_write_command && !checkGoodReplicasStatus()) {
++    /* Cluster migration commands (those with CMD_ASKING flag) are exempted
++     * from the replica check since they are part of the slot migration
++     * process and should be allowed even if replicas haven't migrated yet. */
++    if (is_write_command && !checkGoodReplicasStatus() && !(cmd_flags & CMD_ASKING)) {
+         rejectCommand(c, shared.noreplicaserr);
+         return C_OK;
+     }

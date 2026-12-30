@@ -1,0 +1,30 @@
+diff --git a/lib/rubocop/cop/layout/empty_lines_around_method_body.rb b/lib/rubocop/cop/layout/empty_lines_around_method_body.rb
+index b00156373..8e393c99a 100644
+--- a/lib/rubocop/cop/layout/empty_lines_around_method_body.rb
++++ b/lib/rubocop/cop/layout/empty_lines_around_method_body.rb
+@@ -27,7 +27,8 @@ module RuboCop
+         KIND = 'method'
+ 
+         def on_def(node)
+-          check(node, node.body)
++          first_line = adjusted_first_line_for_node(node)
++          check(node, node.body, adjusted_first_line: first_line)
+         end
+         alias on_defs on_def
+ 
+@@ -36,6 +37,15 @@ module RuboCop
+         def style
+           :no_empty_lines
+         end
++
++        def adjusted_first_line_for_node(node)
++          # When arguments span multiple lines, we need to check from the line
++          # after the closing parenthesis, not from the line with the 'def' keyword
++          if node.arguments&.source_range &&
++             node.arguments.source_range.last_line > node.source_range.first_line
++            node.arguments.source_range.last_line
++          end
++        end
+       end
+     end
+   end

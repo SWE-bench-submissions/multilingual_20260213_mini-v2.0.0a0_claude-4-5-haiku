@@ -1,0 +1,44 @@
+diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
+index 68eb7d71..d15533b2 100644
+--- a/gson/src/main/java/com/google/gson/GsonBuilder.java
++++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
+@@ -672,16 +672,25 @@ public final class GsonBuilder {
+         || typeAdapter instanceof JsonDeserializer<?>
+         || typeAdapter instanceof InstanceCreator<?>
+         || typeAdapter instanceof TypeAdapter<?>);
++    
++    // Prevent overriding built-in adapters for Object and JsonElement
++    TypeToken<?> typeToken = TypeToken.get(type);
++    Class<?> rawType = typeToken.getRawType();
++    if (rawType == Object.class) {
++      throw new IllegalArgumentException("Cannot override built-in adapter for Object");
++    }
++    if (JsonElement.class.isAssignableFrom(rawType)) {
++      throw new IllegalArgumentException("Cannot override built-in adapter for JsonElement");
++    }
+     if (typeAdapter instanceof InstanceCreator<?>) {
+       instanceCreators.put(type, (InstanceCreator<?>) typeAdapter);
+     }
+     if (typeAdapter instanceof JsonSerializer<?> || typeAdapter instanceof JsonDeserializer<?>) {
+-      TypeToken<?> typeToken = TypeToken.get(type);
+       factories.add(TreeTypeAdapter.newFactoryWithMatchRawType(typeToken, typeAdapter));
+     }
+     if (typeAdapter instanceof TypeAdapter<?>) {
+       @SuppressWarnings({"unchecked", "rawtypes"})
+-      TypeAdapterFactory factory = TypeAdapters.newFactory(TypeToken.get(type), (TypeAdapter)typeAdapter);
++      TypeAdapterFactory factory = TypeAdapters.newFactory(typeToken, (TypeAdapter)typeAdapter);
+       factories.add(factory);
+     }
+     return this;
+@@ -726,6 +735,11 @@ public final class GsonBuilder {
+     $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
+         || typeAdapter instanceof JsonDeserializer<?>
+         || typeAdapter instanceof TypeAdapter<?>);
++    
++    // Prevent overriding built-in adapter for JsonElement
++    if (JsonElement.class.isAssignableFrom(baseType)) {
++      throw new IllegalArgumentException("Cannot override built-in adapter for JsonElement");
++    }
+     if (typeAdapter instanceof JsonDeserializer || typeAdapter instanceof JsonSerializer) {
+       hierarchyFactories.add(TreeTypeAdapter.newTypeHierarchyFactory(baseType, typeAdapter));
+     }

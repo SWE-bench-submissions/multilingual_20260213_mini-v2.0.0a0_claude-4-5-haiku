@@ -1,0 +1,30 @@
+diff --git a/packages/babel-traverse/src/scope/lib/renamer.ts b/packages/babel-traverse/src/scope/lib/renamer.ts
+index 67663c6717..06efffac93 100644
+--- a/packages/babel-traverse/src/scope/lib/renamer.ts
++++ b/packages/babel-traverse/src/scope/lib/renamer.ts
+@@ -38,6 +38,25 @@ const renameVisitor: Visitor<Renamer> = {
+       if (name === state.oldName) ids[name].name = state.newName;
+     }
+   },
++
++  ObjectProperty(path, state) {
++    const { node } = path;
++    // Check if this ObjectProperty has shorthand and its value identifier was renamed
++    if (
++      node.shorthand &&
++      t.isIdentifier(node.value) &&
++      node.value.name === state.newName &&
++      t.isIdentifier(node.key) &&
++      node.key.name !== state.newName
++    ) {
++      // The value was renamed but the key wasn't, so shorthand should be false
++      node.shorthand = false;
++      // Also update the extra shorthand property if it exists
++      if (node.extra && "shorthand" in node.extra) {
++        node.extra.shorthand = false;
++      }
++    }
++  },
+ };
+ 
+ export default class Renamer {

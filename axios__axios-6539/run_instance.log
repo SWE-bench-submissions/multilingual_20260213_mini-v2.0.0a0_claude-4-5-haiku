@@ -1,0 +1,64 @@
+2026-02-03 05:46:48,643 - INFO - Creating container for axios__axios-6539...
+2026-02-03 05:46:56,996 - INFO - Container for axios__axios-6539 created: 71f3f982db180e57fc60fe9c9449befbaff6d5ae8ce3786e9529384c0c539b63
+2026-02-03 05:46:58,111 - INFO - Container for axios__axios-6539 started: 71f3f982db180e57fc60fe9c9449befbaff6d5ae8ce3786e9529384c0c539b63
+2026-02-03 05:46:58,112 - INFO - Intermediate patch for axios__axios-6539 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-6539/patch.diff, now applying to container...
+2026-02-03 05:46:58,562 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:9: trailing whitespace.
+    
+/tmp/patch.diff:18: trailing whitespace.
+    
+Checking patch lib/adapters/http.js...
+Applied patch lib/adapters/http.js cleanly.
+warning: 2 lines add whitespace errors.
+
+2026-02-03 05:46:58,794 - INFO - Git diff before:
+diff --git a/lib/adapters/http.js b/lib/adapters/http.js
+index 7c982fa..5f84681 100755
+--- a/lib/adapters/http.js
++++ b/lib/adapters/http.js
+@@ -229,6 +229,16 @@ export default isHttpAdapterSupported && function httpAdapter(config) {
+ 
+     // Parse url
+     const fullPath = buildFullPath(config.baseURL, config.url);
++    
++    // Reject protocol-relative URLs as they are not valid in a server-side context
++    if (/^\/\//.test(fullPath)) {
++      return reject(new AxiosError(
++        'Protocol-relative URLs are not supported in a server-side context',
++        AxiosError.ERR_BAD_REQUEST,
++        config
++      ));
++    }
++    
+     const parsed = new URL(fullPath, 'http://localhost');
+     const protocol = parsed.protocol || supportedProtocols[0];
+2026-02-03 05:46:58,794 - INFO - Eval script for axios__axios-6539 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-6539/eval.sh; copying to container...
+2026-02-03 05:47:06,907 - INFO - Test runtime: 8.06 seconds
+2026-02-03 05:47:06,907 - INFO - Test output for axios__axios-6539 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-6539/test_output.txt
+2026-02-03 05:47:06,974 - INFO - Git diff after:
+diff --git a/lib/adapters/http.js b/lib/adapters/http.js
+index 7c982fa..5f84681 100755
+--- a/lib/adapters/http.js
++++ b/lib/adapters/http.js
+@@ -229,6 +229,16 @@ export default isHttpAdapterSupported && function httpAdapter(config) {
+ 
+     // Parse url
+     const fullPath = buildFullPath(config.baseURL, config.url);
++    
++    // Reject protocol-relative URLs as they are not valid in a server-side context
++    if (/^\/\//.test(fullPath)) {
++      return reject(new AxiosError(
++        'Protocol-relative URLs are not supported in a server-side context',
++        AxiosError.ERR_BAD_REQUEST,
++        config
++      ));
++    }
++    
+     const parsed = new URL(fullPath, 'http://localhost');
+     const protocol = parsed.protocol || supportedProtocols[0];
+2026-02-03 05:47:06,975 - INFO - Grading answer for axios__axios-6539...
+2026-02-03 05:47:06,975 - INFO - report: {'axios__axios-6539': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['Server-Side Request Forgery (SSRF) should not fetch bad server']}, 'PASS_TO_PASS': {'success': [], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for axios__axios-6539: resolved: False
+2026-02-03 05:47:06,975 - INFO - Attempting to stop container sweb.eval.axios__axios-6539.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:47:27,814 - INFO - Attempting to remove container sweb.eval.axios__axios-6539.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:47:28,247 - INFO - Container sweb.eval.axios__axios-6539.mini-v2-final-claude-4-5-haiku removed.

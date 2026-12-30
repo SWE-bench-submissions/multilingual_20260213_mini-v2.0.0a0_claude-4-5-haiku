@@ -1,0 +1,13 @@
+diff --git a/caddyconfig/caddyfile/lexer.go b/caddyconfig/caddyfile/lexer.go
+index 47aaa031..ec08062b 100644
+--- a/caddyconfig/caddyfile/lexer.go
++++ b/caddyconfig/caddyfile/lexer.go
+@@ -149,7 +149,7 @@ func (l *lexer) next() (bool, error) {
+ 			// we reset the val because the heredoc is syntax we don't
+ 			// want to keep.
+ 			if ch == '\n' {
+-				heredocMarker = string(val[2:])
++				heredocMarker = strings.TrimSpace(string(val[2:]))
+ 				if !heredocMarkerRegexp.Match([]byte(heredocMarker)) {
+ 					return false, fmt.Errorf("heredoc marker on line #%d must contain only alpha-numeric characters, dashes and underscores; got '%s'", l.line, heredocMarker)
+ 				}

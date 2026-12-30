@@ -1,0 +1,59 @@
+2026-02-03 06:12:34,531 - INFO - Creating container for google__gson-1093...
+2026-02-03 06:12:48,384 - INFO - Container for google__gson-1093 created: 0fc18d8595d927e12e04bb513d978085ff7b70599409e58488a4bfeebd4b185a
+2026-02-03 06:12:54,471 - INFO - Container for google__gson-1093 started: 0fc18d8595d927e12e04bb513d978085ff7b70599409e58488a4bfeebd4b185a
+2026-02-03 06:12:54,471 - INFO - Intermediate patch for google__gson-1093 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/google__gson-1093/patch.diff, now applying to container...
+2026-02-03 06:13:09,736 - INFO - >>>>> Applied Patch:
+Checking patch gson/src/main/java/com/google/gson/stream/JsonWriter.java...
+Applied patch gson/src/main/java/com/google/gson/stream/JsonWriter.java cleanly.
+
+2026-02-03 06:13:11,484 - INFO - Git diff before:
+diff --git a/gson/src/main/java/com/google/gson/stream/JsonWriter.java b/gson/src/main/java/com/google/gson/stream/JsonWriter.java
+index e2fc1961..e4652d00 100644
+--- a/gson/src/main/java/com/google/gson/stream/JsonWriter.java
++++ b/gson/src/main/java/com/google/gson/stream/JsonWriter.java
+@@ -491,12 +491,14 @@ public class JsonWriter implements Closeable, Flushable {
+    * @return this writer.
+    */
+   public JsonWriter value(double value) throws IOException {
+-    if (Double.isNaN(value) || Double.isInfinite(value)) {
++    String string = Double.toString(value);
++    if (!lenient
++        && (string.equals("-Infinity") || string.equals("Infinity") || string.equals("NaN"))) {
+       throw new IllegalArgumentException("Numeric values must be finite, but was " + value);
+     }
+     writeDeferredName();
+     beforeValue();
+-    out.append(Double.toString(value));
++    out.append(string);
+     return this;
+   }
+2026-02-03 06:13:11,484 - INFO - Eval script for google__gson-1093 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/google__gson-1093/eval.sh; copying to container...
+2026-02-03 06:18:44,009 - INFO - Test runtime: 332.49 seconds
+2026-02-03 06:18:44,009 - INFO - Test output for google__gson-1093 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/google__gson-1093/test_output.txt
+2026-02-03 06:18:44,060 - INFO - Git diff after:
+diff --git a/gson/src/main/java/com/google/gson/stream/JsonWriter.java b/gson/src/main/java/com/google/gson/stream/JsonWriter.java
+index e2fc1961..e4652d00 100644
+--- a/gson/src/main/java/com/google/gson/stream/JsonWriter.java
++++ b/gson/src/main/java/com/google/gson/stream/JsonWriter.java
+@@ -491,12 +491,14 @@ public class JsonWriter implements Closeable, Flushable {
+    * @return this writer.
+    */
+   public JsonWriter value(double value) throws IOException {
+-    if (Double.isNaN(value) || Double.isInfinite(value)) {
++    String string = Double.toString(value);
++    if (!lenient
++        && (string.equals("-Infinity") || string.equals("Infinity") || string.equals("NaN"))) {
+       throw new IllegalArgumentException("Numeric values must be finite, but was " + value);
+     }
+     writeDeferredName();
+     beforeValue();
+-    out.append(Double.toString(value));
++    out.append(string);
+     return this;
+   }
+2026-02-03 06:18:44,060 - INFO - Grading answer for google__gson-1093...
+2026-02-03 06:18:44,061 - INFO - report: {'google__gson-1093': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['com.google.gson.stream.JsonWriterTest#testNonFiniteDoublesWhenLenient'], 'failure': []}, 'PASS_TO_PASS': {'success': ['com.google.gson.stream.JsonWriterTest#testNonFiniteBoxedDoublesWhenLenient', 'com.google.gson.stream.JsonWriterTest#testNonFiniteDoubles', 'com.google.gson.stream.JsonWriterTest#testNonFiniteBoxedDoubles', 'com.google.gson.stream.JsonWriterTest#testDoubles'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for google__gson-1093: resolved: True
+2026-02-03 06:18:44,061 - INFO - Attempting to stop container sweb.eval.google__gson-1093.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:19:01,022 - INFO - Attempting to remove container sweb.eval.google__gson-1093.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:19:01,574 - INFO - Container sweb.eval.google__gson-1093.mini-v2-final-claude-4-5-haiku removed.

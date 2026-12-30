@@ -1,0 +1,51 @@
+diff --git a/lib/rubocop/cop/layout/leading_comment_space.rb b/lib/rubocop/cop/layout/leading_comment_space.rb
+index 068fd869f..ff4059aef 100644
+--- a/lib/rubocop/cop/layout/leading_comment_space.rb
++++ b/lib/rubocop/cop/layout/leading_comment_space.rb
+@@ -95,7 +95,8 @@ module RuboCop
+         def on_new_investigation # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
+           processed_source.comments.each do |comment|
+             next unless /\A(?!#\+\+|#--)(#+[^#\s=])/.match?(comment.text)
+-            next if comment.loc.line == 1 && allowed_on_first_line?(comment)
++            next if allowed_shebang?(comment)
++            next if comment.loc.line == 1 && (rackup_config_file? && rackup_options?(comment))
+             next if doxygen_comment_style?(comment)
+             next if gemfile_ruby_comment?(comment)
+             next if rbs_inline_annotation?(comment)
+@@ -115,8 +116,34 @@ module RuboCop
+           range_between(expr.begin_pos, expr.begin_pos + 1)
+         end
+ 
+-        def allowed_on_first_line?(comment)
+-          shebang?(comment) || (rackup_config_file? && rackup_options?(comment))
++        def allowed_shebang?(comment)
++          return false unless shebang?(comment)
++          
++          # Shebang on line 1 is always allowed
++          return true if comment.loc.line == 1
++          
++          comment_line = comment.loc.line
++          
++          # For shebangs on subsequent lines, they're only allowed if all previous
++          # non-empty lines are also shebang comments (i.e., at the top of the file)
++          processed_source.lines.each_with_index do |line, index|
++            actual_line_number = index + 1
++            break if actual_line_number >= comment_line
++            
++            # Skip empty lines
++            next if line.strip.empty?
++            
++            # Check if this line is a comment
++            line_comment = processed_source.comments.find { |c| c.loc.line == actual_line_number }
++            
++            # If there's no comment on this line, it must be code
++            return false unless line_comment
++            
++            # If there's a comment, it must be a shebang
++            return false unless shebang?(line_comment)
++          end
++          
++          true
+         end
+ 
+         def shebang?(comment)

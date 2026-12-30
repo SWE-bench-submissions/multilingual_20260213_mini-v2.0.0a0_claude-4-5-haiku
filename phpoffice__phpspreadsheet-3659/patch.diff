@@ -1,0 +1,96 @@
+diff --git a/src/PhpSpreadsheet/Calculation/Calculation.php b/src/PhpSpreadsheet/Calculation/Calculation.php
+index c88656b4a..b1f554908 100644
+--- a/src/PhpSpreadsheet/Calculation/Calculation.php
++++ b/src/PhpSpreadsheet/Calculation/Calculation.php
+@@ -4662,7 +4662,14 @@ class Calculation
+         $branchStore = [];
+         //    Loop through each token in turn
+         foreach ($tokens as $tokenData) {
+-            $token = $tokenData['value'];
++            try {
++                $token = $tokenData['value'];
++            } catch (Throwable $e) {
++                // If we get an error converting a token to a value, handle it gracefully
++                $this->debugLog->writeDebugLog('Error processing token: %s', $e->getMessage());
++                $stack->push('Error', Information\ExcelError::VALUE(), null);
++                continue;
++            }
+             // Branch pruning: skip useless resolutions
+             $storeKey = $tokenData['storeKey'] ?? null;
+             if ($this->branchPruningEnabled && isset($tokenData['onlyIf'])) {
+@@ -4754,6 +4761,10 @@ class Calculation
+                     } else {
+                         return $this->raiseFormulaError($e->getMessage(), $e->getCode(), $e);
+                     }
++                } catch (Error $e) {
++                    // Handle errors that occur during structured reference parsing (e.g., type errors)
++                    $stack->push('Error', Information\ExcelError::REF(), null);
++                    $this->debugLog->writeDebugLog('Evaluated Structured Reference %s as error value %s due to error: %s', $token->value(), Information\ExcelError::REF(), $e->getMessage());
+                 }
+             } elseif (!is_numeric($token) && !is_object($token) && isset(self::BINARY_OPERATORS[$token])) {
+                 // if the token is a binary operator, pop the top two values off the stack, do the operation, and push the result back on the stack
+diff --git a/src/PhpSpreadsheet/Calculation/Engine/Operands/StructuredReference.php b/src/PhpSpreadsheet/Calculation/Engine/Operands/StructuredReference.php
+index 59cc3e3d2..9ce91c994 100644
+--- a/src/PhpSpreadsheet/Calculation/Engine/Operands/StructuredReference.php
++++ b/src/PhpSpreadsheet/Calculation/Engine/Operands/StructuredReference.php
+@@ -161,9 +161,25 @@ final class StructuredReference implements Operand
+         $columns = [];
+         $lastColumn = ++$tableRange[1][0];
+         for ($column = $tableRange[0][0]; $column !== $lastColumn; ++$column) {
+-            $columns[$column] = $worksheet
+-                ->getCell($column . ($this->headersRow ?? ($this->firstDataRow - 1)))
+-                ->getCalculatedValue();
++            $headerCell = $worksheet
++                ->getCell($column . ($this->headersRow ?? ($this->firstDataRow - 1)));
++            
++            try {
++                $columnName = $headerCell->getCalculatedValue(false);
++            } catch (\Throwable $e) {
++                // If there's an error calculating the value (e.g., due to recursive structured references),
++                // fall back to the raw value
++                $columnName = $headerCell->getValue();
++            }
++            
++            // Ensure columnName is a string; convert null or other types to empty string
++            if (!is_string($columnName)) {
++                $columnName = ($columnName === null || is_object($columnName)) 
++                    ? '' 
++                    : (is_numeric($columnName) ? (string)$columnName : '');
++            }
++            
++            $columns[$column] = $columnName;
+         }
+ 
+         $worksheet->getCell($cellReference);
+@@ -178,6 +194,15 @@ final class StructuredReference implements Operand
+         $reference = str_replace('[' . self::ITEM_SPECIFIER_THIS_ROW . '],', '', $reference);
+ 
+         foreach ($this->columns as $columnId => $columnName) {
++            // Skip non-string column names to prevent conversion errors
++            if (!is_string($columnName)) {
++                $columnName = ($columnName === null || is_object($columnName)) 
++                    ? '' 
++                    : (is_numeric($columnName) ? (string)$columnName : '');
++            }
++            if ($columnName === '') {
++                continue;
++            }
+             $columnName = str_replace("\u{a0}", ' ', $columnName);
+             $reference = $this->adjustRowReference($columnName, $reference, $cell, $columnId);
+         }
+@@ -324,6 +349,15 @@ final class StructuredReference implements Operand
+     {
+         $columnsSelected = false;
+         foreach ($this->columns as $columnId => $columnName) {
++            // Skip non-string column names to prevent conversion errors
++            if (!is_string($columnName)) {
++                $columnName = ($columnName === null || is_object($columnName)) 
++                    ? '' 
++                    : (is_numeric($columnName) ? (string)$columnName : '');
++            }
++            if ($columnName === '') {
++                continue;
++            }
+             $columnName = str_replace("\u{a0}", ' ', $columnName);
+             $cellFrom = "{$columnId}{$startRow}";
+             $cellTo = "{$columnId}{$endRow}";

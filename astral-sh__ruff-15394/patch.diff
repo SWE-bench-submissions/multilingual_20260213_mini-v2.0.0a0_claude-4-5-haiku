@@ -1,0 +1,37 @@
+diff --git a/crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs b/crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs
+index 15dd9b883..fee9b7a0f 100644
+--- a/crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs
++++ b/crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs
+@@ -77,14 +77,29 @@ fn unnecessary_spread_fix(
+     if let Some(last) = dict.iter_values().last() {
+         // Ex) `**{a: 1, b: 2}`
+         let mut edits = vec![];
++        // Track brace depth to find the correct closing brace
++        let mut brace_depth = 0;
+         for tok in SimpleTokenizer::starts_at(last.end(), locator.contents()).skip_trivia() {
+             match tok.kind() {
++                SimpleTokenKind::LBrace => {
++                    // We're inside a nested structure, increment depth
++                    brace_depth += 1;
++                }
+                 SimpleTokenKind::Comma => {
+-                    edits.push(Edit::range_deletion(tok.range()));
++                    // Only delete comma if we're at the top level (not in nested braces)
++                    if brace_depth == 0 {
++                        edits.push(Edit::range_deletion(tok.range()));
++                    }
+                 }
+                 SimpleTokenKind::RBrace => {
+-                    edits.push(Edit::range_deletion(tok.range()));
+-                    break;
++                    if brace_depth > 0 {
++                        // This is a closing brace for a nested structure
++                        brace_depth -= 1;
++                    } else {
++                        // This is the closing brace of the dict literal itself
++                        edits.push(Edit::range_deletion(tok.range()));
++                        break;
++                    }
+                 }
+                 _ => {}
+             }

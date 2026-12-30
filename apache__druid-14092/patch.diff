@@ -1,0 +1,91 @@
+diff --git a/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java b/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
+index 0679ac39e4..b118cc1ab2 100644
+--- a/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
++++ b/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
+@@ -45,6 +45,7 @@ import java.net.MalformedURLException;
+ import java.net.URL;
+ import java.nio.charset.StandardCharsets;
+ import java.util.Iterator;
++import java.util.Set;
+ import java.util.concurrent.ExecutionException;
+ import java.util.concurrent.TimeUnit;
+ import java.util.concurrent.atomic.AtomicReference;
+@@ -127,11 +128,27 @@ public class DruidLeaderClient
+     return go(request, new StringFullResponseHandler(StandardCharsets.UTF_8));
+   }
+ 
++  public <T, H extends FullResponseHolder<T>> H go(Request request, HttpResponseHandler<H, H> responseHandler)
++      throws IOException, InterruptedException
++  {
++    return go(request, responseHandler, null);
++  }
++
+   /**
+    * Executes a Request object aimed at the leader. Throws IOException if the leader cannot be located.
++   *
++   * @param request The request to execute
++   * @param responseHandler The response handler
++   * @param acceptableResponseCodes Set of HTTP response codes that should be returned to the caller without retry.
++   *                                If null, all responses are returned immediately (backward compatible behavior).
++   *                                If a response code is NOT in this set, the cache will be cleared and the request
++   *                                will be retried (similar to IOException behavior).
+    */
+-  public <T, H extends FullResponseHolder<T>> H go(Request request, HttpResponseHandler<H, H> responseHandler)
+-      throws IOException, InterruptedException
++  public <T, H extends FullResponseHolder<T>> H go(
++      Request request,
++      HttpResponseHandler<H, H> responseHandler,
++      @Nullable Set<Integer> acceptableResponseCodes
++  ) throws IOException, InterruptedException
+   {
+     Preconditions.checkState(lifecycleLock.awaitStarted(1, TimeUnit.MILLISECONDS));
+     for (int counter = 0; counter < MAX_RETRIES; counter++) {
+@@ -214,7 +231,47 @@ public class DruidLeaderClient
+ 
+         request = withUrl(request, redirectUrl);
+       } else {
+-        return fullResponseHolder;
++        // Check if response code is acceptable
++        if (acceptableResponseCodes == null || acceptableResponseCodes.contains(fullResponseHolder.getStatus().getCode())) {
++          // Response is acceptable, return it
++          return fullResponseHolder;
++        } else {
++          // Response is not acceptable, retry with a fresh leader
++          log.warn(
++              "Request[%s] returned response code[%s] which is not acceptable, retrying with fresh leader.",
++              request.getUrl(),
++              fullResponseHolder.getStatus().getCode()
++          );
++
++          try {
++            if (request.getUrl().getQuery() == null) {
++              request = withUrl(
++                  request,
++                  new URL(StringUtils.format("%s%s", getCurrentKnownLeader(false), request.getUrl().getPath()))
++              );
++            } else {
++              request = withUrl(
++                  request,
++                  new URL(StringUtils.format(
++                      "%s%s?%s",
++                      getCurrentKnownLeader(false),
++                      request.getUrl().getPath(),
++                      request.getUrl().getQuery()
++                  ))
++              );
++            }
++            continue;
++          }
++          catch (MalformedURLException e) {
++            // Not an IOException; this is our own fault.
++            throw new ISE(
++                e,
++                "failed to build url with path[%] and query string [%s].",
++                request.getUrl().getPath(),
++                request.getUrl().getQuery()
++            );
++          }
++        }
+       }
+     }
+ 

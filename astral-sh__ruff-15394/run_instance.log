@@ -1,0 +1,93 @@
+2026-02-03 09:46:50,959 - INFO - Creating container for astral-sh__ruff-15394...
+2026-02-03 09:46:53,685 - INFO - Container for astral-sh__ruff-15394 created: d69ee803a670abc1a4dd57d092f46efd29b1e4997a4d4f151c45ad18b44a60a4
+2026-02-03 09:46:54,534 - INFO - Container for astral-sh__ruff-15394 started: d69ee803a670abc1a4dd57d092f46efd29b1e4997a4d4f151c45ad18b44a60a4
+2026-02-03 09:46:54,534 - INFO - Intermediate patch for astral-sh__ruff-15394 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/astral-sh__ruff-15394/patch.diff, now applying to container...
+2026-02-03 09:46:54,738 - INFO - >>>>> Applied Patch:
+Checking patch crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs...
+Applied patch crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs cleanly.
+
+2026-02-03 09:46:55,625 - INFO - Git diff before:
+diff --git a/crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs b/crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs
+index 15dd9b883..fee9b7a0f 100644
+--- a/crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs
++++ b/crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs
+@@ -77,14 +77,29 @@ fn unnecessary_spread_fix(
+     if let Some(last) = dict.iter_values().last() {
+         // Ex) `**{a: 1, b: 2}`
+         let mut edits = vec![];
++        // Track brace depth to find the correct closing brace
++        let mut brace_depth = 0;
+         for tok in SimpleTokenizer::starts_at(last.end(), locator.contents()).skip_trivia() {
+             match tok.kind() {
++                SimpleTokenKind::LBrace => {
++                    // We're inside a nested structure, increment depth
++                    brace_depth += 1;
++                }
+                 SimpleTokenKind::Comma => {
+-                    edits.push(Edit::range_deletion(tok.range()));
++                    // Only delete comma if we're at the top level (not in nested braces)
++                    if brace_depth == 0 {
++                        edits.push(Edit::range_deletion(tok.range()));
++                    }
+                 }
+                 SimpleTokenKind::RBrace => {
+-                    edits.push(Edit::range_deletion(tok.range()));
+-                    break;
++                    if brace_depth > 0 {
++                        // This is a closing brace for a nested structure
++                        brace_depth -= 1;
++                    } else {
++                        // This is the closing brace of the dict literal itself
++                        edits.push(Edit::range_deletion(tok.range()));
++                        break;
++                    }
+                 }
+                 _ => {}
+             }
+2026-02-03 09:46:55,626 - INFO - Eval script for astral-sh__ruff-15394 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/astral-sh__ruff-15394/eval.sh; copying to container...
+2026-02-03 09:51:57,133 - INFO - Test runtime: 301.47 seconds
+2026-02-03 09:51:57,135 - INFO - Test output for astral-sh__ruff-15394 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/astral-sh__ruff-15394/test_output.txt
+2026-02-03 09:51:57,191 - INFO - Git diff after:
+diff --git a/crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs b/crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs
+index 15dd9b883..fee9b7a0f 100644
+--- a/crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs
++++ b/crates/ruff_linter/src/rules/flake8_pie/rules/unnecessary_spread.rs
+@@ -77,14 +77,29 @@ fn unnecessary_spread_fix(
+     if let Some(last) = dict.iter_values().last() {
+         // Ex) `**{a: 1, b: 2}`
+         let mut edits = vec![];
++        // Track brace depth to find the correct closing brace
++        let mut brace_depth = 0;
+         for tok in SimpleTokenizer::starts_at(last.end(), locator.contents()).skip_trivia() {
+             match tok.kind() {
++                SimpleTokenKind::LBrace => {
++                    // We're inside a nested structure, increment depth
++                    brace_depth += 1;
++                }
+                 SimpleTokenKind::Comma => {
+-                    edits.push(Edit::range_deletion(tok.range()));
++                    // Only delete comma if we're at the top level (not in nested braces)
++                    if brace_depth == 0 {
++                        edits.push(Edit::range_deletion(tok.range()));
++                    }
+                 }
+                 SimpleTokenKind::RBrace => {
+-                    edits.push(Edit::range_deletion(tok.range()));
+-                    break;
++                    if brace_depth > 0 {
++                        // This is a closing brace for a nested structure
++                        brace_depth -= 1;
++                    } else {
++                        // This is the closing brace of the dict literal itself
++                        edits.push(Edit::range_deletion(tok.range()));
++                        break;
++                    }
+                 }
+                 _ => {}
+             }
+2026-02-03 09:51:57,191 - INFO - Grading answer for astral-sh__ruff-15394...
+2026-02-03 09:51:57,193 - INFO - report: {'astral-sh__ruff-15394': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['rules::flake8_pie::tests::rules::rule_unnecessaryspread_path_new_pie800_py_expects']}, 'PASS_TO_PASS': {'success': ['rules::flake8_pie::tests::rules::rule_unnecessaryplaceholder_path_new_pie790_py_expects', 'rules::flake8_pie::tests::rules::rule_duplicateclassfielddefinition_path_new_pie794_py_expects', 'rules::flake8_pie::tests::rules::rule_unnecessarydictkwargs_path_new_pie804_py_expects', 'rules::flake8_pie::tests::rules::rule_unnecessaryrangestart_path_new_pie808_py_expects', 'rules::flake8_pie::tests::rules::rule_nonuniqueenums_path_new_pie796_pyi_expects', 'rules::flake8_pie::tests::rules::rule_nonuniqueenums_path_new_pie796_py_expects', 'rules::flake8_pie::tests::rules::rule_multiplestartsendswith_path_new_pie810_py_expects', 'rules::flake8_pie::tests::rules::rule_reimplementedcontainerbuiltin_path_new_pie807_py_expects'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for astral-sh__ruff-15394: resolved: False
+2026-02-03 09:51:57,194 - INFO - Attempting to stop container sweb.eval.astral-sh__ruff-15394.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:52:22,288 - INFO - Attempting to remove container sweb.eval.astral-sh__ruff-15394.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:52:29,976 - INFO - Container sweb.eval.astral-sh__ruff-15394.mini-v2-final-claude-4-5-haiku removed.

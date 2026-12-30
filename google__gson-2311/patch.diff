@@ -1,0 +1,16 @@
+diff --git a/gson/src/main/java/com/google/gson/JsonPrimitive.java b/gson/src/main/java/com/google/gson/JsonPrimitive.java
+index 66dacfe5..3bdc3517 100644
+--- a/gson/src/main/java/com/google/gson/JsonPrimitive.java
++++ b/gson/src/main/java/com/google/gson/JsonPrimitive.java
+@@ -282,6 +282,11 @@ public final class JsonPrimitive extends JsonElement {
+       return other.value == null;
+     }
+     if (isIntegral(this) && isIntegral(other)) {
++      // If both values are BigInteger, compare them directly to preserve precision
++      if (value instanceof BigInteger && other.value instanceof BigInteger) {
++        return value.equals(other.value);
++      }
++      // For other integral types or mixed types, compare using longValue
+       return getAsNumber().longValue() == other.getAsNumber().longValue();
+     }
+     if (value instanceof Number && other.value instanceof Number) {

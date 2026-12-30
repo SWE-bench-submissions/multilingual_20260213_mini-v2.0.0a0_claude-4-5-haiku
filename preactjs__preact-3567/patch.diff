@@ -1,0 +1,41 @@
+diff --git a/hooks/src/index.js b/hooks/src/index.js
+index 4e1eded2..dd86fc82 100644
+--- a/hooks/src/index.js
++++ b/hooks/src/index.js
+@@ -9,6 +9,9 @@ let currentComponent;
+ /** @type {import('./internal').Component} */
+ let previousComponent;
+ 
++/** @type {import('./internal').Component} */
++let savedPreviousComponent;
++
+ /** @type {number} */
+ let currentHook = 0;
+ 
+@@ -26,6 +29,8 @@ let prevRaf;
+ 
+ options._diff = vnode => {
+ 	currentComponent = null;
++	savedPreviousComponent = previousComponent;
++	previousComponent = null;
+ 	if (oldBeforeDiff) oldBeforeDiff(vnode);
+ };
+ 
+@@ -60,7 +65,7 @@ options.diffed = vnode => {
+ 		afterPaint(afterPaintEffects.push(c));
+ 	}
+ 	currentComponent = null;
+-	previousComponent = null;
++	previousComponent = savedPreviousComponent;
+ };
+ 
+ options._commit = (vnode, commitQueue) => {
+@@ -208,7 +213,7 @@ export function useRef(initialValue) {
+  */
+ export function useImperativeHandle(ref, createHandle, args) {
+ 	currentHook = 6;
+-	useLayoutEffect(
++	return useLayoutEffect(
+ 		() => {
+ 			if (typeof ref == 'function') {
+ 				ref(createHandle());

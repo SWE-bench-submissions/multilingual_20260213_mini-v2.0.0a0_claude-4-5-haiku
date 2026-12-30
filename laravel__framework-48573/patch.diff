@@ -1,0 +1,49 @@
+diff --git a/src/Illuminate/Cache/ArrayStore.php b/src/Illuminate/Cache/ArrayStore.php
+index 22b42ba5f1..2f461d8a67 100644
+--- a/src/Illuminate/Cache/ArrayStore.php
++++ b/src/Illuminate/Cache/ArrayStore.php
+@@ -4,6 +4,8 @@
+ 
+ use Illuminate\Contracts\Cache\LockProvider;
+ use Illuminate\Support\InteractsWithTime;
++use DateTimeInterface;
++use Carbon\Carbon;
+ 
+ class ArrayStore extends TaggableStore implements LockProvider
+ {
+@@ -215,4 +217,35 @@ public function restoreLock($name, $owner)
+     {
+         return $this->lock($name, 0, $owner);
+     }
++
++    /**
++     * Get the current system time as a UNIX timestamp (with microsecond precision).
++     *
++     * @return float
++     */
++    protected function currentTime()
++    {
++        $now = Carbon::now();
++        return $now->getTimestamp() + ($now->microsecond / 1000000);
++    }
++
++    /**
++     * Get the "available at" UNIX timestamp (with microsecond precision).
++     *
++     * @param  \DateTimeInterface|\DateInterval|int  $delay
++     * @return float
++     */
++    protected function availableAt($delay = 0)
++    {
++        $delay = $this->parseDateInterval($delay);
++
++        if ($delay instanceof DateTimeInterface) {
++            return (float)$delay->getTimestamp();
++        }
++
++        $now = Carbon::now();
++        $currentTime = $now->getTimestamp() + ($now->microsecond / 1000000);
++
++        return $currentTime + $delay;
++    }
+ }

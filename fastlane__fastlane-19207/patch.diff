@@ -1,0 +1,71 @@
+diff --git a/fastlane/lib/fastlane/actions/zip.rb b/fastlane/lib/fastlane/actions/zip.rb
+index fe4937f31..392545bc3 100644
+--- a/fastlane/lib/fastlane/actions/zip.rb
++++ b/fastlane/lib/fastlane/actions/zip.rb
+@@ -34,7 +34,7 @@ module Fastlane
+         def run_zip_command
+           # The 'zip' command archives relative to the working directory, chdir to produce expected results relative to `path`
+           Dir.chdir(File.expand_path("..", path)) do
+-            Actions.sh(zip_command)
++            Actions.sh(*zip_command)
+           end
+         end
+ 
+diff --git a/fastlane/spec/actions_specs/zip_spec.rb b/fastlane/spec/actions_specs/zip_spec.rb
+index a5d21fa95..73871281b 100644
+--- a/fastlane/spec/actions_specs/zip_spec.rb
++++ b/fastlane/spec/actions_specs/zip_spec.rb
+@@ -10,7 +10,7 @@ describe Fastlane do
+ 
+     describe "zip" do
+       it "generates a valid zip command" do
+-        expect(Fastlane::Actions).to receive(:sh).with(["zip", "-r", "#{File.expand_path(@path)}.zip", "file.txt"])
++        expect(Fastlane::Actions).to receive(:sh).with("zip", "-r", "#{File.expand_path(@path)}.zip", "file.txt")
+ 
+         result = Fastlane::FastFile.new.parse("lane :test do
+           zip(path: '#{@path}')
+@@ -18,7 +18,7 @@ describe Fastlane do
+       end
+ 
+       it "generates a valid zip command without verbose output" do
+-        expect(Fastlane::Actions).to receive(:sh).with(["zip", "-rq", "#{File.expand_path(@path)}.zip", "file.txt"])
++        expect(Fastlane::Actions).to receive(:sh).with("zip", "-rq", "#{File.expand_path(@path)}.zip", "file.txt")
+ 
+         result = Fastlane::FastFile.new.parse("lane :test do
+           zip(path: '#{@path}', verbose: false)
+@@ -51,7 +51,7 @@ describe Fastlane do
+ 
+       it "encrypts the contents of the zip archive using a password" do
+         password = "5O#RUKp0Zgop"
+-        expect(Fastlane::Actions).to receive(:sh).with(["zip", "-rq", "-P", password, "#{File.expand_path(@path)}.zip", "file.txt"])
++        expect(Fastlane::Actions).to receive(:sh).with("zip", "-rq", "-P", password, "#{File.expand_path(@path)}.zip", "file.txt")
+ 
+         result = Fastlane::FastFile.new.parse("lane :test do
+           zip(path: '#{@path}', verbose: false, password: '#{password}')
+@@ -59,7 +59,7 @@ describe Fastlane do
+       end
+ 
+       it "archives a directory" do
+-        expect(Fastlane::Actions).to receive(:sh).with(["zip", "-r", "#{File.expand_path(@fixtures_path)}.zip", "zip"])
++        expect(Fastlane::Actions).to receive(:sh).with("zip", "-r", "#{File.expand_path(@fixtures_path)}.zip", "zip")
+ 
+         result = Fastlane::FastFile.new.parse("lane :test do
+           zip(path: '#{@fixtures_path}')
+@@ -67,7 +67,7 @@ describe Fastlane do
+       end
+ 
+       it "supports excluding specific files or directories" do
+-        expect(Fastlane::Actions).to receive(:sh).with(["zip", "-r", "#{File.expand_path(@fixtures_path)}.zip", "zip", "-x", "zip/.git/*", "zip/README.md"])
++        expect(Fastlane::Actions).to receive(:sh).with("zip", "-r", "#{File.expand_path(@fixtures_path)}.zip", "zip", "-x", "zip/.git/*", "zip/README.md")
+ 
+         Fastlane::FastFile.new.parse("lane :test do
+           zip(path: '#{@fixtures_path}', exclude: ['.git/*', 'README.md'])
+@@ -75,7 +75,7 @@ describe Fastlane do
+       end
+ 
+       it "supports including specific files or directories" do
+-        expect(Fastlane::Actions).to receive(:sh).with(["zip", "-r", "#{File.expand_path(@fixtures_path)}.zip", "zip", "-i", "zip/**/*.rb"])
++        expect(Fastlane::Actions).to receive(:sh).with("zip", "-r", "#{File.expand_path(@fixtures_path)}.zip", "zip", "-i", "zip/**/*.rb")
+ 
+         Fastlane::FastFile.new.parse("lane :test do
+           zip(path: '#{@fixtures_path}', include: ['**/*.rb'])

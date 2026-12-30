@@ -1,0 +1,32 @@
+diff --git a/caddyconfig/caddyfile/dispenser.go b/caddyconfig/caddyfile/dispenser.go
+index 580de4a9..c431dd4d 100644
+--- a/caddyconfig/caddyfile/dispenser.go
++++ b/caddyconfig/caddyfile/dispenser.go
+@@ -454,6 +454,9 @@ func (d *Dispenser) DeleteN(amount int) []Token {
+ // isNewLine determines whether the current token is on a different
+ // line (higher line number) than the previous token. It handles imported
+ // tokens correctly. If there isn't a previous token, it returns true.
++// It also considers tokens from imports as being on a new line, even if
++// their line numbers are lower, since they originated from a different
++// context (an imported snippet or file).
+ func (d *Dispenser) isNewLine() bool {
+ 	if d.cursor < 1 {
+ 		return true
+@@ -465,6 +468,17 @@ func (d *Dispenser) isNewLine() bool {
+ 	prev := d.tokens[d.cursor-1]
+ 	curr := d.tokens[d.cursor]
+ 
++	// Tokens that come from imports (different import chain) should be
++	// treated as being on a new line, regardless of actual line numbers.
++	// This allows nested imports inside handler blocks to be recognized.
++	// Compare the import chain to see if the current token is from a different import.
++	if len(curr.imports) > 0 && len(prev.imports) >= 0 {
++		// If current has imports and previous doesn't, or they differ, treat as new line
++		if len(prev.imports) == 0 || curr.imports[len(curr.imports)-1] != prev.imports[len(prev.imports)-1] {
++			return true
++		}
++	}
++
+ 	// If the previous token is from a different file,
+ 	// we can assume it's from a different line
+ 	if prev.File != curr.File {

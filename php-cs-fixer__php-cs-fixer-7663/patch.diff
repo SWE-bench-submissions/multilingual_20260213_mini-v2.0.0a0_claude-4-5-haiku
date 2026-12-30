@@ -1,0 +1,51 @@
+diff --git a/src/Fixer/Whitespace/StatementIndentationFixer.php b/src/Fixer/Whitespace/StatementIndentationFixer.php
+index 59fed8f1c..a0606be6c 100644
+--- a/src/Fixer/Whitespace/StatementIndentationFixer.php
++++ b/src/Fixer/Whitespace/StatementIndentationFixer.php
+@@ -271,9 +271,25 @@ protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
+             }
+ 
+             if ($token->isGivenKind($blockSignatureFirstTokens)) {
++                // Control structures that can have bodies without curly braces
++                $controlStructuresWithOptionalBraces = [
++                    T_IF,
++                    T_ELSE,
++                    T_ELSEIF,
++                    T_WHILE,
++                    T_DO,
++                    T_FOR,
++                    T_FOREACH,
++                    T_TRY,
++                    T_CATCH,
++                    T_FINALLY,
++                ];
++                $hasProcessedCondition = false;
++
+                 for ($endIndex = $index + 1, $max = \count($tokens); $endIndex < $max; ++$endIndex) {
+                     if ($tokens[$endIndex]->equals('(')) {
+                         $endIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $endIndex);
++                        $hasProcessedCondition = true;
+ 
+                         continue;
+                     }
+@@ -291,6 +307,20 @@ protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
+ 
+                         break;
+                     }
++
++                    // For control structures that can have bodies without braces,
++                    // if we've processed the condition and the next meaningful token
++                    // is not '{' or ':', we should end the block_signature here
++                    if (
++                        $hasProcessedCondition
++                        && $token->isGivenKind($controlStructuresWithOptionalBraces)
++                        && !$tokens[$endIndex]->isWhitespace()
++                    ) {
++                        // We've found a non-whitespace token after the condition
++                        // that's not a terminator. End the block_signature search here.
++                        $endIndex = $tokens->getPrevMeaningfulToken($endIndex);
++                        break;
++                    }
+                 }
+ 
+                 $scopes[] = [

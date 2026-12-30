@@ -1,0 +1,276 @@
+2026-02-03 09:54:00,118 - INFO - Creating container for sharkdp__bat-2835...
+2026-02-03 09:54:03,251 - INFO - Container for sharkdp__bat-2835 created: a0ac736bfcf3878e663e6be7f64b2df0059a40f8ed1f26044745f497ec0bf39b
+2026-02-03 09:54:04,958 - INFO - Container for sharkdp__bat-2835 started: a0ac736bfcf3878e663e6be7f64b2df0059a40f8ed1f26044745f497ec0bf39b
+2026-02-03 09:54:04,958 - INFO - Intermediate patch for sharkdp__bat-2835 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/sharkdp__bat-2835/patch.diff, now applying to container...
+2026-02-03 09:54:05,418 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:46: trailing whitespace.
+        
+/tmp/patch.diff:62: trailing whitespace.
+            
+Checking patch src/printer.rs...
+Applied patch src/printer.rs cleanly.
+warning: 2 lines add whitespace errors.
+
+2026-02-03 09:54:06,255 - INFO - Git diff before:
+diff --git a/src/printer.rs b/src/printer.rs
+index cb80edc4..771be231 100644
+--- a/src/printer.rs
++++ b/src/printer.rs
+@@ -287,6 +287,98 @@ impl<'a> InteractivePrinter<'a> {
+         }
+     }
+ 
++    fn get_string_width(&self, s: &str) -> usize {
++        s.chars().fold(0, |width, c| {
++            width + c.width().unwrap_or(0)
++        })
++    }
++
++    fn print_header_filename_wrapped(
++        &mut self,
++        handle: &mut OutputHandle,
++        prefix: &str,
++        filename: &str,
++        suffix: &str,
++    ) -> Result<()> {
++        // Calculate available width for header content
++        // This accounts for the indentation (panel_width) and grid character (if enabled)
++        let indent_width = if self.config.style_components.grid() {
++            self.panel_width + 2  // panel_width + "│ "
++        } else {
++            self.panel_width
++        };
++        let available_width = self.config.term_width.saturating_sub(indent_width);
++
++        let prefix_width = self.get_string_width(prefix);
++        let filename_width = self.get_string_width(filename);
++        let suffix_width = self.get_string_width(suffix);
++
++        // Check if everything fits on one line
++        if prefix_width + filename_width + suffix_width <= available_width {
++            write!(handle, "{}", prefix)?;
++            write!(handle, "{}", self.colors.header_value.paint(filename))?;
++            writeln!(handle, "{}", suffix)?;
++            return Ok(());
++        }
++
++        // Need to wrap the filename across multiple lines
++        // First, calculate how much space is available on the first line for the filename
++        let first_line_available = available_width.saturating_sub(prefix_width + suffix_width);
++        
++        // Split filename into lines based on available width
++        let filename_chars: Vec<char> = filename.chars().collect();
++        let mut current_pos = 0;
++        let mut is_first_line = true;
++
++        while current_pos < filename_chars.len() {
++            let max_width = if is_first_line {
++                first_line_available
++            } else {
++                available_width
++            };
++
++            // Find how many characters fit in the current line
++            let mut line_end = current_pos;
++            let mut current_width = 0;
++            
++            while line_end < filename_chars.len() {
++                let char_width = filename_chars[line_end].width().unwrap_or(0);
++                if current_width + char_width > max_width {
++                    break;
++                }
++                current_width += char_width;
++                line_end += 1;
++            }
++
++            // Handle the case where no character fits (e.g., very wide characters)
++            if line_end == current_pos {
++                line_end = current_pos + 1;
++            }
++
++            let line_text: String = filename_chars[current_pos..line_end].iter().collect();
++
++            if is_first_line {
++                // First line: print prefix, filename part, and suffix
++                let is_last_line = line_end >= filename_chars.len();
++                write!(handle, "{}", prefix)?;
++                write!(handle, "{}", self.colors.header_value.paint(&line_text))?;
++                writeln!(handle, "{}", if is_last_line { suffix } else { "" })?;
++                is_first_line = false;
++            } else {
++                // Subsequent lines: print indentation, then filename part
++                self.print_header_component_indent(handle)?;
++                let is_last_line = line_end >= filename_chars.len();
++                write!(handle, "{}", self.colors.header_value.paint(&line_text))?;
++                writeln!(handle, "{}", if is_last_line { suffix } else { "" })?;
++            }
++
++            current_pos = line_end;
++        }
++
++        Ok(())
++    }
++
++
+     fn print_header_component_indent(&mut self, handle: &mut OutputHandle) -> Result<()> {
+         if self.config.style_components.grid() {
+             write!(
+@@ -381,16 +473,14 @@ impl<'a> Printer for InteractivePrinter<'a> {
+             self.print_header_component_indent(handle)?;
+ 
+             match component {
+-                StyleComponent::HeaderFilename => writeln!(
+-                    handle,
+-                    "{}{}{}",
+-                    description
++                StyleComponent::HeaderFilename => {
++                    let prefix = description
+                         .kind()
+                         .map(|kind| format!("{}: ", kind))
+-                        .unwrap_or_else(|| "".into()),
+-                    self.colors.header_value.paint(description.title()),
+-                    mode
+-                ),
++                        .unwrap_or_else(|| "".into());
++                    self.print_header_filename_wrapped(handle, &prefix, description.title(), mode)?;
++                    Ok(())
++                }
+ 
+                 StyleComponent::HeaderFilesize => {
+                     let bsize = metadata
+2026-02-03 09:54:06,255 - INFO - Eval script for sharkdp__bat-2835 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/sharkdp__bat-2835/eval.sh; copying to container...
+2026-02-03 09:55:12,251 - INFO - Test runtime: 65.96 seconds
+2026-02-03 09:55:12,252 - INFO - Test output for sharkdp__bat-2835 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/sharkdp__bat-2835/test_output.txt
+2026-02-03 09:55:12,300 - INFO - Git diff after:
+diff --git a/src/printer.rs b/src/printer.rs
+index cb80edc4..771be231 100644
+--- a/src/printer.rs
++++ b/src/printer.rs
+@@ -287,6 +287,98 @@ impl<'a> InteractivePrinter<'a> {
+         }
+     }
+ 
++    fn get_string_width(&self, s: &str) -> usize {
++        s.chars().fold(0, |width, c| {
++            width + c.width().unwrap_or(0)
++        })
++    }
++
++    fn print_header_filename_wrapped(
++        &mut self,
++        handle: &mut OutputHandle,
++        prefix: &str,
++        filename: &str,
++        suffix: &str,
++    ) -> Result<()> {
++        // Calculate available width for header content
++        // This accounts for the indentation (panel_width) and grid character (if enabled)
++        let indent_width = if self.config.style_components.grid() {
++            self.panel_width + 2  // panel_width + "│ "
++        } else {
++            self.panel_width
++        };
++        let available_width = self.config.term_width.saturating_sub(indent_width);
++
++        let prefix_width = self.get_string_width(prefix);
++        let filename_width = self.get_string_width(filename);
++        let suffix_width = self.get_string_width(suffix);
++
++        // Check if everything fits on one line
++        if prefix_width + filename_width + suffix_width <= available_width {
++            write!(handle, "{}", prefix)?;
++            write!(handle, "{}", self.colors.header_value.paint(filename))?;
++            writeln!(handle, "{}", suffix)?;
++            return Ok(());
++        }
++
++        // Need to wrap the filename across multiple lines
++        // First, calculate how much space is available on the first line for the filename
++        let first_line_available = available_width.saturating_sub(prefix_width + suffix_width);
++        
++        // Split filename into lines based on available width
++        let filename_chars: Vec<char> = filename.chars().collect();
++        let mut current_pos = 0;
++        let mut is_first_line = true;
++
++        while current_pos < filename_chars.len() {
++            let max_width = if is_first_line {
++                first_line_available
++            } else {
++                available_width
++            };
++
++            // Find how many characters fit in the current line
++            let mut line_end = current_pos;
++            let mut current_width = 0;
++            
++            while line_end < filename_chars.len() {
++                let char_width = filename_chars[line_end].width().unwrap_or(0);
++                if current_width + char_width > max_width {
++                    break;
++                }
++                current_width += char_width;
++                line_end += 1;
++            }
++
++            // Handle the case where no character fits (e.g., very wide characters)
++            if line_end == current_pos {
++                line_end = current_pos + 1;
++            }
++
++            let line_text: String = filename_chars[current_pos..line_end].iter().collect();
++
++            if is_first_line {
++                // First line: print prefix, filename part, and suffix
++                let is_last_line = line_end >= filename_chars.len();
++                write!(handle, "{}", prefix)?;
++                write!(handle, "{}", self.colors.header_value.paint(&line_text))?;
++                writeln!(handle, "{}", if is_last_line { suffix } else { "" })?;
++                is_first_line = false;
++            } else {
++                // Subsequent lines: print indentation, then filename part
++                self.print_header_component_indent(handle)?;
++                let is_last_line = line_end >= filename_chars.len();
++                write!(handle, "{}", self.colors.header_value.paint(&line_text))?;
++                writeln!(handle, "{}", if is_last_line { suffix } else { "" })?;
++            }
++
++            current_pos = line_end;
++        }
++
++        Ok(())
++    }
++
++
+     fn print_header_component_indent(&mut self, handle: &mut OutputHandle) -> Result<()> {
+         if self.config.style_components.grid() {
+             write!(
+@@ -381,16 +473,14 @@ impl<'a> Printer for InteractivePrinter<'a> {
+             self.print_header_component_indent(handle)?;
+ 
+             match component {
+-                StyleComponent::HeaderFilename => writeln!(
+-                    handle,
+-                    "{}{}{}",
+-                    description
++                StyleComponent::HeaderFilename => {
++                    let prefix = description
+                         .kind()
+                         .map(|kind| format!("{}: ", kind))
+-                        .unwrap_or_else(|| "".into()),
+-                    self.colors.header_value.paint(description.title()),
+-                    mode
+-                ),
++                        .unwrap_or_else(|| "".into());
++                    self.print_header_filename_wrapped(handle, &prefix, description.title(), mode)?;
++                    Ok(())
++                }
+ 
+                 StyleComponent::HeaderFilesize => {
+                     let bsize = metadata
+2026-02-03 09:55:12,300 - INFO - Grading answer for sharkdp__bat-2835...
+2026-02-03 09:55:12,300 - INFO - report: {'sharkdp__bat-2835': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['header_very_narrow_terminal']}, 'PASS_TO_PASS': {'success': ['header_full_binary', 'header_binary', 'header_default_is_default', 'header_arg_overrides_env', 'header_env_basic', 'header_full_basic', 'header_full_padding', 'header_default', 'header_basic', 'header_full_padding_rule', 'header_padding_rule', 'header_padding'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sharkdp__bat-2835: resolved: False
+2026-02-03 09:55:12,301 - INFO - Attempting to stop container sweb.eval.sharkdp__bat-2835.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:55:29,963 - INFO - Attempting to remove container sweb.eval.sharkdp__bat-2835.mini-v2-final-claude-4-5-haiku...
+2026-02-03 09:55:31,458 - INFO - Container sweb.eval.sharkdp__bat-2835.mini-v2-final-claude-4-5-haiku removed.

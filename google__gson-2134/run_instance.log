@@ -1,0 +1,61 @@
+2026-02-03 06:16:39,487 - INFO - Creating container for google__gson-2134...
+2026-02-03 06:17:10,034 - INFO - Container for google__gson-2134 created: 21ea28f4e965bdd2ec6f35df07c525019e88a5a8b49c0b8e51b71364be4f100d
+2026-02-03 06:17:11,974 - INFO - Container for google__gson-2134 started: 21ea28f4e965bdd2ec6f35df07c525019e88a5a8b49c0b8e51b71364be4f100d
+2026-02-03 06:17:11,974 - INFO - Intermediate patch for google__gson-2134 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/google__gson-2134/patch.diff, now applying to container...
+2026-02-03 06:17:16,721 - INFO - >>>>> Applied Patch:
+Checking patch gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java...
+Applied patch gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java cleanly.
+
+2026-02-03 06:17:17,675 - INFO - Git diff before:
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
+index 99ec679a..3b8c44bc 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
+@@ -149,7 +149,15 @@ public class ISO8601Utils
+             boolean hasT = checkOffset(date, offset, 'T');
+             
+             if (!hasT && (date.length() <= offset)) {
+-                Calendar calendar = new GregorianCalendar(year, month - 1, day);
++                Calendar calendar = new GregorianCalendar();
++                calendar.setLenient(false);
++                calendar.set(Calendar.YEAR, year);
++                calendar.set(Calendar.MONTH, month - 1);
++                calendar.set(Calendar.DAY_OF_MONTH, day);
++                calendar.set(Calendar.HOUR_OF_DAY, 0);
++                calendar.set(Calendar.MINUTE, 0);
++                calendar.set(Calendar.SECOND, 0);
++                calendar.set(Calendar.MILLISECOND, 0);
+ 
+                 pos.setIndex(offset);
+                 return calendar.getTime();
+2026-02-03 06:17:17,676 - INFO - Eval script for google__gson-2134 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/google__gson-2134/eval.sh; copying to container...
+2026-02-03 06:18:52,771 - INFO - Test runtime: 94.86 seconds
+2026-02-03 06:18:52,772 - INFO - Test output for google__gson-2134 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/google__gson-2134/test_output.txt
+2026-02-03 06:18:52,815 - INFO - Git diff after:
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
+index 99ec679a..3b8c44bc 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
+@@ -149,7 +149,15 @@ public class ISO8601Utils
+             boolean hasT = checkOffset(date, offset, 'T');
+             
+             if (!hasT && (date.length() <= offset)) {
+-                Calendar calendar = new GregorianCalendar(year, month - 1, day);
++                Calendar calendar = new GregorianCalendar();
++                calendar.setLenient(false);
++                calendar.set(Calendar.YEAR, year);
++                calendar.set(Calendar.MONTH, month - 1);
++                calendar.set(Calendar.DAY_OF_MONTH, day);
++                calendar.set(Calendar.HOUR_OF_DAY, 0);
++                calendar.set(Calendar.MINUTE, 0);
++                calendar.set(Calendar.SECOND, 0);
++                calendar.set(Calendar.MILLISECOND, 0);
+ 
+                 pos.setIndex(offset);
+                 return calendar.getTime();
+2026-02-03 06:18:52,815 - INFO - Grading answer for google__gson-2134...
+2026-02-03 06:18:52,816 - INFO - report: {'google__gson-2134': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['com.google.gson.internal.bind.util.ISO8601UtilsTest#testDateParseInvalidDay', 'com.google.gson.internal.bind.util.ISO8601UtilsTest#testDateParseInvalidMonth'], 'failure': []}, 'PASS_TO_PASS': {'success': ['com.google.gson.internal.bind.util.ISO8601UtilsTest#testDateParseWithDefaultTimezone'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for google__gson-2134: resolved: True
+2026-02-03 06:18:52,816 - INFO - Attempting to stop container sweb.eval.google__gson-2134.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:19:10,822 - INFO - Attempting to remove container sweb.eval.google__gson-2134.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:19:12,054 - INFO - Container sweb.eval.google__gson-2134.mini-v2-final-claude-4-5-haiku removed.

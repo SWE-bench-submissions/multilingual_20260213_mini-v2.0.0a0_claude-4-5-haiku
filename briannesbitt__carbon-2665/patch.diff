@@ -1,0 +1,36 @@
+diff --git a/src/Carbon/Traits/Rounding.php b/src/Carbon/Traits/Rounding.php
+index c991a9b0..f59c8a32 100644
+--- a/src/Carbon/Traits/Rounding.php
++++ b/src/Carbon/Traits/Rounding.php
+@@ -79,10 +79,12 @@ trait Rounding
+         $arguments = null;
+         $factor = $this->year < 0 ? -1 : 1;
+         $changes = [];
++        $initialArgument = null;
+ 
+         foreach ($ranges as $unit => [$minimum, $maximum]) {
+             if ($normalizedUnit === $unit) {
+                 $arguments = [$this->$unit, $minimum];
++                $initialArgument = $this->$unit;
+                 $fraction = $precision - floor($precision);
+                 $found = true;
+ 
+@@ -108,6 +110,18 @@ trait Rounding
+         }
+ 
+         [$value, $minimum] = $arguments;
++        
++        // Prevent floating-point errors from pushing the accumulated value past the next integer
++        // when using floor(). This can happen when sub-unit fractions accumulate due to
++        // floating-point precision limits (e.g., when processing microseconds with a large value).
++        // For floor operations, if the accumulated fractional parts push the value across an
++        // integer boundary that the original unit value shouldn't have crossed, we need to correct it.
++        if ($function === 'floor' && $value > $initialArgument && floor($value) > floor($initialArgument)) {
++            // The accumulated sub-unit fractions have pushed us to the next integer.
++            // For floor, we should not cross integer boundaries due to fractional accumulation.
++            $value = (float)floor($initialArgument) + ($value - floor($value));
++        }
++        
+         $normalizedValue = floor($function(($value - $minimum) / $precision) * $precision + $minimum);
+ 
+         /** @var CarbonInterface $result */

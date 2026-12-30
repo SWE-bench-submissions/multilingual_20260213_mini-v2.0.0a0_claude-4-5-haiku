@@ -1,0 +1,76 @@
+diff --git a/src/diff/children.js b/src/diff/children.js
+index 1e44c5ca..1ac9ab7c 100644
+--- a/src/diff/children.js
++++ b/src/diff/children.js
+@@ -1,4 +1,5 @@
+ import { diff, unmount, applyRef } from './index';
++import options from '../options';
+ import { createVNode, Fragment } from '../create-element';
+ import { EMPTY_OBJ, EMPTY_ARR, INSERT_VNODE, MATCHED } from '../constants';
+ import { isArray } from '../util';
+@@ -99,6 +100,14 @@ export function diffChildren(
+ 		newDom = childVNode._dom;
+ 		if (childVNode.ref && oldVNode.ref != childVNode.ref) {
+ 			if (oldVNode.ref) {
++				// Call cleanup if old ref returns a cleanup function
++				if (oldVNode._refCleanup) {
++					try {
++						oldVNode._refCleanup();
++					} catch (e) {
++						options._catchError(e, childVNode);
++					}
++				}
+ 				applyRef(oldVNode.ref, null, childVNode);
+ 			}
+ 			refQueue.push(
+diff --git a/src/diff/index.js b/src/diff/index.js
+index 34d38028..ff9037d8 100644
+--- a/src/diff/index.js
++++ b/src/diff/index.js
+@@ -560,8 +560,17 @@ function diffElementNodes(
+  */
+ export function applyRef(ref, value, vnode) {
+ 	try {
+-		if (typeof ref == 'function') ref(value);
+-		else ref.current = value;
++		if (typeof ref == 'function') {
++			// Call the ref callback
++			let cleanup = ref(value);
++			// Store the cleanup function if the ref returns a function
++			if (typeof cleanup == 'function') {
++				vnode._refCleanup = cleanup;
++			} else {
++				// Clear cleanup if ref doesn't return a function
++				vnode._refCleanup = null;
++			}
++		} else ref.current = value;
+ 	} catch (e) {
+ 		options._catchError(e, vnode);
+ 	}
+@@ -580,6 +589,14 @@ export function unmount(vnode, parentVNode, skipRemove) {
+ 
+ 	if ((r = vnode.ref)) {
+ 		if (!r.current || r.current === vnode._dom) {
++			// Call cleanup if ref returns a cleanup function
++			if (vnode._refCleanup) {
++				try {
++					vnode._refCleanup();
++				} catch (e) {
++					options._catchError(e, parentVNode);
++				}
++			}
+ 			applyRef(r, null, parentVNode);
+ 		}
+ 	}
+diff --git a/src/internal.d.ts b/src/internal.d.ts
+index ab03abc6..2f59f806 100644
+--- a/src/internal.d.ts
++++ b/src/internal.d.ts
+@@ -149,6 +149,7 @@ declare global {
+ 		_component: Component | null;
+ 		constructor: undefined;
+ 		_original: number;
++		_refCleanup?: (() => void) | null;
+ 		_index: number;
+ 		_flags: number;
+ 	}

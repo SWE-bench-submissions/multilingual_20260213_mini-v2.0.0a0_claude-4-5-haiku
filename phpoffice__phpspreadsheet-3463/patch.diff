@@ -1,0 +1,13 @@
+diff --git a/src/PhpSpreadsheet/Writer/Xlsx/FunctionPrefix.php b/src/PhpSpreadsheet/Writer/Xlsx/FunctionPrefix.php
+index ecc247d86..a11481cce 100644
+--- a/src/PhpSpreadsheet/Writer/Xlsx/FunctionPrefix.php
++++ b/src/PhpSpreadsheet/Writer/Xlsx/FunctionPrefix.php
+@@ -80,7 +80,7 @@ class FunctionPrefix
+         . '|coth'
+         . '|csc'
+         . '|csch'
+-        . '|days'
++        . '|(?<![a-zA-Z])days(?![a-zA-Z])'
+         . '|dbcs'
+         . '|decimal'
+         . '|encodeurl'

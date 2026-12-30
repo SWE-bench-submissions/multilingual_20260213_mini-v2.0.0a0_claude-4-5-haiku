@@ -1,0 +1,57 @@
+2026-02-03 05:44:49,145 - INFO - Creating container for axios__axios-4738...
+2026-02-03 05:44:56,599 - INFO - Container for axios__axios-4738 created: be37ee1465b027a690496a7a4173e89c17ddfaa627a69d6dcc427be170c90df2
+2026-02-03 05:44:57,159 - INFO - Container for axios__axios-4738 started: be37ee1465b027a690496a7a4173e89c17ddfaa627a69d6dcc427be170c90df2
+2026-02-03 05:44:57,160 - INFO - Intermediate patch for axios__axios-4738 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-4738/patch.diff, now applying to container...
+2026-02-03 05:44:57,723 - INFO - >>>>> Applied Patch:
+Checking patch lib/adapters/http.js...
+Applied patch lib/adapters/http.js cleanly.
+
+2026-02-03 05:44:57,894 - INFO - Git diff before:
+diff --git a/lib/adapters/http.js b/lib/adapters/http.js
+index 8d3588b..9278a98 100755
+--- a/lib/adapters/http.js
++++ b/lib/adapters/http.js
+@@ -420,9 +420,13 @@ module.exports = function httpAdapter(config) {
+       // ClientRequest.setTimeout will be fired on the specify milliseconds, and can make sure that abort() will be fired after connect.
+       req.setTimeout(timeout, function handleRequestTimeout() {
+         req.abort();
++        var timeoutErrorMessage = config.timeout ? 'timeout of ' + config.timeout + 'ms exceeded' : 'timeout exceeded';
+         var transitional = config.transitional || transitionalDefaults;
++        if (config.timeoutErrorMessage !== undefined) {
++          timeoutErrorMessage = config.timeoutErrorMessage;
++        }
+         reject(new AxiosError(
+-          'timeout of ' + timeout + 'ms exceeded',
++          timeoutErrorMessage,
+           transitional.clarifyTimeoutError ? AxiosError.ETIMEDOUT : AxiosError.ECONNABORTED,
+           config,
+           req
+2026-02-03 05:44:57,895 - INFO - Eval script for axios__axios-4738 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-4738/eval.sh; copying to container...
+2026-02-03 05:45:14,712 - INFO - Test runtime: 16.76 seconds
+2026-02-03 05:45:14,712 - INFO - Test output for axios__axios-4738 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/axios__axios-4738/test_output.txt
+2026-02-03 05:45:14,764 - INFO - Git diff after:
+diff --git a/lib/adapters/http.js b/lib/adapters/http.js
+index 8d3588b..9278a98 100755
+--- a/lib/adapters/http.js
++++ b/lib/adapters/http.js
+@@ -420,9 +420,13 @@ module.exports = function httpAdapter(config) {
+       // ClientRequest.setTimeout will be fired on the specify milliseconds, and can make sure that abort() will be fired after connect.
+       req.setTimeout(timeout, function handleRequestTimeout() {
+         req.abort();
++        var timeoutErrorMessage = config.timeout ? 'timeout of ' + config.timeout + 'ms exceeded' : 'timeout exceeded';
+         var transitional = config.transitional || transitionalDefaults;
++        if (config.timeoutErrorMessage !== undefined) {
++          timeoutErrorMessage = config.timeoutErrorMessage;
++        }
+         reject(new AxiosError(
+-          'timeout of ' + timeout + 'ms exceeded',
++          timeoutErrorMessage,
+           transitional.clarifyTimeoutError ? AxiosError.ETIMEDOUT : AxiosError.ECONNABORTED,
+           config,
+           req
+2026-02-03 05:45:14,764 - INFO - Grading answer for axios__axios-4738...
+2026-02-03 05:45:14,764 - INFO - report: {'axios__axios-4738': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['supports http with nodejs should respect the timeoutErrorMessage property'], 'failure': []}, 'PASS_TO_PASS': {'success': ['supports http with nodejs should throw an error if the timeout property is not parsable as a number', 'supports http with nodejs should parse the timeout property', 'supports http with nodejs should respect the timeout property'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for axios__axios-4738: resolved: True
+2026-02-03 05:45:14,764 - INFO - Attempting to stop container sweb.eval.axios__axios-4738.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:45:33,364 - INFO - Attempting to remove container sweb.eval.axios__axios-4738.mini-v2-final-claude-4-5-haiku...
+2026-02-03 05:45:34,650 - INFO - Container sweb.eval.axios__axios-4738.mini-v2-final-claude-4-5-haiku removed.

@@ -1,0 +1,49 @@
+diff --git a/src/Fixer/StringNotation/SimpleToComplexStringVariableFixer.php b/src/Fixer/StringNotation/SimpleToComplexStringVariableFixer.php
+index efb139ca3..a22e07d84 100644
+--- a/src/Fixer/StringNotation/SimpleToComplexStringVariableFixer.php
++++ b/src/Fixer/StringNotation/SimpleToComplexStringVariableFixer.php
+@@ -85,9 +85,16 @@ protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
+                 continue;
+             }
+ 
+-            $dollarCloseToken = $tokens[$index + 2];
++            // Find the closing CT::T_DOLLAR_CLOSE_CURLY_BRACES token
++            $closingIndex = null;
++            for ($j = $index + 2; $j < $tokens->count(); $j++) {
++                if ($tokens[$j]->isGivenKind(CT::T_DOLLAR_CLOSE_CURLY_BRACES)) {
++                    $closingIndex = $j;
++                    break;
++                }
++            }
+ 
+-            if (!$dollarCloseToken->isGivenKind(CT::T_DOLLAR_CLOSE_CURLY_BRACES)) {
++            if (null === $closingIndex) {
+                 continue;
+             }
+ 
+@@ -99,12 +106,22 @@ protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
+                 $tokenOfStringBeforeToken = new Token([T_ENCAPSED_AND_WHITESPACE, $newContent]);
+             }
+ 
+-            $tokens->overrideRange($index - 1, $index + 2, [
++            // Build the new tokens
++            $newTokens = [
+                 $tokenOfStringBeforeToken,
+                 new Token([T_CURLY_OPEN, '{']),
+                 new Token([T_VARIABLE, '$'.$varnameToken->getContent()]),
+-                new Token([CT::T_CURLY_CLOSE, '}']),
+-            ]);
++            ];
++
++            // Add tokens between the varname and the closing brace (array access, etc.)
++            for ($j = $index + 2; $j < $closingIndex; $j++) {
++                $newTokens[] = $tokens[$j];
++            }
++
++            // Add closing brace
++            $newTokens[] = new Token([CT::T_CURLY_CLOSE, '}']);
++
++            $tokens->overrideRange($index - 1, $closingIndex, $newTokens);
+         }
+     }
+ }

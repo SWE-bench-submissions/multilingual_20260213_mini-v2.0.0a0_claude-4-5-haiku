@@ -1,0 +1,31 @@
+diff --git a/hooks/src/index.js b/hooks/src/index.js
+index 3b611b49..e0824f32 100644
+--- a/hooks/src/index.js
++++ b/hooks/src/index.js
+@@ -39,16 +39,19 @@ options._render = vnode => {
+ 
+ 	const hooks = currentComponent.__hooks;
+ 	if (hooks) {
++		// Always apply pending hook values so that updates like error states from
++		// useErrorBoundary are applied even when component is in a list
++		hooks._list.forEach(hookItem => {
++			if (hookItem._nextValue) {
++				hookItem._value = hookItem._nextValue;
++			}
++			hookItem._pendingValue = EMPTY;
++			hookItem._nextValue = hookItem._pendingArgs = undefined;
++		});
++
+ 		if (previousComponent === currentComponent) {
+ 			hooks._pendingEffects = [];
+ 			currentComponent._renderCallbacks = [];
+-			hooks._list.forEach(hookItem => {
+-				if (hookItem._nextValue) {
+-					hookItem._value = hookItem._nextValue;
+-				}
+-				hookItem._pendingValue = EMPTY;
+-				hookItem._nextValue = hookItem._pendingArgs = undefined;
+-			});
+ 		} else {
+ 			hooks._pendingEffects.forEach(invokeCleanup);
+ 			hooks._pendingEffects.forEach(invokeEffect);

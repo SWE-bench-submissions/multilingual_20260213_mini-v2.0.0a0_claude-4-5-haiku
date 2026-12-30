@@ -1,0 +1,98 @@
+diff --git a/crates/ruff_linter/src/rules/pyflakes/fixes.rs b/crates/ruff_linter/src/rules/pyflakes/fixes.rs
+index ed8004158..0c15413b9 100644
+--- a/crates/ruff_linter/src/rules/pyflakes/fixes.rs
++++ b/crates/ruff_linter/src/rules/pyflakes/fixes.rs
+@@ -9,6 +9,7 @@ use ruff_text_size::Ranged;
+ 
+ use crate::cst::matchers::{match_call_mut, match_dict, transform_expression};
+ use crate::Locator;
++use libcst_native::Expression;
+ 
+ /// Generate a [`Edit`] to remove unused keys from format dict.
+ pub(super) fn remove_unused_format_arguments_from_dict(
+@@ -86,6 +87,38 @@ pub(crate) fn remove_unused_positional_arguments_from_format_call(
+     .map(|output| Edit::range_replacement(output, call.range()))
+ }
+ 
++/// Generate a [`Edit`] to remove an entire `.format()` call when all arguments are unused.
++/// This replaces the entire call expression with just the format string.
++/// For example: `"Hello".format("world")` -> `"Hello"`
++pub(crate) fn remove_entire_format_call(
++    call: &ast::ExprCall,
++    locator: &Locator,
++    stylist: &Stylist,
++) -> Result<Edit> {
++    let source_code = locator.slice(call);
++    transform_expression(source_code, stylist, |expression| {
++        // Check if this is a Call expression
++        if let Expression::Call(call_expr) = expression {
++            // The func should be an Attribute like "string".format
++            // We want to extract just the value part (the string being formatted)
++            if let Expression::Attribute(attr) = &*call_expr.func {
++                // Return just the value of the attribute (the format string)
++                Ok(*attr.value.clone())
++            } else {
++                // If it's not an attribute, just clear the arguments instead
++                // This shouldn't normally happen for .format() calls
++                let mut modified_call = *call_expr;
++                modified_call.args.clear();
++                Ok(Expression::Call(Box::new(modified_call)))
++            }
++        } else {
++            // Not a call, return as-is
++            Ok(expression)
++        }
++    })
++    .map(|output| Edit::range_replacement(output, call.range()))
++}
++
+ /// Generate a [`Edit`] to remove the binding from an exception handler.
+ pub(crate) fn remove_exception_handler_assignment(
+     bound_exception: &Binding,
+diff --git a/crates/ruff_linter/src/rules/pyflakes/rules/strings.rs b/crates/ruff_linter/src/rules/pyflakes/rules/strings.rs
+index 80fe9f307..33a013334 100644
+--- a/crates/ruff_linter/src/rules/pyflakes/rules/strings.rs
++++ b/crates/ruff_linter/src/rules/pyflakes/rules/strings.rs
+@@ -12,7 +12,8 @@ use crate::checkers::ast::Checker;
+ 
+ use super::super::cformat::CFormatSummary;
+ use super::super::fixes::{
+-    remove_unused_format_arguments_from_dict, remove_unused_keyword_arguments_from_format_call,
++    remove_entire_format_call, remove_unused_format_arguments_from_dict,
++    remove_unused_keyword_arguments_from_format_call,
+     remove_unused_positional_arguments_from_format_call,
+ };
+ use super::super::format::FormatSummary;
+@@ -834,13 +835,25 @@ pub(crate) fn string_dot_format_extra_positional_arguments(
+ 
+     if is_contiguous_from_end(&missing, args) {
+         diagnostic.try_set_fix(|| {
+-            let edit = remove_unused_positional_arguments_from_format_call(
+-                &missing,
+-                call,
+-                checker.locator(),
+-                checker.stylist(),
+-            )?;
+-            Ok(Fix::safe_edit(edit))
++            // Check if all arguments are being removed
++            if missing.len() == args.len() {
++                // Remove the entire .format() call, leaving just the format string
++                let edit = remove_entire_format_call(
++                    call,
++                    checker.locator(),
++                    checker.stylist(),
++                )?;
++                Ok(Fix::safe_edit(edit))
++            } else {
++                // Remove only the unused arguments
++                let edit = remove_unused_positional_arguments_from_format_call(
++                    &missing,
++                    call,
++                    checker.locator(),
++                    checker.stylist(),
++                )?;
++                Ok(Fix::safe_edit(edit))
++            }
+         });
+     }
+ 

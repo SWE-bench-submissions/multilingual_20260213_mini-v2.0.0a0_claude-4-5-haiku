@@ -1,0 +1,175 @@
+2026-02-03 06:35:20,203 - INFO - Creating container for preactjs__preact-4436...
+2026-02-03 06:35:23,769 - INFO - Container for preactjs__preact-4436 created: 22568d744a13306979e6ed3b8cc25896df3cf7ca52eab31256a01895cf94aa3e
+2026-02-03 06:35:24,213 - INFO - Container for preactjs__preact-4436 started: 22568d744a13306979e6ed3b8cc25896df3cf7ca52eab31256a01895cf94aa3e
+2026-02-03 06:35:24,213 - INFO - Intermediate patch for preactjs__preact-4436 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/preactjs__preact-4436/patch.diff, now applying to container...
+2026-02-03 06:35:24,329 - INFO - >>>>> Applied Patch:
+Checking patch src/diff/children.js...
+Checking patch src/diff/index.js...
+Checking patch src/internal.d.ts...
+Applied patch src/diff/children.js cleanly.
+Applied patch src/diff/index.js cleanly.
+Applied patch src/internal.d.ts cleanly.
+
+2026-02-03 06:35:24,398 - INFO - Git diff before:
+diff --git a/src/diff/children.js b/src/diff/children.js
+index 1e44c5ca..1ac9ab7c 100644
+--- a/src/diff/children.js
++++ b/src/diff/children.js
+@@ -1,4 +1,5 @@
+ import { diff, unmount, applyRef } from './index';
++import options from '../options';
+ import { createVNode, Fragment } from '../create-element';
+ import { EMPTY_OBJ, EMPTY_ARR, INSERT_VNODE, MATCHED } from '../constants';
+ import { isArray } from '../util';
+@@ -99,6 +100,14 @@ export function diffChildren(
+ 		newDom = childVNode._dom;
+ 		if (childVNode.ref && oldVNode.ref != childVNode.ref) {
+ 			if (oldVNode.ref) {
++				// Call cleanup if old ref returns a cleanup function
++				if (oldVNode._refCleanup) {
++					try {
++						oldVNode._refCleanup();
++					} catch (e) {
++						options._catchError(e, childVNode);
++					}
++				}
+ 				applyRef(oldVNode.ref, null, childVNode);
+ 			}
+ 			refQueue.push(
+diff --git a/src/diff/index.js b/src/diff/index.js
+index 34d38028..ff9037d8 100644
+--- a/src/diff/index.js
++++ b/src/diff/index.js
+@@ -560,8 +560,17 @@ function diffElementNodes(
+  */
+ export function applyRef(ref, value, vnode) {
+ 	try {
+-		if (typeof ref == 'function') ref(value);
+-		else ref.current = value;
++		if (typeof ref == 'function') {
++			// Call the ref callback
++			let cleanup = ref(value);
++			// Store the cleanup function if the ref returns a function
++			if (typeof cleanup == 'function') {
++				vnode._refCleanup = cleanup;
++			} else {
++				// Clear cleanup if ref doesn't return a function
++				vnode._refCleanup = null;
++			}
++		} else ref.current = value;
+ 	} catch (e) {
+ 		options._catchError(e, vnode);
+ 	}
+@@ -580,6 +589,14 @@ export function unmount(vnode, parentVNode, skipRemove) {
+ 
+ 	if ((r = vnode.ref)) {
+ 		if (!r.current || r.current === vnode._dom) {
++			// Call cleanup if ref returns a cleanup function
++			if (vnode._refCleanup) {
++				try {
++					vnode._refCleanup();
++				} catch (e) {
++					options._catchError(e, parentVNode);
++				}
++			}
+ 			applyRef(r, null, parentVNode);
+ 		}
+ 	}
+diff --git a/src/internal.d.ts b/src/internal.d.ts
+index ab03abc6..2f59f806 100644
+--- a/src/internal.d.ts
++++ b/src/internal.d.ts
+@@ -149,6 +149,7 @@ declare global {
+ 		_component: Component | null;
+ 		constructor: undefined;
+ 		_original: number;
++		_refCleanup?: (() => void) | null;
+ 		_index: number;
+ 		_flags: number;
+ 	}
+2026-02-03 06:35:24,398 - INFO - Eval script for preactjs__preact-4436 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/preactjs__preact-4436/eval.sh; copying to container...
+2026-02-03 06:35:30,873 - INFO - Test runtime: 6.43 seconds
+2026-02-03 06:35:30,873 - INFO - Test output for preactjs__preact-4436 written to logs/run_evaluation/mini-v2-final-claude-4-5-haiku/anthropic__claude-haiku-4-5-20251001/preactjs__preact-4436/test_output.txt
+2026-02-03 06:35:30,915 - INFO - Git diff after:
+diff --git a/src/diff/children.js b/src/diff/children.js
+index 1e44c5ca..1ac9ab7c 100644
+--- a/src/diff/children.js
++++ b/src/diff/children.js
+@@ -1,4 +1,5 @@
+ import { diff, unmount, applyRef } from './index';
++import options from '../options';
+ import { createVNode, Fragment } from '../create-element';
+ import { EMPTY_OBJ, EMPTY_ARR, INSERT_VNODE, MATCHED } from '../constants';
+ import { isArray } from '../util';
+@@ -99,6 +100,14 @@ export function diffChildren(
+ 		newDom = childVNode._dom;
+ 		if (childVNode.ref && oldVNode.ref != childVNode.ref) {
+ 			if (oldVNode.ref) {
++				// Call cleanup if old ref returns a cleanup function
++				if (oldVNode._refCleanup) {
++					try {
++						oldVNode._refCleanup();
++					} catch (e) {
++						options._catchError(e, childVNode);
++					}
++				}
+ 				applyRef(oldVNode.ref, null, childVNode);
+ 			}
+ 			refQueue.push(
+diff --git a/src/diff/index.js b/src/diff/index.js
+index 34d38028..ff9037d8 100644
+--- a/src/diff/index.js
++++ b/src/diff/index.js
+@@ -560,8 +560,17 @@ function diffElementNodes(
+  */
+ export function applyRef(ref, value, vnode) {
+ 	try {
+-		if (typeof ref == 'function') ref(value);
+-		else ref.current = value;
++		if (typeof ref == 'function') {
++			// Call the ref callback
++			let cleanup = ref(value);
++			// Store the cleanup function if the ref returns a function
++			if (typeof cleanup == 'function') {
++				vnode._refCleanup = cleanup;
++			} else {
++				// Clear cleanup if ref doesn't return a function
++				vnode._refCleanup = null;
++			}
++		} else ref.current = value;
+ 	} catch (e) {
+ 		options._catchError(e, vnode);
+ 	}
+@@ -580,6 +589,14 @@ export function unmount(vnode, parentVNode, skipRemove) {
+ 
+ 	if ((r = vnode.ref)) {
+ 		if (!r.current || r.current === vnode._dom) {
++			// Call cleanup if ref returns a cleanup function
++			if (vnode._refCleanup) {
++				try {
++					vnode._refCleanup();
++				} catch (e) {
++					options._catchError(e, parentVNode);
++				}
++			}
+ 			applyRef(r, null, parentVNode);
+ 		}
+ 	}
+diff --git a/src/internal.d.ts b/src/internal.d.ts
+index ab03abc6..2f59f806 100644
+--- a/src/internal.d.ts
++++ b/src/internal.d.ts
+@@ -149,6 +149,7 @@ declare global {
+ 		_component: Component | null;
+ 		constructor: undefined;
+ 		_original: number;
++		_refCleanup?: (() => void) | null;
+ 		_index: number;
+ 		_flags: number;
+ 	}
+2026-02-03 06:35:30,915 - INFO - Grading answer for preactjs__preact-4436...
+2026-02-03 06:35:30,915 - INFO - report: {'preactjs__preact-4436': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': ['refs > should call ref cleanup when ref changes'], 'failure': ['refs > should call ref cleanup on unmount']}, 'PASS_TO_PASS': {'success': ['refs > should invoke refs in render()', 'refs > should not call stale refs', 'refs > should support createRef', 'refs > should invoke refs in Component.render()', 'refs > should pass components to ref functions', 'refs > should have a consistent order', 'refs > should pass rendered DOM from functional components to ref functions', 'refs > should pass children to ref functions', 'refs > should pass high-order children to ref functions', 'refs > should not pass ref into component as a prop', 'refs > should only null refs after unmount', 'refs > should null and re-invoke refs when swapping component root element type', 'refs > should add refs to components representing DOM nodes with no attributes if they have been pre-rendered', 'refs > should call ref after children are rendered', 'refs > should correctly set nested child refs', 'refs > should correctly call child refs for un-keyed children on re-render', 'refs > should not remove refs for memoized components keyed', 'refs > should not remove refs for memoized components unkeyed', 'refs > should properly call null for memoized components keyed', 'refs > should properly call null for memoized components unkeyed', 'refs > should first clean-up refs and after apply them', 'refs > should bind refs before componentDidMount', 'refs > should call refs after element is added to document on initial mount', 'refs > should call refs after element is added to document on update'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for preactjs__preact-4436: resolved: False
+2026-02-03 06:35:30,916 - INFO - Attempting to stop container sweb.eval.preactjs__preact-4436.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:35:49,725 - INFO - Attempting to remove container sweb.eval.preactjs__preact-4436.mini-v2-final-claude-4-5-haiku...
+2026-02-03 06:35:51,193 - INFO - Container sweb.eval.preactjs__preact-4436.mini-v2-final-claude-4-5-haiku removed.

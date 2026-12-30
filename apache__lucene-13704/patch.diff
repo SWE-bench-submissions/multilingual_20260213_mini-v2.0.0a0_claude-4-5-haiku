@@ -1,0 +1,31 @@
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java b/lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java
+index d7ff62ba3be..125a134e7fd 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java
+@@ -230,13 +230,21 @@ public final class GeoEncodingUtils {
+       double shapeMaxLon,
+       Function<Rectangle, Relation> boxToRelation) {
+     final int minLat = encodeLatitudeCeil(shapeMinLat);
+-    final int maxLat = encodeLatitude(shapeMaxLat);
++    int maxLat = encodeLatitude(shapeMaxLat);
+     final int minLon = encodeLongitudeCeil(shapeMinLon);
+-    final int maxLon = encodeLongitude(shapeMaxLon);
++    int maxLon = encodeLongitude(shapeMaxLon);
+ 
+-    if (maxLat < minLat || (shapeMaxLon >= shapeMinLon && maxLon < minLon)) {
+-      // the box cannot match any quantized point
+-      return new Grid(1, 1, 0, 0, 0, 0, new byte[0]);
++
++    // Handle narrow shapes: if maxLat < minLat due to rounding, set maxLat = minLat
++    // This can happen with narrow polygons close to the poles where encodeLatitudeCeil
++    // rounds up and encodeLatitude rounds down, causing them to invert
++    if (maxLat < minLat) {
++      maxLat = minLat;
++    }
++
++    // Similarly, handle narrow longitude ranges (when not crossing dateline)
++    if (shapeMaxLon >= shapeMinLon && maxLon < minLon) {
++      maxLon = minLon;
+     }
+ 
+     final int latShift, lonShift;
